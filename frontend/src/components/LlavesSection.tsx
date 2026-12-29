@@ -15,13 +15,14 @@ import {
   type TipoLlave,
   type EstadoLlave,
 } from "@/lib/api";
-import { CATEGORIAS_FIGURAS, CATEGORIA_NOMBRE_MAX, normalizarCategoria } from "@/lib/categorias";
+import { CATEGORIA_NOMBRE_MAX, normalizarCategoria } from "@/lib/categorias";
 import BracketTree from "@/components/BracketTree";
 import PodioLlave from "@/components/PodioLlave";
 import SelectMenu from "@/components/SelectMenu";
 import { useConfirmDialog } from "@/components/ConfirmDialog";
 import { useI18n } from "@/lib/i18n";
 import { aviso } from "@/lib/toast";
+import { reglamento } from "@/reglamentos";
 
 interface NuevoCompetidor {
   nombre: string;
@@ -34,6 +35,7 @@ type FiltroEstado = "todas" | EstadoLlave;
 
 const ORDEN_ESTADO: Record<EstadoLlave, number> = { activa: 0, pendiente: 1, terminada: 2 };
 
+const CATEGORIAS_FIGURAS = reglamento().figuras.categorias;
 const OTRA = "__otra__";
 
 export default function LlavesSection({ campeonatoId }: { campeonatoId: number }) {
@@ -154,7 +156,7 @@ export default function LlavesSection({ campeonatoId }: { campeonatoId: number }
     setTatamiId(llave.tatami_id ? String(llave.tatami_id) : "");
     if (llave.tipo === "figuras") {
       setCategoriaSel(
-        (CATEGORIAS_FIGURAS as readonly string[]).includes(llave.nombre) ? llave.nombre : OTRA
+        CATEGORIAS_FIGURAS.includes(llave.nombre) ? llave.nombre : OTRA
       );
     }
     setCompetidores(

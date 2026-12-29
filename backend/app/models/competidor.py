@@ -12,12 +12,12 @@ Modelos: Competidor e Inscripcion
 import re
 import unicodedata
 from datetime import datetime, timezone
+from .. import reglamentos
 from ..extensions import db
 from ..timeutil import iso_utc
 from ..uid import nuevo_uid
 
 GENEROS = ("MASCULINO", "FEMENINO")
-GRUPOS_CINTURON = ("BLANCO", "PRINCIPIANTE", "INTERMEDIO", "AVANZADO", "NEGRO")
 
 # Estado de una inscripción:
 # - aceptada: participa (la crea el admin directo, o el admin aprueba la de un maestro).
@@ -25,22 +25,9 @@ GRUPOS_CINTURON = ("BLANCO", "PRINCIPIANTE", "INTERMEDIO", "AVANZADO", "NEGRO")
 # - rechazada: solicitud denegada por el admin (guarda motivo_rechazo).
 ESTADOS_INSCRIPCION = ("aceptada", "pendiente", "rechazada")
 
-# Cinturones REALES de Hapkido → grupo competitivo (misma escala del DINAMYT
-# turbo). El admin elige el cinturón; el grupo se deriva SOLO, nunca se
-# escribe a mano.
-CINTURONES = (
-    ("Blanco", "BLANCO"),
-    ("Amarillo", "PRINCIPIANTE"),
-    ("Naranja", "PRINCIPIANTE"),
-    ("Naranja/Verde", "PRINCIPIANTE"),
-    ("Verde", "INTERMEDIO"),
-    ("Verde/Azul", "INTERMEDIO"),
-    ("Azul", "INTERMEDIO"),
-    ("Rojo", "AVANZADO"),
-    ("Marrón", "AVANZADO"),
-    ("Marrón/Negro", "AVANZADO"),
-    ("Negro", "NEGRO"),
-)
+# Los cinturones y el grupo competitivo de cada uno los pone el reglamento. El
+# admin elige el cinturón; el grupo se deriva SOLO, nunca se escribe a mano.
+_CINTURONES = reglamentos.cargar()["cinturones"]
 
 
 def _clave_cinturon(nombre):
@@ -53,35 +40,16 @@ def _clave_cinturon(nombre):
     return re.sub(r"[\s\-/]+", "/", plano.strip().lower())
 
 
-_CINTURON_POR_CLAVE = {_clave_cinturon(n): (n, g) for n, g in CINTURONES}
-
-# Nombres de cinturón en inglés → nombre canónico español (para importar listas
-# en inglés). El grupo competitivo se deriva luego del canónico.
-CINTURONES_EN = {
-    "White": "Blanco",
-    "Yellow": "Amarillo",
-    "Orange": "Naranja",
-    "Orange/Green": "Naranja/Verde",
-    "Green": "Verde",
-    "Green/Blue": "Verde/Azul",
-    "Blue": "Azul",
-    "Red": "Rojo",
-    "Brown": "Marrón",
-    "Brown/Black": "Marrón/Negro",
-    "Black": "Negro",
+# Se reconocen en los dos idiomas (listas importadas en inglés), pero el nombre
+# que se guarda es siempre el español.
+_CINTURON_POR_CLAVE = {
+    _clave_cinturon(c[lang]): (c["es"], c["grupo"]) for c in _CINTURONES for lang in ("es", "en")
 }
-# Los alias en inglés apuntan al mismo (nombre_canónico, grupo) que su español.
-for _en, _es in CINTURONES_EN.items():
-    _par = _CINTURON_POR_CLAVE.get(_clave_cinturon(_es))
-    if _par:
-        _CINTURON_POR_CLAVE[_clave_cinturon(_en)] = _par
 
 
 def cinturones_localizados(lang="es"):
     """Nombres de cinturón para la plantilla, en el idioma pedido."""
-    if lang == "en":
-        return list(CINTURONES_EN.keys())
-    return [n for n, _ in CINTURONES]
+    return [c["en" if lang == "en" else "es"] for c in _CINTURONES]
 
 
 def normalizar_cinturon(nombre):
@@ -129,7 +97,7 @@ class Competidor(db.Model):
     fecha_nacimiento = db.Column(db.Date, nullable=True)
     genero = db.Column(db.String(20), nullable=True)  # MASCULINO | FEMENINO
     # Grupo para categorizar (BLANCO..NEGRO): se DERIVA del cinturón elegido
-    # (catálogo CINTURONES), no se escribe a mano.
+    # (catálogo del reglamento), no se escribe a mano.
     grupo_cinturon = db.Column(db.String(20), nullable=True)
     cinturon = db.Column(db.String(50), nullable=True)
     peso = db.Column(db.Float, nullable=True)  # kg

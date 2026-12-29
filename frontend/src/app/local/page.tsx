@@ -14,7 +14,8 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Logo from "@/components/Logo";
 import { Cargando } from "@/components/Cargando";
-import { useI18n, type ClaveTexto } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
+import { idsJueces, reglamento } from "@/reglamentos";
 
 interface EntradaLocal {
   ts: number;
@@ -23,17 +24,8 @@ interface EntradaLocal {
   pts?: number;
 }
 
-const ROLES = ["j1", "j2", "j3", "j4"] as const;
-
-// La etiqueta es una CLAVE, no un texto: el boton se dibuja en el idioma de
-// quien lo mira. Lo que se guarda en el registro es el texto ya traducido,
-// porque ese registro se DICTA a la mesa de control y tiene que leerse en el
-// idioma en que se dicta.
-const PUNTOS_COMBATE: { pts: number; clave: ClaveTexto }[] = [
-  { pts: 1, clave: "local.pt.cuerpo" },
-  { pts: 2, clave: "local.pt.giroPatCabeza" },
-  { pts: 3, clave: "local.pt.giroCabeza" },
-];
+// Aquí no hay servidor que diga con qué reglamento se compite.
+const REGLAMENTO = reglamento();
 
 function useRegistroLocal(clave: string) {
   const [entradas, setEntradas] = useState<EntradaLocal[]>([]);
@@ -125,7 +117,7 @@ function ListaRegistro({ registro }: { registro: ReturnType<typeof useRegistroLo
 
 // ─── COMBATE LOCAL ────────────────────────────────────────────────────────────
 function CombateLocal({ rol }: { rol: string }) {
-  const { t } = useI18n();
+  const { t, idioma } = useI18n();
   const registro = useRegistroLocal(`dinamyt_local_combate_${rol}`);
   const totalHong = registro.entradas.filter((e) => e.color === "hong").reduce((s, e) => s + (e.pts || 0), 0);
   const totalChung = registro.entradas.filter((e) => e.color === "chung").reduce((s, e) => s + (e.pts || 0), 0);
@@ -146,33 +138,34 @@ function CombateLocal({ rol }: { rol: string }) {
         </div>
       </div>
 
-      {/* Botones de puntuación (mismos valores que el panel en red) */}
+      {/* Botones de puntuación (los del panel en red). Se guarda el texto ya
+          traducido: este registro se DICTA a la mesa en el idioma en que se lee. */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div className="card-title" style={{ color: "var(--hong-light)", textAlign: "center" }}>HONG</div>
-          {PUNTOS_COMBATE.map((p) => (
+          {REGLAMENTO.combate.puntos_esquina.map((p) => (
             <button
-              key={`h${p.pts}`}
+              key={p.es}
               className="combat-btn hong"
               style={{ minHeight: 76 }}
-              onClick={() => registro.agregar({ etiqueta: `+${p.pts} ${t(p.clave)}`, color: "hong", pts: p.pts })}
+              onClick={() => registro.agregar({ etiqueta: `+${p.pts} ${p[idioma]}`, color: "hong", pts: p.pts })}
             >
               <span className="pts">+{p.pts}</span>
-              <span className="label">{t(p.clave)}</span>
+              <span className="label">{p[idioma]}</span>
             </button>
           ))}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div className="card-title" style={{ color: "var(--chung-light)", textAlign: "center" }}>CHUNG</div>
-          {PUNTOS_COMBATE.map((p) => (
+          {REGLAMENTO.combate.puntos_esquina.map((p) => (
             <button
-              key={`c${p.pts}`}
+              key={p.es}
               className="combat-btn chung"
               style={{ minHeight: 76 }}
-              onClick={() => registro.agregar({ etiqueta: `+${p.pts} ${t(p.clave)}`, color: "chung", pts: p.pts })}
+              onClick={() => registro.agregar({ etiqueta: `+${p.pts} ${p[idioma]}`, color: "chung", pts: p.pts })}
             >
               <span className="pts">+{p.pts}</span>
-              <span className="label">{t(p.clave)}</span>
+              <span className="label">{p[idioma]}</span>
             </button>
           ))}
         </div>
@@ -245,6 +238,7 @@ function LocalContent() {
   const modoInicial = searchParams.get("modo") === "figuras" ? "figuras" : "combate";
   const [modo, setModo] = useState<"combate" | "figuras">(modoInicial);
   const [rol, setRol] = useState<string>("j1");
+  const roles = idsJueces(REGLAMENTO[modo].jueces.maximo);
 
   return (
     <div style={{ maxWidth: 560, margin: "0 auto", padding: "12px 14px", minHeight: "100dvh" }}>
@@ -292,7 +286,7 @@ function LocalContent() {
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ color: "var(--text-muted)", fontSize: "0.85rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em" }}>{t("local.soy")}</span>
-          {ROLES.map((r) => (
+          {roles.map((r) => (
             <button
               key={r}
               className={`btn btn-sm ${rol === r ? "btn-primary" : ""}`}
@@ -303,7 +297,7 @@ function LocalContent() {
           ))}
         </div>
         <p style={{ color: "var(--text-dim)", fontSize: "0.78rem", margin: 0 }}>
-          {t("local.porJuez", { roles: ROLES.map((r) => r.toUpperCase()).join(", ") })}
+          {t("local.porJuez", { roles: roles.map((r) => r.toUpperCase()).join(", ") })}
         </p>
       </div>
 

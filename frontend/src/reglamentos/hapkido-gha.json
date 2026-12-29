@@ -1,0 +1,100 @@
+{
+  "id": "hapkido-gha",
+  "arte": "hapkido",
+  "nombre": "Hapkido GHA",
+  "organismo": "Global Hapkido Association",
+  "fuente": {
+    "autor": "DINAMYT, con los clubes GHA",
+    "edicion": "Lo que ya aplicaba Campeonatos en la versión 8af4e64",
+    "nota": "Sacado de la aplicación tal como funcionaba, sin contrastar con lo que publica GHA en ghahapkido.com/championship."
+  },
+  "modalidades": [
+    { "nombre": "COMBATE", "tipo_llave": "combate", "genero": "separado" },
+    { "nombre": "FIGURA A MANOS LIBRES", "tipo_llave": "figuras", "genero": "mixto" },
+    { "nombre": "FIGURA CON ARMAS", "tipo_llave": "figuras", "genero": "mixto" },
+    { "nombre": "DEFENSA PERSONAL", "tipo_llave": "figuras", "genero": "mixto" }
+  ],
+  "edades": ["6-8", "9-11", "12-14", "15-17", "18+"],
+  "cinturones": [
+    { "es": "Blanco", "en": "White", "grupo": "BLANCO" },
+    { "es": "Amarillo", "en": "Yellow", "grupo": "PRINCIPIANTE" },
+    { "es": "Naranja", "en": "Orange", "grupo": "PRINCIPIANTE" },
+    { "es": "Naranja/Verde", "en": "Orange/Green", "grupo": "PRINCIPIANTE" },
+    { "es": "Verde", "en": "Green", "grupo": "INTERMEDIO" },
+    { "es": "Verde/Azul", "en": "Green/Blue", "grupo": "INTERMEDIO" },
+    { "es": "Azul", "en": "Blue", "grupo": "INTERMEDIO" },
+    { "es": "Rojo", "en": "Red", "grupo": "AVANZADO" },
+    { "es": "Marrón", "en": "Brown", "grupo": "AVANZADO" },
+    { "es": "Marrón/Negro", "en": "Brown/Black", "grupo": "AVANZADO" },
+    { "es": "Negro", "en": "Black", "grupo": "NEGRO" }
+  ],
+  "rangos_cinturon": [
+    { "nombre": "Blancos", "grupos": ["BLANCO"], "de_partida": true },
+    { "nombre": "Principiantes", "grupos": ["PRINCIPIANTE"], "de_partida": true },
+    { "nombre": "Intermedios", "grupos": ["INTERMEDIO"], "de_partida": true },
+    { "nombre": "Avanzados", "grupos": ["AVANZADO"], "de_partida": true },
+    { "nombre": "Negros", "grupos": ["NEGRO"], "de_partida": true },
+    { "nombre": "Blancos y Principiantes", "grupos": ["BLANCO", "PRINCIPIANTE"] },
+    { "nombre": "Intermedios y Avanzados", "grupos": ["INTERMEDIO", "AVANZADO"] },
+    { "nombre": "Avanzados y Negros", "grupos": ["AVANZADO", "NEGRO"] },
+    { "nombre": "Todos juntos", "grupos": ["BLANCO", "PRINCIPIANTE", "INTERMEDIO", "AVANZADO", "NEGRO"] }
+  ],
+  "combate": {
+    "jueces": { "minimo": 2, "maximo": 4, "defecto": 4 },
+    "duraciones": [30, 60, 90, 120],
+    "duracion": 120,
+    "rondas": [
+      {
+        "id": "r1",
+        "es": "Round 1",
+        "en": "Round 1",
+        "pantalla": { "es": "ILHaeJon — Ronda 1", "en": "ILHaeJon — Round 1" },
+        "boton": { "es": "Ronda 1", "en": "Round 1" },
+        "reporte": { "es": "Ronda 1", "en": "Round 1" }
+      },
+      {
+        "id": "r2",
+        "es": "Round 2",
+        "en": "Round 2",
+        "pantalla": { "es": "EeHaeJon — Ronda 2", "en": "EeHaeJon — Round 2" },
+        "boton": { "es": "Ronda 2", "en": "Round 2" },
+        "reporte": { "es": "Ronda 2", "en": "Round 2" }
+      },
+      {
+        "id": "oro",
+        "decisiva": true,
+        "es": "Punto de Oro",
+        "en": "Golden Point",
+        "pantalla": { "es": "PUNTO DE ORO", "en": "GOLDEN POINT" },
+        "boton": { "es": "Pto. Oro", "en": "G. Point" },
+        "reporte": { "es": "Punto de oro", "en": "Golden Point" }
+      }
+    ],
+    "puntos_esquina": [
+      { "pts": 1, "es": "CUERPO", "en": "BODY" },
+      { "pts": 2, "es": "GIRO / PAT. CABEZA", "en": "SPIN / HEAD KICK" },
+      { "pts": 3, "es": "GIRO CABEZA", "en": "SPIN HEAD KICK" }
+    ],
+    "puntos_central": [
+      { "pts": 2, "es": "Knock Down", "en": "Knock Down" },
+      { "pts": 2, "es": "Derribo/Barrida", "en": "Takedown/Sweep" },
+      { "pts": 2, "es": "Proyeccion", "en": "Throw" }
+    ],
+    "faltas": {
+      "kyonggo": { "nombre": "KyongGo", "resta": 0.5, "maximo": 6 },
+      "gamjeum": { "nombre": "GamJeum", "resta": 1, "maximo": 3 }
+    },
+    "superioridad": 12
+  },
+  "figuras": {
+    "jueces": { "minimo": 2, "maximo": 4, "defecto": 4 },
+    "nota_maxima": 9.99,
+    "criterios": [
+      { "id": "tecnica", "nombre": "Técnica" },
+      { "id": "fuerza", "nombre": "Fuerza / Potencia" },
+      { "id": "equilibrio", "nombre": "Equilibrio" },
+      { "id": "presentacion", "nombre": "Presentación" }
+    ],
+    "categorias": ["FIGURA CON ARMAS", "FIGURA A MANOS LIBRES", "DEFENSA PERSONAL", "FIGURA POR EQUIPOS"]
+  }
+}

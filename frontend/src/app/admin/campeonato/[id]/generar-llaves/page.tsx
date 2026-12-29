@@ -8,7 +8,6 @@ import {
   getConfigCategoriasAPI,
   getSeccionesPreviewAPI,
   saveConfigCategoriasAPI,
-  GRUPOS_CINTURON,
   type CategoriaConfigItem,
   type ConfigCategorias,
   type ModalidadConfigData,
@@ -18,6 +17,7 @@ import { useConfirmDialog } from "@/components/ConfirmDialog";
 import { useI18n } from "@/lib/i18n";
 import { aviso } from "@/lib/toast";
 import { Cargando } from '@/components/Cargando';
+import { reglamento } from "@/reglamentos";
 
 type Paso = "config" | "preview";
 
@@ -594,17 +594,7 @@ function Chip({ item, onToggle, onQuitar, title }: {
 }
 
 // Rangos de cinturón disponibles en el desplegable (grupos que agrupa cada uno)
-const RANGOS_CINTURON: { label: string; grupos: string[] }[] = [
-  { label: "Blancos", grupos: ["BLANCO"] },
-  { label: "Principiantes", grupos: ["PRINCIPIANTE"] },
-  { label: "Intermedios", grupos: ["INTERMEDIO"] },
-  { label: "Avanzados", grupos: ["AVANZADO"] },
-  { label: "Negros", grupos: ["NEGRO"] },
-  { label: "Blancos y Principiantes", grupos: ["BLANCO", "PRINCIPIANTE"] },
-  { label: "Intermedios y Avanzados", grupos: ["INTERMEDIO", "AVANZADO"] },
-  { label: "Avanzados y Negros", grupos: ["AVANZADO", "NEGRO"] },
-  { label: "Todos juntos", grupos: [...GRUPOS_CINTURON] },
-];
+const RANGOS_CINTURON = reglamento().rangos_cinturon;
 
 function SelectorCinturones({ lista, onChange }: {
   lista: CategoriaConfigItem[];
@@ -618,18 +608,18 @@ function SelectorCinturones({ lista, onChange }: {
   const gruposUsados = new Set(lista.flatMap((c) => c.grupos || []));
   const disponibles = RANGOS_CINTURON.filter(
     (r) =>
-      !lista.some((c) => (c.valor || "") === r.label) &&
+      !lista.some((c) => (c.valor || "") === r.nombre) &&
       !r.grupos.some((g) => gruposUsados.has(g))
   );
-  const seleccion = disponibles.some((r) => r.label === rangoSel)
+  const seleccion = disponibles.some((r) => r.nombre === rangoSel)
     ? rangoSel
-    : disponibles[0]?.label || "";
+    : disponibles[0]?.nombre || "";
 
   function agregar() {
-    const rango = disponibles.find((r) => r.label === seleccion);
+    const rango = disponibles.find((r) => r.nombre === seleccion);
     if (!rango) return;
     onChange([...lista, {
-      activa: true, tipo: "individual", valor: rango.label, grupos: [...rango.grupos],
+      activa: true, tipo: "individual", valor: rango.nombre, grupos: [...rango.grupos],
     }]);
     setRangoSel("");
   }
@@ -658,7 +648,7 @@ function SelectorCinturones({ lista, onChange }: {
             aria-label={t("gen.rangoAria")}
           >
             {disponibles.map((r) => (
-              <option key={r.label} value={r.label}>{r.label}</option>
+              <option key={r.nombre} value={r.nombre}>{r.nombre}</option>
             ))}
           </select>
           <button type="button" className="btn btn-sm sel-cat-add" onClick={agregar}>＋</button>

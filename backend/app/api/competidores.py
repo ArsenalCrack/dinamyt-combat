@@ -22,7 +22,6 @@ from ..security import limitar
 from ..filei18n import trad, idioma_request
 from ..models.campeonato import Campeonato
 from ..models.competidor import (
-    CINTURONES,
     Competidor,
     Inscripcion,
     cinturones_localizados,
@@ -256,7 +255,7 @@ def _aplicar_datos(comp, data, parciales=False, actor=None):
         else:
             nombre_cint, grupo = normalizar_cinturon(crudo)
             if not nombre_cint:
-                validos = ", ".join(n for n, _ in CINTURONES)
+                validos = ", ".join(cinturones_localizados())
                 return f"Cinturón '{crudo}' no reconocido. Válidos: {validos}."
             comp.cinturon = nombre_cint
             comp.grupo_cinturon = grupo

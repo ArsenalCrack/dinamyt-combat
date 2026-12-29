@@ -399,7 +399,7 @@ def obtener_config_categorias(camp_id):
     camp = Campeonato.query.get_or_404(camp_id)
     if not es_dueno_campeonato(admin, camp):
         return jsonify({"error": "Campeonato no encontrado"}), 404
-    config = camp.config_categorias or config_categorias_default()
+    config = camp.config_categorias or config_categorias_default(camp.reglamento)
     return jsonify({
         "config": config,
         "guardada": camp.config_categorias is not None,
@@ -451,7 +451,7 @@ def _secciones_con_inscritos(camp):
     )
     from ..models.competidor import Inscripcion
 
-    config = camp.config_categorias or config_categorias_default()
+    config = camp.config_categorias or config_categorias_default(camp.reglamento)
     secciones = generar_secciones(config.get("modalidades"))
     for s in secciones:
         s["competidores"] = []

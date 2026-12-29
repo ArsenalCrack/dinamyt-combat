@@ -28,6 +28,7 @@ from ..engine.combate_engine import (
     estado_inicial,
     aplicar_evento,
     guardar_combate_snapshot,
+    ronda_decisiva,
     _agregar_log,
 )
 from ..engine.figuras_engine import (
@@ -343,18 +344,21 @@ def _motivo_para_no_puntuar(token, tatami_id, rol):
 
 
 def _info_tatami(tatami_id):
-    """Número visible, nombre e id del campeonato del tatami."""
+    """Número visible, y nombre, id y reglamento del campeonato del tatami."""
     try:
         from ..models.tatami import Tatami as TatamiModel
         from ..models.campeonato import Campeonato as CampeonatoModel
 
         tatami = TatamiModel.query.get(int(tatami_id))
         if not tatami:
-            return None, None, None
+            return None, None, None, None
         camp = CampeonatoModel.query.get(tatami.campeonato_id) if tatami.campeonato_id else None
-        return tatami.numero, (camp.nombre if camp else None), tatami.campeonato_id
+        return (
+            tatami.numero, (camp.nombre if camp else None), tatami.campeonato_id,
+            (camp.reglamento if camp else None),
+        )
     except Exception:
-        return None, None, None
+        return None, None, None, None
 
 
 def _num_combate_hoy(tatami_id):
@@ -392,9 +396,9 @@ def _get_tatami_state(tatami_id):
     _cargar_estados()
     tid = str(tatami_id)
     if tid not in tatami_states:
-        numero, camp_nombre, camp_id = _info_tatami(tatami_id)
+        numero, camp_nombre, camp_id, reglamento = _info_tatami(tatami_id)
         tatami_states[tid] = {
-            "estado": estado_inicial(),
+            "estado": estado_inicial(reglamento),
             "categoria_activa": "combate",
             "nombre_categoria": "Figuras",   # nombre custom solo aplica a figuras
             "tatami_activo": False,          # inicia desactivado
@@ -413,7 +417,7 @@ def _get_tatami_state(tatami_id):
     ts = tatami_states[tid]
     # Estados restaurados de versiones previas pueden no tener el número
     if ts.get("tatami_numero") is None or ts.get("campeonato_id") is None:
-        numero, camp_nombre, camp_id = _info_tatami(tatami_id)
+        numero, camp_nombre, camp_id, _ = _info_tatami(tatami_id)
         ts["tatami_numero"] = numero
         ts["campeonato_nombre"] = camp_nombre
         ts["campeonato_id"] = camp_id
@@ -421,6 +425,16 @@ def _get_tatami_state(tatami_id):
     if ts.get("num_combate") is None:
         ts["num_combate"] = _num_combate_hoy(tatami_id)
     return ts
+
+
+def _combate_nuevo(estado):
+    """Un combate por empezar, configurado como el anterior: reglamento, tiempo y jueces."""
+    nuevo = estado_inicial(estado.get("reglamento"))
+    nuevo["segundosMax"] = estado.get("segundosMax", nuevo["segundosMax"])
+    nuevo["segundos"] = nuevo["segundosMax"]
+    nuevo["numJueces"] = estado.get("numJueces", nuevo["numJueces"])
+    nuevo["nombresJueces"] = copy.deepcopy(estado.get("nombresJueces", {}))
+    return nuevo
 
 
 def _room_name(tatami_id):
@@ -1013,9 +1027,11 @@ class CombateNamespace(Namespace):
                     if ganador_color == "empate":
                         if ev_id:
                             emit("ack", {"evId": ev_id})
+                        oro = ronda_decisiva(ts["estado"])
                         emit("accion_rechazada", {
                             "message": "En un combate de eliminación debe haber un ganador. "
-                                       "Usa Punto de Oro o la decisión del Juez Central para desempatar."
+                                       f"Usa {oro['es'] + ' o ' if oro else ''}"
+                                       "la decisión del Juez Central para desempatar."
                         })
                         return
 
@@ -1024,7 +1040,7 @@ class CombateNamespace(Namespace):
                     # Si venía de un grupo de la cola, queda 'terminada' al guardar.
                     self._cerrar_grupo_figuras(ts, terminada=True)
                     nombre_cat = ts.get("nombre_categoria", "Figuras")
-                    nuevo = estado_inicial_figuras()
+                    nuevo = estado_inicial_figuras(reglamento=ts["estado"].get("reglamento"))
                     nuevo["nombre_categoria"] = nombre_cat
                     ts["estado"] = nuevo
                     _agregar_log(
@@ -1033,14 +1049,7 @@ class CombateNamespace(Namespace):
                         "arb",
                     )
                 else:
-                    seg_max = ts["estado"].get("segundosMax", 120)
-                    num_j = ts["estado"].get("numJueces", 4)
-                    nombres_j = copy.deepcopy(ts["estado"].get("nombresJueces", {}))
-                    ts["estado"] = estado_inicial()
-                    ts["estado"]["segundosMax"] = seg_max
-                    ts["estado"]["segundos"] = seg_max
-                    ts["estado"]["numJueces"] = num_j
-                    ts["estado"]["nombresJueces"] = nombres_j
+                    ts["estado"] = _combate_nuevo(ts["estado"])
                     _agregar_log(ts["estado"], "[OK] Combate guardado — Nuevo combate", "arb")
 
                 # El ganador avanza en la llave y se libera el tatami
@@ -1053,13 +1062,13 @@ class CombateNamespace(Namespace):
                 self._broadcast_estado(room, ts)
                 return
 
-            # ── Callback ganador Punto de Oro ──────────────────────────────
-            def ganador_cb(nombre, color, motivo="Punto de Oro"):
+            # ── Aviso de ganador ───────────────────────────────────────────
+            def ganador_cb(nombre, color, motivo=None):
                 payload = {
                     "tipo": "ganador-flash",
                     "nombre": nombre,
                     "color": color,
-                    "motivo": motivo,
+                    "motivo": motivo or ts["estado"]["ganadorManualMotivo"],
                 }
                 socketio.emit("ganador-flash", payload, namespace="/combate", to=room)
                 self._detener_crono(tatami_id)
@@ -1089,12 +1098,13 @@ class CombateNamespace(Namespace):
                 self._cerrar_combate_llave(ts)
                 nueva_cat = ev.get("categoria", "combate")
                 ts["categoria_activa"] = nueva_cat
+                reglamento = ts["estado"].get("reglamento")
                 if nueva_cat == "figuras":
-                    nuevo = estado_inicial_figuras()
+                    nuevo = estado_inicial_figuras(reglamento=reglamento)
                     nuevo["nombre_categoria"] = ts.get("nombre_categoria", "Figuras")
                     ts["estado"] = nuevo
                 else:
-                    ts["estado"] = estado_inicial()
+                    ts["estado"] = estado_inicial(reglamento)
                 self._detener_crono(tatami_id)
                 if ev_id:
                     emit("ack", {"evId": ev_id})
@@ -1364,7 +1374,7 @@ class CombateNamespace(Namespace):
             return "Cambia a la categoría Combate antes de activar un combate de eliminación."
 
         estado = ts["estado"]
-        if estado.get("historial") or estado.get("segundos", 0) < estado.get("segundosMax", 120):
+        if estado.get("historial") or estado["segundos"] < estado["segundosMax"]:
             return "Guarda o resetea el combate actual antes de activar uno de eliminación."
 
         try:
@@ -1384,14 +1394,7 @@ class CombateNamespace(Namespace):
         total_rondas = len((llave.estructura or {}).get("rondas", []))
 
         # Nuevo marcador con los nombres del cuadro (crono pausado)
-        seg_max = estado.get("segundosMax", 120)
-        num_j = estado.get("numJueces", 4)
-        nombres_j = copy.deepcopy(estado.get("nombresJueces", {}))
-        nuevo = estado_inicial()
-        nuevo["segundosMax"] = seg_max
-        nuevo["segundos"] = seg_max
-        nuevo["numJueces"] = num_j
-        nuevo["nombresJueces"] = nombres_j
+        nuevo = _combate_nuevo(estado)
         nuevo["nombreHong"] = partido["comp1"]["nombre"]
         nuevo["nombreChung"] = partido["comp2"]["nombre"]
         ts["estado"] = nuevo
@@ -1552,7 +1555,7 @@ class CombateNamespace(Namespace):
                     "activar otro grupo.")
 
         nombre_cat = _normalizar_nombre_categoria(llave.nombre)
-        nuevo = estado_inicial_figuras()
+        nuevo = estado_inicial_figuras(reglamento=actual.get("reglamento"))
         nuevo["nombre_categoria"] = nombre_cat
         nuevo["descripcion"] = llave.descripcion or ""
         comps = (llave.estructura or {}).get("competidores", [])
@@ -1669,7 +1672,7 @@ class CombateNamespace(Namespace):
                     kyong_chung=0,
                     faltas_hong=0,
                     faltas_chung=0,
-                    num_jueces=snapshot.get("num_jueces", 4),
+                    num_jueces=snapshot["num_jueces"],
                     duracion_segundos=0,
                     ronda_final="figuras",
                     historial_completo=snapshot.get("log", []),

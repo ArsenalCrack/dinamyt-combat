@@ -6,6 +6,7 @@ Soporta múltiples campeonatos simultáneos.
 
 from datetime import datetime, timezone
 from ..extensions import db
+from ..reglamentos import POR_DEFECTO
 from ..timeutil import iso_utc
 from ..uid import nuevo_uid
 
@@ -20,6 +21,10 @@ ESTADOS_CAMPEONATO = ("preparacion", "en_curso", "finalizado")
 
 class Campeonato(db.Model):
     __tablename__ = "campeonatos"
+
+    # Con qué reglamento se compite: uno solo (app/reglamentos). Todavía no se
+    # elige, así que no es una columna.
+    reglamento = POR_DEFECTO
 
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(255), nullable=False)

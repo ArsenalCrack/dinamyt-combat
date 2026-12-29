@@ -1,19 +1,17 @@
 """
 Motor de Combate — Migración de server.js aplicarEvento() a Python.
 Fuente de verdad del servidor: aplica eventos delta atómicamente al estado.
+
+Los números y los nombres —jueces, tiempos, rondas, faltas y sus topes— los pone
+el reglamento con el que se juega (app/reglamentos), que va en el propio estado.
 """
 
 import copy
 import time
 from datetime import datetime, timezone
 
+from .. import reglamentos
 
-ALERTA_SUPERIORIDAD_DIFERENCIA = 12
-
-# Descalificación automática (debe coincidir con COMBATE_CONFIG en
-# seeds/seed_categorias.py: faltas.max_kyonggo_dq y faltas.max_gamjeum_dq)
-MAX_KYONGGO_DQ = 6
-MAX_GAMJEUM_DQ = 3
 ACCIONES_MARCADOR = {
     "punto_juez",
     "deshacer_juez",
@@ -78,19 +76,28 @@ def _pts_validos(valor):
     return int(pts) if pts == int(pts) else pts
 
 
-def estado_inicial():
-    """Retorna el estado inicial de un combate (equivale a estadoInicial() en server.js)."""
+def _reglas(estado):
+    """Lo que dice de los combates el reglamento con el que se juega este."""
+    return reglamentos.cargar(estado.get("reglamento"))["combate"]
+
+
+def ronda_decisiva(estado):
+    """La ronda en la que el primer punto decide. No todo reglamento la tiene."""
+    return next((r for r in _reglas(estado)["rondas"] if r.get("decisiva")), {})
+
+
+def estado_inicial(reglamento=None):
+    """Un combate por empezar con ese reglamento (su id); sin decirlo, el de siempre."""
+    reg = reglamentos.cargar(reglamento)
+    reglas = reg["combate"]
+    jueces = [f"j{i}" for i in range(1, reglas["jueces"]["maximo"] + 1)]
     return {
+        "reglamento": reg["id"],
         "nombreHong": "Hong",
         "nombreChung": "Chung",
-        "jueces": {
-            "j1": {"hong": 0, "chung": 0},
-            "j2": {"hong": 0, "chung": 0},
-            "j3": {"hong": 0, "chung": 0},
-            "j4": {"hong": 0, "chung": 0},
-        },
-        "nombresJueces": {"j1": "", "j2": "", "j3": "", "j4": ""},
-        "numJueces": 4,
+        "jueces": {j: {"hong": 0, "chung": 0} for j in jueces},
+        "nombresJueces": {j: "" for j in jueces},
+        "numJueces": reglas["jueces"]["defecto"],
         "arbHong": 0,
         "arbChung": 0,
         "historial": [],
@@ -98,15 +105,15 @@ def estado_inicial():
         "kyongChung": 0,
         "faltasHong": 0,
         "faltasChung": 0,
-        "segundos": 120,
-        "segundosMax": 120,
+        "segundos": reglas["duracion"],
+        "segundosMax": reglas["duracion"],
         "activo": False,
         "log": [],
         "alerta12Lanzada": False,
         # Alerta de superioridad visible en todos los dispositivos hasta que
         # el Juez Central la cierre (accion cerrar_alerta12).
         "alerta12Data": None,
-        "ronda": "r1",
+        "ronda": reglas["rondas"][0]["id"],
         "oroResuelto": False,
         "oroPendienteAprobacion": False,
         "oroGanadorNombre": "",
@@ -183,7 +190,7 @@ def _registrar_oro_pendiente(estado, entrada, color, detalle):
     estado["oroPuntoDetalle"] = detalle
     _agregar_log(
         estado,
-        f"🏆 Punto de Oro — {detalle} (sin sumar, pendiente aprobación JC)",
+        f"🏆 {ronda_decisiva(estado)['es']} — {detalle} (sin sumar, pendiente aprobación JC)",
         "arb",
     )
 
@@ -228,8 +235,17 @@ def _descalificar(estado, color_infractor, razon, ev,
         broadcast_ganador_cb(winner, rival_color, motivo)
 
 
+def _quitar_del_central(estado, h):
+    """Deshace un apunte del Juez Central: sus puntos y, si es una falta, su cuenta."""
+    lado = "Hong" if h["color"] == "hong" else "Chung"
+    for marca, cuenta in (("esKyongGo", f"kyong{lado}"), ("esGamJeum", f"faltas{lado}")):
+        if h.get(marca):
+            estado[cuenta] = max(0, estado[cuenta] - 1)
+    estado[f"arb{lado}"] -= h.get("pts", 0)
+
+
 def verificar_superioridad_tecnica(estado):
-    """Dispara una sola alerta cuando la diferencia llega a 12 puntos."""
+    """Dispara una sola alerta cuando la diferencia llega a la del reglamento."""
     if estado.get("alerta12Lanzada"):
         return None
     # Con el combate ya decidido la alerta no aporta nada
@@ -240,7 +256,7 @@ def verificar_superioridad_tecnica(estado):
     total_hong = marcador["total_hong"]
     total_chung = marcador["total_chung"]
     diff = abs(total_hong - total_chung)
-    if diff < ALERTA_SUPERIORIDAD_DIFERENCIA:
+    if diff < _reglas(estado)["superioridad"]:
         return None
 
     lider = "Hong" if total_hong > total_chung else "Chung"
@@ -290,6 +306,9 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
     if estado.get("alerta12Data") and accion in ACCIONES_BLOQUEADAS_DURANTE_ALERTA:
         return estado
 
+    reglas = _reglas(estado)
+    en_oro = estado["ronda"] == ronda_decisiva(estado).get("id")
+
     if accion == "punto_juez":
         juez = ev.get("juez")
         color = ev.get("color")
@@ -298,14 +317,14 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
 
         if pts is None or color not in ("hong", "chung"):
             return estado
-        if estado["ronda"] == "oro" and estado.get("oroResuelto"):
+        if en_oro and estado.get("oroResuelto"):
             return estado
 
         # Solo puntúan los jueces activos según numJueces (j3 no puede
         # puntuar en un combate configurado a 2 jueces).
         if juez and juez.startswith("j"):
             try:
-                if int(juez[1:]) > int(estado.get("numJueces", 4)):
+                if int(juez[1:]) > int(estado.get("numJueces", reglas["jueces"]["defecto"])):
                     return estado
             except ValueError:
                 return estado
@@ -323,7 +342,7 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
             }
 
             # Punto de Oro: el punto queda pendiente, el JC decide si vale
-            if estado["ronda"] == "oro":
+            if en_oro:
                 detalle = f"{nombre} +{pts} · {_juez_log_label(ev, juez)}"
                 _registrar_oro_pendiente(estado, entrada, color, detalle)
                 return estado
@@ -358,25 +377,8 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
         color = h.get("color")
         if color not in ("hong", "chung"):
             return estado
-        if h.get("esKyongGo"):
-            if color == "hong":
-                estado["kyongHong"] = max(0, estado["kyongHong"] - 1)
-                estado["arbHong"] += 0.5
-            else:
-                estado["kyongChung"] = max(0, estado["kyongChung"] - 1)
-                estado["arbChung"] += 0.5
-        elif h.get("esGamJeum"):
-            if color == "hong":
-                estado["faltasHong"] = max(0, estado["faltasHong"] - 1)
-                estado["arbHong"] += 1
-            else:
-                estado["faltasChung"] = max(0, estado["faltasChung"] - 1)
-                estado["arbChung"] += 1
-        elif h.get("esEspecial"):
-            if color == "hong":
-                estado["arbHong"] -= h.get("pts", 0)
-            else:
-                estado["arbChung"] -= h.get("pts", 0)
+        if h.get("esKyongGo") or h.get("esGamJeum") or h.get("esEspecial"):
+            _quitar_del_central(estado, h)
         elif h.get("juez") in estado["jueces"]:
             estado["jueces"][h["juez"]][color] -= h.get("pts", 0)
         else:
@@ -412,7 +414,7 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
 
         if pts is None or color not in ("hong", "chung"):
             return estado
-        if estado["ronda"] == "oro" and estado.get("oroResuelto"):
+        if en_oro and estado.get("oroResuelto"):
             return estado
 
         entrada = {
@@ -428,7 +430,7 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
         }
 
         # Punto de Oro con especiales: también espera aprobación
-        if estado["ronda"] == "oro":
+        if en_oro:
             detalle = f"⭐ {nombre} +{pts} · {_juez_log_label(ev, 'arbitro')}"
             _registrar_oro_pendiente(estado, entrada, color, detalle)
             return estado
@@ -447,112 +449,53 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
         for i in range(len(estado["historial"]) - 1, -1, -1):
             h = estado["historial"][i]
             if h.get("juez") == "arbitro" and h.get("color") == color:
-                if h.get("esKyongGo"):
-                    if color == "hong":
-                        estado["kyongHong"] = max(0, estado["kyongHong"] - 1)
-                        estado["arbHong"] += 0.5
-                    else:
-                        estado["kyongChung"] = max(0, estado["kyongChung"] - 1)
-                        estado["arbChung"] += 0.5
-                elif h.get("esGamJeum"):
-                    if color == "hong":
-                        estado["arbHong"] += 1
-                        estado["faltasHong"] = max(0, estado["faltasHong"] - 1)
-                    else:
-                        estado["arbChung"] += 1
-                        estado["faltasChung"] = max(0, estado["faltasChung"] - 1)
-                else:
-                    if color == "hong":
-                        estado["arbHong"] -= h["pts"]
-                    else:
-                        estado["arbChung"] -= h["pts"]
+                _quitar_del_central(estado, h)
                 estado["historial"].pop(i)
                 _agregar_log(estado, f"↩ Deshacer árbitro: {color}", "arb")
                 break
 
-    elif accion == "kyonggo":
-        color = ev.get("color")
-        if color == "hong":
-            estado["kyongHong"] += 1
-            estado["arbHong"] -= 0.5
-            estado["historial"].append({
-                "juez": "arbitro",
-                "color": "hong",
-                "nombre": f"KyongGo #{estado['kyongHong']} (−0.5)",
-                "pts": -0.5,
-                "esKyongGo": True,
-                "tiempo": estado["segundos"],
-                "ronda": estado["ronda"],
-                "momento": _momento_evento(),
-                **_juez_meta_evento(ev, "arbitro"),
-            })
-            _agregar_log(estado, f"🔴 KyongGo #{estado['kyongHong']} −0.5 — Hong · {_juez_log_label(ev, 'arbitro')}", "hong")
-            if estado["kyongHong"] >= MAX_KYONGGO_DQ:
-                _descalificar(estado, "hong", f"{MAX_KYONGGO_DQ} advertencias (KyongGo)",
-                              ev, broadcast_ganador_cb, broadcast_derrota_cb)
+    elif accion in ("kyonggo", "gamjeum"):
+        falta = reglas["faltas"][accion]
+        nombre, resta = falta["nombre"], f"−{falta['resta']:g}"
+        color = "hong" if ev.get("color") == "hong" else "chung"
+        lado = color.capitalize()
+        cuenta = f"kyong{lado}" if accion == "kyonggo" else f"faltas{lado}"
+        estado[cuenta] += 1
+        n = estado[cuenta]
+        estado[f"arb{lado}"] -= falta["resta"]
+        # La advertencia y la falta se escriben distinto en el acta y en el registro.
+        if accion == "kyonggo":
+            marca, apunte = "esKyongGo", f"{nombre} #{n} ({resta})"
+            registro = f"{nombre} #{n} {resta} — {lado}"
+            razon = f"{falta['maximo']} advertencias ({nombre})"
         else:
-            estado["kyongChung"] += 1
-            estado["arbChung"] -= 0.5
-            estado["historial"].append({
-                "juez": "arbitro",
-                "color": "chung",
-                "nombre": f"KyongGo #{estado['kyongChung']} (−0.5)",
-                "pts": -0.5,
-                "esKyongGo": True,
-                "tiempo": estado["segundos"],
-                "ronda": estado["ronda"],
-                "momento": _momento_evento(),
-                **_juez_meta_evento(ev, "arbitro"),
-            })
-            _agregar_log(estado, f"🔵 KyongGo #{estado['kyongChung']} −0.5 — Chung · {_juez_log_label(ev, 'arbitro')}", "chung")
-            if estado["kyongChung"] >= MAX_KYONGGO_DQ:
-                _descalificar(estado, "chung", f"{MAX_KYONGGO_DQ} advertencias (KyongGo)",
-                              ev, broadcast_ganador_cb, broadcast_derrota_cb)
-
-    elif accion == "gamjeum":
-        color = ev.get("color")
-        if color == "hong":
-            estado["arbHong"] -= 1
-            estado["faltasHong"] += 1
-            estado["historial"].append({
-                "juez": "arbitro",
-                "color": "hong",
-                "nombre": f"GamJeum #{estado['faltasHong']}",
-                "pts": -1,
-                "esGamJeum": True,
-                "tiempo": estado["segundos"],
-                "ronda": estado["ronda"],
-                "momento": _momento_evento(),
-                **_juez_meta_evento(ev, "arbitro"),
-            })
-        else:
-            estado["arbChung"] -= 1
-            estado["faltasChung"] += 1
-            estado["historial"].append({
-                "juez": "arbitro",
-                "color": "chung",
-                "nombre": f"GamJeum #{estado['faltasChung']}",
-                "pts": -1,
-                "esGamJeum": True,
-                "tiempo": estado["segundos"],
-                "ronda": estado["ronda"],
-                "momento": _momento_evento(),
-                **_juez_meta_evento(ev, "arbitro"),
-            })
+            marca, apunte = "esGamJeum", f"{nombre} #{n}"
+            registro = f"{nombre} {resta}"
+            razon = f"{falta['maximo']} {nombre}"
+        estado["historial"].append({
+            "juez": "arbitro",
+            "color": color,
+            "nombre": apunte,
+            "pts": -falta["resta"],
+            marca: True,
+            "tiempo": estado["segundos"],
+            "ronda": estado["ronda"],
+            "momento": _momento_evento(),
+            **_juez_meta_evento(ev, "arbitro"),
+        })
         emoji = "🔴" if color == "hong" else "🔵"
-        _agregar_log(estado, f"{emoji} GamJeum −1 · {_juez_log_label(ev, 'arbitro')}", color)
-        faltas = estado["faltasHong"] if color == "hong" else estado["faltasChung"]
-        if faltas >= MAX_GAMJEUM_DQ:
-            _descalificar(estado, color, f"{MAX_GAMJEUM_DQ} GamJeum",
-                          ev, broadcast_ganador_cb, broadcast_derrota_cb)
+        _agregar_log(estado, f"{emoji} {registro} · {_juez_log_label(ev, 'arbitro')}", color)
+        if n >= falta["maximo"]:
+            _descalificar(estado, color, razon, ev, broadcast_ganador_cb, broadcast_derrota_cb)
 
     elif accion == "set_num_jueces":
+        jueces = reglas["jueces"]
         # Coerción defensiva: un payload no numérico no debe tumbar el handler
         try:
-            n = int(ev.get("numJueces", 4))
+            n = int(ev.get("numJueces", jueces["defecto"]))
         except (TypeError, ValueError):
-            n = estado.get("numJueces", 4)
-        estado["numJueces"] = max(2, min(4, n))
+            n = estado.get("numJueces", jueces["defecto"])
+        estado["numJueces"] = max(jueces["minimo"], min(jueces["maximo"], n))
         _agregar_log(estado, f"🔢 Réferis de esquina: {estado['numJueces']}", "arb")
 
     elif accion == "nombres":
@@ -593,12 +536,13 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
         estado["activo"] = bool(ev.get("activo", estado["activo"]))
 
     elif accion == "ronda":
-        estado["ronda"] = ev.get("ronda", "r1")
+        estado["ronda"] = ev.get("ronda", reglas["rondas"][0]["id"])
         _agregar_log(estado, f"🔢 Ronda: {estado['ronda']}", "arb")
 
     elif accion == "aprobar_oro":
         # El Juez Central confirma: AHORA se suma el punto y se da el ganador
         if estado.get("oroPendienteAprobacion"):
+            oro = ronda_decisiva(estado)["es"]
             pendiente = estado.get("oroPuntoPendiente")
             if pendiente:
                 if pendiente.get("esEspecial"):
@@ -612,7 +556,7 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
                 emoji = "🔴" if pendiente.get("color") == "hong" else "🔵"
                 _agregar_log(
                     estado,
-                    f"{emoji} {pendiente.get('nombre', '')} +{pendiente.get('pts', 0)} (Punto de Oro aprobado)",
+                    f"{emoji} {pendiente.get('nombre', '')} +{pendiente.get('pts', 0)} ({oro} aprobado)",
                     pendiente.get("color", "arb"),
                 )
             estado["oroPuntoPendiente"] = None
@@ -622,12 +566,12 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
             winner = estado.get("oroGanadorNombre", "")
             color = estado.get("oroGanadorColor", "")
             estado["ganadorManualColor"] = color
-            estado["ganadorManualMotivo"] = "Punto de Oro"
+            estado["ganadorManualMotivo"] = oro
             estado["ganadorPendienteCierre"] = True
             estado["ganadorPendienteNombre"] = winner
             estado["ganadorPendienteColor"] = color
-            estado["ganadorPendienteMotivo"] = "Punto de Oro"
-            _agregar_log(estado, f"🏆 SUNG — {winner.upper()} GANA (Punto de Oro)", "arb")
+            estado["ganadorPendienteMotivo"] = oro
+            _agregar_log(estado, f"🏆 SUNG — {winner.upper()} GANA ({oro})", "arb")
             if broadcast_ganador_cb:
                 broadcast_ganador_cb(winner, color)
 
@@ -699,11 +643,11 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
             estado["oroGanadorColor"] = ""
             estado["oroPuntoPendiente"] = None
             estado["oroPuntoDetalle"] = ""
-            _agregar_log(estado, "Punto de Oro rechazado por el JC — descartado, el combate continúa", "arb")
+            _agregar_log(estado, f"{ronda_decisiva(estado)['es']} rechazado por el JC — descartado, el combate continúa", "arb")
 
     elif accion == "reset":
         seg_max = estado["segundosMax"]
-        nuevo = estado_inicial()
+        nuevo = estado_inicial(estado.get("reglamento"))
         estado.update(nuevo)
         estado["segundosMax"] = seg_max
         estado["segundos"] = seg_max
@@ -724,7 +668,7 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
 
 def calcular_marcador(estado):
     """Calcula los marcadores finales del combate."""
-    n = estado.get("numJueces", 4) or 4
+    n = estado.get("numJueces") or _reglas(estado)["jueces"]["defecto"]
     # Solo cuentan los jueces activos: la suma y el divisor deben coincidir.
     jueces_activos = [f"j{i}" for i in range(1, n + 1)]
 

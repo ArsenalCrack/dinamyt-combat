@@ -76,6 +76,8 @@ DINAMYT-COMBAT/
 │       │               tatamis, llaves, combates, reportes, sincronizacion)
 │       ├── sockets/    Namespace de tiempo real (/combate)
 │       ├── engine/     Motores de puntuación (combate y figuras)
+│       ├── reglamentos/  Un archivo por reglamento: puntos, faltas, tiempos,
+│       │                 cinturones… (copia idéntica en frontend/src/reglamentos)
 │       ├── models/     Modelos SQLAlchemy (usuario, campeonato, categoria,
 │       │               tatami, asignacion, combate, llave)
 │       ├── seeds/      Datos iniciales (categorías, admin)

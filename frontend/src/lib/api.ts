@@ -1021,36 +1021,6 @@ export type CompetidorInput = Partial<Omit<CompetidorData, "id" | "created_at">>
   nombre_completo: string;
 };
 
-export const GRUPOS_CINTURON = [
-  "BLANCO", "PRINCIPIANTE", "INTERMEDIO", "AVANZADO", "NEGRO",
-] as const;
-export type GrupoCinturon = (typeof GRUPOS_CINTURON)[number];
-
-/**
- * Cinturones REALES de Hapkido → grupo competitivo (espejo del backend).
- * El admin elige el cinturón; el grupo se detecta automáticamente.
- */
-export const CINTURONES: { nombre: string; grupo: GrupoCinturon }[] = [
-  { nombre: "Blanco", grupo: "BLANCO" },
-  { nombre: "Amarillo", grupo: "PRINCIPIANTE" },
-  { nombre: "Naranja", grupo: "PRINCIPIANTE" },
-  { nombre: "Naranja/Verde", grupo: "PRINCIPIANTE" },
-  { nombre: "Verde", grupo: "INTERMEDIO" },
-  { nombre: "Verde/Azul", grupo: "INTERMEDIO" },
-  { nombre: "Azul", grupo: "INTERMEDIO" },
-  { nombre: "Rojo", grupo: "AVANZADO" },
-  { nombre: "Marrón", grupo: "AVANZADO" },
-  { nombre: "Marrón/Negro", grupo: "AVANZADO" },
-  { nombre: "Negro", grupo: "NEGRO" },
-];
-
-export function grupoDeCinturon(nombre: string | null | undefined): GrupoCinturon | null {
-  return (
-    CINTURONES.find((c) => c.nombre.toLowerCase() === (nombre || "").toLowerCase())
-      ?.grupo ?? null
-  );
-}
-
 // Límites de los campos del competidor (espejo del backend)
 export const COMPETIDOR_LIMITES = {
   nombreMin: 8,

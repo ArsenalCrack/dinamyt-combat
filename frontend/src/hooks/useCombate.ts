@@ -2,10 +2,13 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { getSocket, disconnectSocket } from "../lib/socket";
+import { idsJueces, reglamento } from "../reglamentos";
 import type { Socket } from "socket.io-client";
 
 // ── Combat State Type ──
 export interface CombateState {
+  /** Con qué reglamento se juega. Falta hasta que el servidor manda el estado. */
+  reglamento?: string;
   nombreHong: string;
   nombreChung: string;
   jueces: Record<string, { hong: number; chung: number }>;
@@ -109,17 +112,14 @@ export interface LogEntry {
 }
 
 function estadoInicial(): CombateState {
+  const { jueces, duracion, rondas } = reglamento().combate;
+  const ids = idsJueces(jueces.maximo);
   return {
     nombreHong: "Hong",
     nombreChung: "Chung",
-    jueces: {
-      j1: { hong: 0, chung: 0 },
-      j2: { hong: 0, chung: 0 },
-      j3: { hong: 0, chung: 0 },
-      j4: { hong: 0, chung: 0 },
-    },
-    nombresJueces: { j1: "", j2: "", j3: "", j4: "" },
-    numJueces: 4,
+    jueces: Object.fromEntries(ids.map((id) => [id, { hong: 0, chung: 0 }])),
+    nombresJueces: Object.fromEntries(ids.map((id) => [id, ""])),
+    numJueces: jueces.defecto,
     arbHong: 0,
     arbChung: 0,
     historial: [],
@@ -127,12 +127,12 @@ function estadoInicial(): CombateState {
     kyongChung: 0,
     faltasHong: 0,
     faltasChung: 0,
-    segundos: 120,
-    segundosMax: 120,
+    segundos: duracion,
+    segundosMax: duracion,
     activo: false,
     log: [],
     alerta12Lanzada: false,
-    ronda: "r1",
+    ronda: rondas[0].id,
     oroResuelto: false,
     oroPendienteAprobacion: false,
     ganadorManualColor: "",
@@ -147,10 +147,9 @@ function estadoInicial(): CombateState {
 // ── Scoring Helpers ──
 export function promedioEsquinas(state: CombateState, color: "hong" | "chung") {
   if (!state.jueces) return 0;
-  const n = state.numJueces || 4;
+  const n = state.numJueces || reglamento(state.reglamento).combate.jueces.defecto;
   // Solo cuentan los jueces activos (igual que calcular_marcador del backend)
-  const activos = ["j1", "j2", "j3", "j4"].slice(0, n);
-  const sum = activos.reduce(
+  const sum = idsJueces(n).reduce(
     (s, id) => s + (state.jueces[id]?.[color] || 0),
     0
   );

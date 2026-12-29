@@ -18,7 +18,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
-  CINTURONES,
   deleteInscripcionAPI,
   getCampeonatoAPI,
   getConfigCategoriasAPI,
@@ -43,12 +42,12 @@ import ImportarExcelPanel from "@/components/ImportarExcelPanel";
 import { useConfirmDialog } from "@/components/ConfirmDialog";
 import { useI18n, type ClaveTexto } from "@/lib/i18n";
 import { aviso } from "@/lib/toast";
+import { reglamento } from "@/reglamentos";
 
 // Nombres CANÓNICOS de modalidad (viajan al servidor y a los reportes):
 // se muestran tal cual, sin traducir, para no fragmentar el registro.
-const MODALIDADES_FALLBACK = [
-  "COMBATE", "FIGURA A MANOS LIBRES", "FIGURA CON ARMAS", "DEFENSA PERSONAL",
-];
+const MODALIDADES = reglamento().modalidades.map((m) => m.nombre);
+const MODALIDAD_DE_ENTRADA = MODALIDADES.slice(0, 1);
 
 type Panel = "ninguno" | "existente" | "nuevo" | "excel";
 
@@ -80,13 +79,13 @@ export default function InscripcionesPage() {
   const [inscripciones, setInscripciones] = useState<InscripcionData[]>([]);
   const [competidores, setCompetidores] = useState<CompetidorData[]>([]);
   const [clubes, setClubes] = useState<string[]>([]);
-  const [modalidadesDisponibles, setModalidadesDisponibles] = useState<string[]>(MODALIDADES_FALLBACK);
+  const [modalidadesDisponibles, setModalidadesDisponibles] = useState<string[]>(MODALIDADES);
 
   const [pestana, setPestana] = useState<EstadoInscripcion>("aceptada");
   const [panel, setPanel] = useState<Panel>("ninguno");
   const [busquedaExistente, setBusquedaExistente] = useState("");
   const [seleccionado, setSeleccionado] = useState<CompetidorData | null>(null);
-  const [modalidadesSel, setModalidadesSel] = useState<string[]>(["COMBATE"]);
+  const [modalidadesSel, setModalidadesSel] = useState<string[]>(MODALIDAD_DE_ENTRADA);
   const [pesoInscripcion, setPesoInscripcion] = useState("");
   // Confirmación de datos viejos: peso y cinturón editables antes de inscribir
   const [confPeso, setConfPeso] = useState("");
@@ -164,7 +163,7 @@ export default function InscripcionesPage() {
     setPanel(panel === p ? "ninguno" : p);
     setSeleccionado(null);
     setBusquedaExistente("");
-    setModalidadesSel(["COMBATE"]);
+    setModalidadesSel(MODALIDAD_DE_ENTRADA);
     setPesoInscripcion("");
     setFormNuevo(COMPETIDOR_FORM_VACIO);
   }
@@ -618,8 +617,8 @@ export default function InscripcionesPage() {
                         style={{ minWidth: 160 }}
                       >
                         <option value="">{t("form.sinDefinir")}</option>
-                        {CINTURONES.map((c) => (
-                          <option key={c.nombre} value={c.nombre}>{c.nombre}</option>
+                        {reglamento().cinturones.map((c) => (
+                          <option key={c.es} value={c.es}>{c.es}</option>
                         ))}
                       </select>
                     </label>
@@ -693,7 +692,7 @@ export default function InscripcionesPage() {
             <div style={{ marginBottom: 14 }}>
               <ImportarExcelPanel
                 campeonatoId={campId}
-                modalidadesDefault={modalidadesSel.length ? modalidadesSel : ["COMBATE"]}
+                modalidadesDefault={modalidadesSel.length ? modalidadesSel : MODALIDAD_DE_ENTRADA}
                 onImportado={cargar}
                 onMensaje={flash}
               />

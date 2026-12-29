@@ -9,16 +9,17 @@
 // detecta automáticamente (no se escribe a mano).
 
 import {
-  CINTURONES,
   COMPETIDOR_LIMITES,
-  grupoDeCinturon,
   type CompetidorData,
   type CompetidorInput,
 } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { enMayusculas } from "@/lib/texto";
+import { reglamento } from "@/reglamentos";
 import CampoFecha from "@/components/CampoFecha";
 import ClubCombobox from "@/components/ClubCombobox";
+
+const { cinturones } = reglamento();
 
 export interface CompetidorFormState {
   nombre_completo: string;
@@ -115,7 +116,9 @@ export default function CompetidorFormFields({
     onChange({ ...value, [campo]: v });
 
   const fechas = limitesFechaNacimiento();
-  const grupoDetectado = grupoDeCinturon(value.cinturon);
+  const grupoDetectado = cinturones.find(
+    (c) => c.es.toLowerCase() === value.cinturon.toLowerCase()
+  )?.grupo;
 
   return (
     <div className="comp-form-grid">
@@ -193,8 +196,8 @@ export default function CompetidorFormFields({
           onChange={(e) => set("cinturon", e.target.value)}
         >
           <option value="">{t("form.sinDefinir")}</option>
-          {CINTURONES.map((c) => (
-            <option key={c.nombre} value={c.nombre}>{c.nombre}</option>
+          {cinturones.map((c) => (
+            <option key={c.es} value={c.es}>{c.es}</option>
           ))}
         </select>
       </label>

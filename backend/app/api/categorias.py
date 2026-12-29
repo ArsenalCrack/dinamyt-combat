@@ -21,6 +21,6 @@ def listar():
 @categorias_bp.route("/<int:cat_id>", methods=["GET"])
 @jwt_required()
 def obtener(cat_id):
-    """GET /api/categorias/:id — Detalle de una categoría con su config_puntuacion."""
+    """GET /api/categorias/:id — Detalle de una categoría."""
     cat = Categoria.query.get_or_404(cat_id)
     return jsonify(cat.to_dict()), 200

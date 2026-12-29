@@ -1,15 +1,3 @@
-// Categorías canónicas de Figuras: lista única compartida entre el panel del
-// Juez Central (figuras en vivo) y las colas de figuras del admin. Tenerlas
-// definidas evita que en el registro aparezcan variantes de la misma categoría
-// ("Defensa" / "defensa personal" / "figura sin armas", etc.).
-
-export const CATEGORIAS_FIGURAS = [
-  "FIGURA CON ARMAS",
-  "FIGURA A MANOS LIBRES",
-  "DEFENSA PERSONAL",
-  "FIGURA POR EQUIPOS",
-] as const;
-
 export const CATEGORIA_NOMBRE_MAX = 40;
 
 /**

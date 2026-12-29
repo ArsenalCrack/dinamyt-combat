@@ -44,14 +44,8 @@ _STRINGS = {
     "medalla_plata": {"es": "2° (Plata)", "en": "2nd (Silver)"},
     "medalla_bronce": {"es": "3° (Bronce)", "en": "3rd (Bronze)"},
     "medalla_n": {"es": "{n}°", "en": "{n}"},
-    # Rondas
-    "ronda_r1": {"es": "Round 1", "en": "Round 1"},
-    "ronda_r2": {"es": "Round 2", "en": "Round 2"},
-    "ronda_oro": {"es": "Punto de Oro", "en": "Golden Point"},
     # Tipos de punto
     "pt_especial": {"es": "Especial", "en": "Special"},
-    "pt_kyonggo": {"es": "KyongGo", "en": "KyongGo"},
-    "pt_gamjeum": {"es": "GamJeum", "en": "GamJeum"},
     "pt_decision": {"es": "Decisión JC", "en": "CJ Decision"},
     "pt_normal": {"es": "Punto Normal", "en": "Normal Point"},
     # ── Contexto de filtros ──
@@ -193,11 +187,14 @@ _STRINGS = {
 
 
 def trad(lang):
-    """Devuelve una función t(clave, **kw) que traduce e interpola."""
+    """
+    Devuelve una función t(clave, **kw) que traduce e interpola. En vez de una
+    clave admite un texto que ya trae sus idiomas, como los del reglamento.
+    """
     lang = lang if lang in IDIOMAS else "es"
 
     def t(clave, **kw):
-        entry = _STRINGS.get(clave)
+        entry = clave if isinstance(clave, dict) else _STRINGS.get(clave)
         if not entry:
             return clave
         texto = entry.get(lang) or entry.get("es") or clave

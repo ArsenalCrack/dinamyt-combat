@@ -531,12 +531,6 @@ const es = {
   "tat.pendientes": "{n} pendiente(s)",
   "tat.combateNumPant": "Combate #{n}",
   "tat.combateNumTop": "COMBATE #{n}",
-  "tat.ronda.r1": "ILHaeJon — Ronda 1",
-  "tat.ronda.r2": "EeHaeJon — Ronda 2",
-  "tat.ronda.oro": "PUNTO DE ORO",
-  "tat.rondaBtn.r1": "Ronda 1",
-  "tat.rondaBtn.r2": "Ronda 2",
-  "tat.rondaBtn.oro": "Pto. Oro",
   "tat.envivo": "En vivo",
   "tat.desconectado": "Desconectado",
 
@@ -596,12 +590,6 @@ const es = {
   "tat.flash.oroBloqueado": "PUNTO DE ORO BLOQUEADO",
   "tat.flash.tiempoAgotado": "TIEMPO AGOTADO — PULSA REINICIAR",
   "tat.flash.combateGuardado": "COMBATE GUARDADO",
-  "tat.pts.cuerpo": "CUERPO",
-  "tat.pts.giroPatCabeza": "GIRO / PAT. CABEZA",
-  "tat.pts.giroCabeza": "GIRO CABEZA",
-  "tat.pts.knockDown": "Knock Down",
-  "tat.pts.derribo": "Derribo/Barrida",
-  "tat.pts.proyeccion": "Proyeccion",
   "tat.oroEsperaJuez": "🏆 Punto de oro en espera de aprobación del Juez Central",
   "tat.cerradoEsperaJuez": "🏆 Combate finalizado — esperando al Juez Central",
 
@@ -748,7 +736,7 @@ const es = {
   "tat.fig.log": "Registro",
 
   // ── Tatami: figuras (juez de esquina) ──
-  "tat.fig.notaRango": "La puntuación debe estar entre 0.00 y 9.99.",
+  "tat.fig.notaRango": "La puntuación debe estar entre 0.00 y {max}.",
   "tat.fig.jcNombreValido": "El Juez Central debe ingresar un nombre de categoría válido.",
   "tat.fig.notaFormato": "Ingresa la puntuación con números, por ejemplo 875 para 8.75.",
   "tat.fig.califica": "CALIFICA:",
@@ -1343,10 +1331,6 @@ const es = {
   "rep.empate": "Empate",
   "rep.especial": "Especial",
   "rep.podioLlave": "Podio de la llave",
-  "rep.ronda.r1": "Ronda 1",
-  "rep.ronda.r2": "Ronda 2",
-  "rep.ronda.oro": "Punto de oro",
-  "rep.ronda.figuras": "Figuras",
   "rep.errorGenerar": "No se pudo generar el reporte.",
 
   // ── Resultados públicos ──
@@ -1594,10 +1578,6 @@ const es = {
   "local.nombrePh": "Nombre del competidor",
   "local.notaPh": "Nota (ej: 8.50)",
   "local.guardarNota": "Guardar nota",
-  // Los puntos del combate, los mismos del panel en red.
-  "local.pt.cuerpo": "CUERPO",
-  "local.pt.giroPatCabeza": "GIRO / PAT. CABEZA",
-  "local.pt.giroCabeza": "GIRO CABEZA",
 
   // ── Errores que se le enseñan a una persona ──────────────────────────────
   //
@@ -2021,12 +2001,6 @@ const en: Record<ClaveTexto, string> = {
   "tat.pendientes": "{n} pending",
   "tat.combateNumPant": "Match #{n}",
   "tat.combateNumTop": "MATCH #{n}",
-  "tat.ronda.r1": "ILHaeJon — Round 1",
-  "tat.ronda.r2": "EeHaeJon — Round 2",
-  "tat.ronda.oro": "GOLDEN POINT",
-  "tat.rondaBtn.r1": "Round 1",
-  "tat.rondaBtn.r2": "Round 2",
-  "tat.rondaBtn.oro": "G. Point",
   "tat.envivo": "Live",
   "tat.desconectado": "Disconnected",
 
@@ -2083,12 +2057,6 @@ const en: Record<ClaveTexto, string> = {
   "tat.flash.oroBloqueado": "GOLDEN POINT LOCKED",
   "tat.flash.tiempoAgotado": "TIME IS UP — PRESS RESET",
   "tat.flash.combateGuardado": "MATCH SAVED",
-  "tat.pts.cuerpo": "BODY",
-  "tat.pts.giroPatCabeza": "SPIN / HEAD KICK",
-  "tat.pts.giroCabeza": "SPIN HEAD KICK",
-  "tat.pts.knockDown": "Knock Down",
-  "tat.pts.derribo": "Takedown/Sweep",
-  "tat.pts.proyeccion": "Throw",
   "tat.oroEsperaJuez": "🏆 Golden point awaiting Center Judge approval",
   "tat.cerradoEsperaJuez": "🏆 Match finished — waiting for the Center Judge",
 
@@ -2232,7 +2200,7 @@ const en: Record<ClaveTexto, string> = {
     "The podium will appear automatically on the public display once every competitor has been scored on all their criteria.",
   "tat.fig.log": "Log",
 
-  "tat.fig.notaRango": "The score must be between 0.00 and 9.99.",
+  "tat.fig.notaRango": "The score must be between 0.00 and {max}.",
   "tat.fig.jcNombreValido": "The Center Judge must enter a valid category name.",
   "tat.fig.notaFormato": "Enter the score with digits, for example 875 for 8.75.",
   "tat.fig.califica": "YOU SCORE:",
@@ -2806,10 +2774,6 @@ const en: Record<ClaveTexto, string> = {
   "rep.empate": "Tie",
   "rep.especial": "Special",
   "rep.podioLlave": "Bracket podium",
-  "rep.ronda.r1": "Round 1",
-  "rep.ronda.r2": "Round 2",
-  "rep.ronda.oro": "Golden Point",
-  "rep.ronda.figuras": "Forms",
   "rep.errorGenerar": "Could not generate the report.",
 
   "res.titulo": "Results",
@@ -3045,9 +3009,6 @@ const en: Record<ClaveTexto, string> = {
   "local.nombrePh": "Athlete's name",
   "local.notaPh": "Score (e.g. 8.50)",
   "local.guardarNota": "Save score",
-  "local.pt.cuerpo": "BODY",
-  "local.pt.giroPatCabeza": "SPIN / HEAD KICK",
-  "local.pt.giroCabeza": "SPINNING HEAD KICK",
 
   "err.reporteNoArchivo": "The server did not return a valid report file.",
   "err.reporteVacio": "The report came out empty. Try again.",

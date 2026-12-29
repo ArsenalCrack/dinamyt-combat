@@ -41,8 +41,8 @@ import PodioLlave from "@/components/PodioLlave";
 import Logo from "@/components/Logo";
 import PublicControls from "@/components/PublicControls";
 import SelectMenu from "@/components/SelectMenu";
-import { CATEGORIAS_FIGURAS } from "@/lib/categorias";
-import { useI18n, type ClaveTexto } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
+import { idsJueces, opcionesJueces, reglamento } from "@/reglamentos";
 
 // ─── Figuras Types ───────────────────────────────────────────────────────────
 interface Criterio { id: string; nombre: string; max_pts: number; }
@@ -56,6 +56,7 @@ interface CompetidorRankeado extends Competidor {
 }
 interface FigurasState {
   tipo: "figuras";
+  reglamento?: string;
   criterios: Criterio[];
   competidores: Competidor[];
   puntuaciones: Record<string, Record<string, number>>; // { comp_id: { juez_id: float } }
@@ -83,13 +84,6 @@ interface FigurasState {
 type AnyState = (CombateState & { _categoria?: string }) | (FigurasState & { _categoria?: string });
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
-// Nombres de ronda para PANTALLA (los textos viven en lib/i18n)
-const RONDAS_CLAVE: Record<string, ClaveTexto> = {
-  r1: "tat.ronda.r1",
-  r2: "tat.ronda.r2",
-  oro: "tat.ronda.oro",
-};
-
 function isFiguras(state: AnyState): state is FigurasState {
   return (state as FigurasState).tipo === "figuras" || state._categoria === "figuras";
 }
@@ -108,26 +102,26 @@ function competidoresConNombre(state: CombateState): boolean {
   return Boolean(hong && chung && hong !== "Hong" && chung !== "Chung");
 }
 
-function formatScoreValue(value: number | string) {
+function formatScoreValue(value: number | string, max: number) {
   const parsed = typeof value === "number"
     ? value
     : Number(String(value).replace(",", "."));
   if (!Number.isFinite(parsed)) return "";
-  return Math.max(0, Math.min(9.99, parsed)).toFixed(2);
+  return Math.max(0, Math.min(max, parsed)).toFixed(2);
 }
 
-function normalizeScoreInput(raw: string) {
+function normalizeScoreInput(raw: string, max: number) {
   const cleaned = raw.trim().replace(",", ".");
   if (!cleaned) return "";
   const parsed = Number(cleaned);
-  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 9.99) return "";
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > max) return "";
   return parsed.toFixed(2);
 }
 
-function isValidScore(raw: string) {
+function isValidScore(raw: string, max: number) {
   if (!/^\d\.\d{2}$/.test(raw)) return false;
   const parsed = Number(raw);
-  return Number.isFinite(parsed) && parsed >= 0 && parsed <= 9.99;
+  return Number.isFinite(parsed) && parsed >= 0 && parsed <= max;
 }
 
 const CATEGORIA_NOMBRE_MAX = 40;
@@ -143,13 +137,8 @@ function categoriaNombreValido(raw?: string) {
   return Boolean(value && /^[\p{L} ]+$/u.test(value));
 }
 
-// Máximo 4 jueces de esquina por tatami
-const JUECES_FIGURAS = ["j1", "j2", "j3", "j4"];
-
 function juecesActivosFiguras(state: FigurasState) {
-  return JUECES_FIGURAS
-    .slice(0, state.num_jueces || 4)
-    .filter((_, idx) => Boolean(state.criterios[idx]));
+  return idsJueces(state.num_jueces).filter((_, idx) => Boolean(state.criterios[idx]));
 }
 
 function figurasPuntuacionesCompletas(state: FigurasState) {
@@ -319,7 +308,7 @@ function ConexionJueces({ conectados, numJueces }: {
   numJueces: number;
 }) {
   const { t } = useI18n();
-  const roles = ["arbitro", ...["j1", "j2", "j3", "j4"].slice(0, numJueces || 4)];
+  const roles = ["arbitro", ...idsJueces(numJueces)];
   const etiqueta = (r: string) => (r === "arbitro" ? "JC" : r.toUpperCase());
   const faltan = roles.filter((r) => !(r in conectados));
   return (
@@ -456,6 +445,7 @@ function FigurasArbitro({
 
   // No se puede pasar el turno a otro competidor si al activo
   // le falta alguna puntuación por confirmar.
+  const { figuras } = reglamento(state.reglamento);
   const juecesActivos = juecesActivosFiguras(state);
   const activoId = state.competidor_activo_id;
   const activoIncompleto = Boolean(
@@ -482,7 +472,7 @@ function FigurasArbitro({
       <div style={{ marginBottom: 16, display: "flex", flexDirection: "column", gap: 8 }}>
         <SelectMenu
           ariaLabel={t("tat.fig.categoriaAria")}
-          value={(CATEGORIAS_FIGURAS as readonly string[]).includes(categoriaDraft) ? categoriaDraft : ""}
+          value={figuras.categorias.includes(categoriaDraft) ? categoriaDraft : ""}
           placeholder={t("tat.fig.selectCategoria")}
           onChange={(v) => {
             setCategoriaDraft(v);
@@ -490,7 +480,7 @@ function FigurasArbitro({
             setCategoriaError("");
             enviarEvento("cambiar_nombre_categoria", { nombre: v });
           }}
-          options={CATEGORIAS_FIGURAS.map((c) => ({ value: c, label: c }))}
+          options={figuras.categorias.map((c) => ({ value: c, label: c }))}
           centerLabel
           style={{ width: "100%" }}
           buttonStyle={{
@@ -538,10 +528,10 @@ function FigurasArbitro({
         </div>
       )}
 
-      {/* Número de jueces (máximo 4 de esquina) */}
+      {/* Número de jueces */}
       <div className="card" style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 8, padding: "10px 14px", flexWrap: "wrap" }}>
         <span style={{ color: "var(--text-muted)", fontSize: "0.88rem", fontWeight: 700 }}>{t("tat.jc.jueces")}</span>
-        {[2, 3, 4].map((n) => (
+        {opcionesJueces(figuras.jueces).map((n) => (
           <button key={n} className="btn btn-sm"
             onClick={() => {
               if (validarNombreCategoria()) enviarEvento("set_num_jueces", { num_jueces: n });
@@ -847,11 +837,12 @@ function FigurasScoreCard({
   comp: Competidor;
 }) {
   const { t } = useI18n();
+  const max = miCriterio.max_pts;
   const compId = String(comp.id);
   const valCommitted = state.puntuaciones[compId]?.[juezId];
   const isConfirmed = state.puntuaciones_confirmadas?.[compId]?.[juezId];
   const [nota, setNota] = useState(
-    valCommitted !== undefined ? formatScoreValue(valCommitted) : ""
+    valCommitted !== undefined ? formatScoreValue(valCommitted, max) : ""
   );
   const [error, setError] = useState("");
 
@@ -860,9 +851,9 @@ function FigurasScoreCard({
       setError("");
       return;
     }
-    const formatted = normalizeScoreInput(val);
+    const formatted = normalizeScoreInput(val, max);
     if (!formatted) {
-      setError(t("tat.fig.notaRango"));
+      setError(t("tat.fig.notaRango", { max }));
       return;
     }
     setNota(formatted);
@@ -875,8 +866,8 @@ function FigurasScoreCard({
       setError(t("tat.fig.jcNombreValido"));
       return;
     }
-    const formatted = normalizeScoreInput(nota);
-    if (!formatted || !isValidScore(formatted)) {
+    const formatted = normalizeScoreInput(nota, max);
+    if (!formatted || !isValidScore(formatted, max)) {
       setError(t("tat.fig.notaFormato"));
       return;
     }
@@ -890,7 +881,7 @@ function FigurasScoreCard({
     });
   }
 
-  const canSave = Boolean(nota && isValidScore(normalizeScoreInput(nota) || nota) && !isConfirmed);
+  const canSave = Boolean(nota && isValidScore(normalizeScoreInput(nota, max) || nota, max) && !isConfirmed);
 
   return (
     <div style={{ padding: 12, maxWidth: 500, margin: "0 auto" }}>
@@ -954,7 +945,7 @@ function FigurasScoreCard({
 
         {isConfirmed ? (
           <div style={{ marginTop: 20, color: "var(--green)", fontWeight: 700, fontSize: "1.1rem" }}>
-            {t("tat.fig.guardada")} {formatScoreValue(valCommitted ?? 0)}
+            {t("tat.fig.guardada")} {formatScoreValue(valCommitted ?? 0, max)}
           </div>
         ) : (
           <button className="btn btn-primary"
@@ -982,17 +973,15 @@ function FigurasJuez({
   const offline = useRegistroOffline(`dinamyt_offline_figuras_${params.id}_${juezId}`);
   const [nombreOff, setNombreOff] = useState("");
   const [notaOff, setNotaOff] = useState("");
-  const MAP_JUEZ = { j1: 0, j2: 1, j3: 2, j4: 3 };
-  const idxCriterio = MAP_JUEZ[juezId as keyof typeof MAP_JUEZ];
-  // Optional chaining: en offline este componente puede montarse con estado
-  // de combate (el juez cambió a "Figuras" con el selector local).
-  const miCriterio = idxCriterio !== undefined ? state.criterios?.[idxCriterio] : undefined;
+  // Sin conexión este componente puede montarse con el estado de un combate (el
+  // juez cambió a "Figuras" con el selector local): ni jueces ni criterios.
+  const numJueces = state.num_jueces || reglamento(state.reglamento).figuras.jueces.defecto;
+  const idxCriterio = idsJueces(numJueces).indexOf(juezId);
+  const miCriterio = state.criterios?.[idxCriterio];
 
   // Rol fuera de la configuración actual (ej: j3 con la categoría a 2 jueces):
   // su nota no se sumaría al total, así que no puntúa (espejo de CombateJuez).
-  const numJueces = state.num_jueces || 4;
-  const rolInactivo = idxCriterio === undefined || idxCriterio >= numJueces;
-  if (rolInactivo) {
+  if (idxCriterio < 0) {
     return (
       <div style={{ padding: 40, textAlign: "center", color: "var(--text-dim)" }}>
         <p style={{ fontSize: "1.4rem", marginBottom: 8 }}>
@@ -1435,7 +1424,9 @@ function CombatePantalla({
 }: {
   state: CombateState; tatamiId: string; connected: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, idioma } = useI18n();
+  const { rondas, faltas } = reglamento(state.reglamento).combate;
+  const ronda = rondas.find((r) => r.id === state.ronda);
   const totalHong = marcadorDisplay(state, "hong");
   const totalChung = marcadorDisplay(state, "chung");
 
@@ -1586,8 +1577,8 @@ function CombatePantalla({
           </div>
           <DesgloseMarcador state={state} color="hong" grande />
           <div style={{ display: "flex", gap: 12, marginTop: 4 }}>
-            {state.kyongHong > 0 && <span style={{ color: "var(--orange)", fontSize: "0.9rem" }}>K:{state.kyongHong}</span>}
-            {state.faltasHong > 0 && <span style={{ color: "var(--red-alert)", fontSize: "0.9rem" }}>G:{state.faltasHong}</span>}
+            {state.kyongHong > 0 && <span style={{ color: "var(--orange)", fontSize: "0.9rem" }}>{faltas.kyonggo.nombre[0]}:{state.kyongHong}</span>}
+            {state.faltasHong > 0 && <span style={{ color: "var(--red-alert)", fontSize: "0.9rem" }}>{faltas.gamjeum.nombre[0]}:{state.faltasHong}</span>}
           </div>
         </div>
 
@@ -1630,14 +1621,14 @@ function CombatePantalla({
           <div style={{
             fontFamily: "var(--font-display)", fontSize: "clamp(0.78rem,1.5vw,1.1rem)",
             letterSpacing: "0.2em",
-            color: state.ronda === "oro" ? "var(--gold)" : "var(--text-muted)",
-            animation: state.ronda === "oro" ? "glow-oro 1.2s infinite alternate" : undefined,
+            color: ronda?.decisiva ? "var(--gold)" : "var(--text-muted)",
+            animation: ronda?.decisiva ? "glow-oro 1.2s infinite alternate" : undefined,
             padding: "4px 12px",
-            border: state.ronda === "oro" ? "1.5px solid var(--gold)" : "1px solid transparent",
+            border: ronda?.decisiva ? "1.5px solid var(--gold)" : "1px solid transparent",
             borderRadius: 20,
             marginTop: 6,
           }}>
-            {RONDAS_CLAVE[state.ronda] ? t(RONDAS_CLAVE[state.ronda]) : state.ronda}
+            {ronda ? ronda.pantalla[idioma] : state.ronda}
           </div>
           {state._combate_llave && (
             <div style={{
@@ -1665,8 +1656,8 @@ function CombatePantalla({
           </div>
           <DesgloseMarcador state={state} color="chung" grande />
           <div style={{ display: "flex", gap: 12, marginTop: 4 }}>
-            {state.kyongChung > 0 && <span style={{ color: "var(--orange)", fontSize: "0.9rem" }}>K:{state.kyongChung}</span>}
-            {state.faltasChung > 0 && <span style={{ color: "var(--red-alert)", fontSize: "0.9rem" }}>G:{state.faltasChung}</span>}
+            {state.kyongChung > 0 && <span style={{ color: "var(--orange)", fontSize: "0.9rem" }}>{faltas.kyonggo.nombre[0]}:{state.kyongChung}</span>}
+            {state.faltasChung > 0 && <span style={{ color: "var(--red-alert)", fontSize: "0.9rem" }}>{faltas.gamjeum.nombre[0]}:{state.faltasChung}</span>}
           </div>
         </div>
       </div>
@@ -1738,7 +1729,8 @@ function CombateJuez({
   onFlash: (ico: string, txt: string) => void;
   registroResuelto?: { rol: string; aplicado: boolean; n: number } | null;
 }) {
-  const { t } = useI18n();
+  const { t, idioma } = useI18n();
+  const { jueces, puntos_esquina: puntos } = reglamento(state.reglamento).combate;
   const miPuntaje = state.jueces?.[rol] || { hong: 0, chung: 0 };
   const params = useParams();
   const offline = useRegistroOffline(`dinamyt_offline_${params.id}_${rol}`);
@@ -1780,16 +1772,7 @@ function CombateJuez({
     || Boolean(state.alerta12Data));
   // Rol fuera de la configuración actual (ej: j3 en combate de 2 jueces)
   const rolNum = rol.startsWith("j") ? Number(rol.slice(1)) : 0;
-  const rolInactivo = rolNum > (state.numJueces || 4);
-
-  // "label" es el nombre CANÓNICO (en español) que viaja al servidor y queda
-  // en el historial/reportes: NO cambia con el idioma del juez. "clave" es
-  // solo para mostrar el botón en el idioma del dispositivo.
-  const PUNTOS: { pts: number; label: string; clave: ClaveTexto }[] = [
-    { pts: 1, label: "CUERPO", clave: "tat.pts.cuerpo" },
-    { pts: 2, label: "GIRO / PAT. CABEZA", clave: "tat.pts.giroPatCabeza" },
-    { pts: 3, label: "GIRO CABEZA", clave: "tat.pts.giroCabeza" },
-  ];
+  const rolInactivo = rolNum > (state.numJueces || jueces.defecto);
 
   function anotar(color: "hong" | "chung", pts: number, label: string) {
     // Sin conexión: el punto se guarda en el teléfono, no se pierde.
@@ -1895,16 +1878,16 @@ function CombateJuez({
           <div className="card-title" style={{ color: "var(--hong-light)", textAlign: "center" }}>
             HONG
           </div>
-          {PUNTOS.map((p) => (
+          {puntos.map((p) => (
             <button
-              key={`h${p.pts}`}
+              key={p.es}
               className="combat-btn hong"
               style={{ flex: 1, opacity: (connected && state.oroResuelto) || juezBloqueado ? 0.5 : 1 }}
-              onClick={() => anotar("hong", p.pts, p.label)}
+              onClick={() => anotar("hong", p.pts, p.es)}
               disabled={(connected && state.oroResuelto) || juezBloqueado}
             >
               <span className="pts">+{p.pts}</span>
-              <span className="label">{t(p.clave)}</span>
+              <span className="label">{p[idioma]}</span>
             </button>
           ))}
           <button
@@ -1927,16 +1910,16 @@ function CombateJuez({
           <div className="card-title" style={{ color: "var(--chung-light)", textAlign: "center" }}>
             CHUNG
           </div>
-          {PUNTOS.map((p) => (
+          {puntos.map((p) => (
             <button
-              key={`c${p.pts}`}
+              key={p.es}
               className="combat-btn chung"
               style={{ flex: 1, opacity: (connected && state.oroResuelto) || juezBloqueado ? 0.5 : 1 }}
-              onClick={() => anotar("chung", p.pts, p.label)}
+              onClick={() => anotar("chung", p.pts, p.es)}
               disabled={(connected && state.oroResuelto) || juezBloqueado}
             >
               <span className="pts">+{p.pts}</span>
-              <span className="label">{t(p.clave)}</span>
+              <span className="label">{p[idioma]}</span>
             </button>
           ))}
           <button
@@ -2226,7 +2209,8 @@ function CombateArbitro({
   onShowConfirm: (data: import("@/components/AlertSystem").ConfirmData) => void;
   broadcast: (data: Record<string, unknown>) => void;
 }) {
-  const { t } = useI18n();
+  const { t, idioma } = useI18n();
+  const { jueces, duraciones, rondas, puntos_central: puntos, faltas } = reglamento(state.reglamento).combate;
   const totalHong = marcadorDisplay(state, "hong");
   const totalChung = marcadorDisplay(state, "chung");
   // El VALOR del motivo es canónico (en español): viaja al servidor y queda
@@ -2247,18 +2231,6 @@ function CombateArbitro({
   // Sin conexión, los puntos y faltas del JC van al registro local
   const puntosArbBloqueados = connected && (state.oroResuelto || accionesBloqueadas);
   const faltasBloqueadas = connected && accionesBloqueadas;
-
-  // "nombre" es el CANÓNICO (español) que viaja al servidor y queda en el
-  // historial/reportes; "clave" solo traduce la etiqueta del botón.
-  const PUNTOS_ARB: { pts: number; nombre: string; clave: ClaveTexto }[] = [
-    { pts: 2, nombre: "Knock Down", clave: "tat.pts.knockDown" },
-    { pts: 2, nombre: "Derribo/Barrida", clave: "tat.pts.derribo" },
-    { pts: 2, nombre: "Proyeccion", clave: "tat.pts.proyeccion" },
-  ];
-  const RONDAS_BTN: { id: string; clave: ClaveTexto }[] = [
-    { id: "r1", clave: "tat.rondaBtn.r1" }, { id: "r2", clave: "tat.rondaBtn.r2" }, { id: "oro", clave: "tat.rondaBtn.oro" },
-  ];
-  const DURACIONES = [30, 60, 90, 120];
 
   // Validar nombres antes de iniciar crono
   function handleCronoStart() {
@@ -2306,8 +2278,9 @@ function CombateArbitro({
   }
 
   function handleKyonggo(color: "hong" | "chung") {
+    const { nombre, resta } = faltas.kyonggo;
     if (!connected) {
-      offline.agregar({ etiqueta: "KyongGo −0.5", color, pts: -0.5 });
+      offline.agregar({ etiqueta: `${nombre} −${resta}`, color, pts: -resta });
       return;
     }
     if (!nombresListos) {
@@ -2317,7 +2290,7 @@ function CombateArbitro({
     const num = (color === "hong" ? state.kyongHong : state.kyongChung) + 1;
     const data: FaltaFlashData = {
       ico: "⚠️",
-      titulo: "KYONGGO −0.5",
+      titulo: `${nombre.toUpperCase()} −${resta}`,
       sub: `${color === "hong" ? "🔴 HONG" : "🔵 CHUNG"} · Advertencia #${num}`,
       tipo: "adv",
     };
@@ -2327,8 +2300,9 @@ function CombateArbitro({
   }
 
   function handleGamjeum(color: "hong" | "chung") {
+    const { nombre, resta } = faltas.gamjeum;
     if (!connected) {
-      offline.agregar({ etiqueta: "GamJeum −1", color, pts: -1 });
+      offline.agregar({ etiqueta: `${nombre} −${resta}`, color, pts: -resta });
       return;
     }
     if (!nombresListos) {
@@ -2338,7 +2312,7 @@ function CombateArbitro({
     const num = (color === "hong" ? state.faltasHong : state.faltasChung) + 1;
     const data: FaltaFlashData = {
       ico: "🚫",
-      titulo: "GAMJEUM −1",
+      titulo: `${nombre.toUpperCase()} −${resta}`,
       sub: `${color === "hong" ? "🔴 HONG" : "🔵 CHUNG"} · Falta #${num}`,
       tipo: "falta",
     };
@@ -2583,8 +2557,8 @@ function CombateArbitro({
           <div style={{ fontFamily: "var(--font-display)", fontSize: "3rem", color: "var(--hong-vivid)" }}>{totalHong}</div>
           <DesgloseMarcador state={state} color="hong" />
           <div style={{ fontSize: "0.75rem", marginTop: 2 }}>
-            {state.kyongHong > 0 && <span style={{ color: "var(--orange)", marginRight: 4 }}>K:{state.kyongHong}</span>}
-            {state.faltasHong > 0 && <span style={{ color: "var(--red-alert)" }}>G:{state.faltasHong}</span>}
+            {state.kyongHong > 0 && <span style={{ color: "var(--orange)", marginRight: 4 }}>{faltas.kyonggo.nombre[0]}:{state.kyongHong}</span>}
+            {state.faltasHong > 0 && <span style={{ color: "var(--red-alert)" }}>{faltas.gamjeum.nombre[0]}:{state.faltasHong}</span>}
           </div>
         </div>
 
@@ -2616,8 +2590,8 @@ function CombateArbitro({
           <div style={{ fontFamily: "var(--font-display)", fontSize: "3rem", color: "var(--chung-vivid)" }}>{totalChung}</div>
           <DesgloseMarcador state={state} color="chung" />
           <div style={{ fontSize: "0.75rem", marginTop: 2 }}>
-            {state.kyongChung > 0 && <span style={{ color: "var(--orange)", marginRight: 4 }}>K:{state.kyongChung}</span>}
-            {state.faltasChung > 0 && <span style={{ color: "var(--red-alert)" }}>G:{state.faltasChung}</span>}
+            {state.kyongChung > 0 && <span style={{ color: "var(--orange)", marginRight: 4 }}>{faltas.kyonggo.nombre[0]}:{state.kyongChung}</span>}
+            {state.faltasChung > 0 && <span style={{ color: "var(--red-alert)" }}>{faltas.gamjeum.nombre[0]}:{state.faltasChung}</span>}
           </div>
         </div>
       </div>
@@ -2628,10 +2602,10 @@ function CombateArbitro({
         titulo={t("tat.jc.config")}
         icono="⚙"
         acento="oro"
-        badge={`${t(RONDAS_BTN.find((r) => r.id === state.ronda)?.clave ?? "tat.rondaBtn.r1")} · ${state.segundosMax}s · ${state.numJueces}J`}
+        badge={`${(rondas.find((r) => r.id === state.ronda) ?? rondas[0]).boton[idioma]} · ${state.segundosMax}s · ${state.numJueces}J`}
       >
       <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 8 }}>
-        {RONDAS_BTN.map((r) => (
+        {rondas.map((r) => (
           <button key={r.id} className="btn btn-sm"
             onClick={() => enviarEvento("ronda", { ronda: r.id })}
             disabled={configBloqueada}
@@ -2640,11 +2614,11 @@ function CombateArbitro({
               background: state.ronda === r.id ? "var(--gold-bg)" : undefined,
               borderColor: state.ronda === r.id ? "var(--gold-border)" : undefined,
               color: state.ronda === r.id ? "var(--gold)" : undefined,
-              animation: state.ronda === "oro" && r.id === "oro" ? "glow-oro 1.2s infinite alternate" : undefined,
-            }}>{t(r.clave)}</button>
+              animation: r.decisiva && state.ronda === r.id ? "glow-oro 1.2s infinite alternate" : undefined,
+            }}>{r.boton[idioma]}</button>
         ))}
         <span style={{ color: "var(--border-light)", alignSelf: "center", fontSize: "1.2rem" }}>|</span>
-        {DURACIONES.map((d) => (
+        {duraciones.map((d) => (
           <button key={d} className="btn btn-sm"
             onClick={() => enviarEvento("crono_reset", { segundosMax: d })}
             disabled={configBloqueada}
@@ -2656,7 +2630,7 @@ function CombateArbitro({
         ))}
         <span style={{ color: "var(--border-light)", alignSelf: "center", fontSize: "1.2rem" }}>|</span>
         <span style={{ color: "var(--text-muted)", fontSize: "0.85rem", alignSelf: "center", fontWeight: 700 }}>{t("tat.jc.jueces")}</span>
-        {[2, 3, 4].map((n) => (
+        {opcionesJueces(jueces).map((n) => (
           <button key={n} className="btn btn-sm"
             onClick={() => enviarEvento("set_num_jueces", { numJueces: n })}
             disabled={configBloqueada}
@@ -2673,25 +2647,25 @@ function CombateArbitro({
       {/* Puntos árbitro */}
       <div className="card-title">{t("tat.jc.puntosJC")}</div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 8 }}>
-        {PUNTOS_ARB.map((p) => (
-          <div key={p.nombre} style={{ display: "contents" }}>
+        {puntos.map((p) => (
+          <div key={p.es} style={{ display: "contents" }}>
             <button
               className="combat-btn hong"
-              onClick={() => handleEspecial("hong", p.pts, p.nombre)}
+              onClick={() => handleEspecial("hong", p.pts, p.es)}
               disabled={puntosArbBloqueados}
               style={{ opacity: puntosArbBloqueados ? 0.5 : 1 }}
             >
               <span className="pts">+{p.pts}</span>
-              <span className="label">{t(p.clave)}</span>
+              <span className="label">{p[idioma]}</span>
             </button>
             <button
               className="combat-btn chung"
-              onClick={() => handleEspecial("chung", p.pts, p.nombre)}
+              onClick={() => handleEspecial("chung", p.pts, p.es)}
               disabled={puntosArbBloqueados}
               style={{ opacity: puntosArbBloqueados ? 0.5 : 1 }}
             >
               <span className="pts">+{p.pts}</span>
-              <span className="label">{t(p.clave)}</span>
+              <span className="label">{p[idioma]}</span>
             </button>
           </div>
         ))}
@@ -2701,16 +2675,16 @@ function CombateArbitro({
       <div className="card-title">{t("tat.jc.faltas")}</div>
       <div className="grid-2" style={{ marginBottom: 8 }}>
         <button className="combat-btn hong" onClick={() => handleKyonggo("hong")} disabled={faltasBloqueadas} style={{ opacity: faltasBloqueadas ? 0.5 : 1 }}>
-          <span className="pts">−0.5</span><span className="label">KyongGo HONG</span>
+          <span className="pts">−{faltas.kyonggo.resta}</span><span className="label">{faltas.kyonggo.nombre} HONG</span>
         </button>
         <button className="combat-btn chung" onClick={() => handleKyonggo("chung")} disabled={faltasBloqueadas} style={{ opacity: faltasBloqueadas ? 0.5 : 1 }}>
-          <span className="pts">−0.5</span><span className="label">KyongGo CHUNG</span>
+          <span className="pts">−{faltas.kyonggo.resta}</span><span className="label">{faltas.kyonggo.nombre} CHUNG</span>
         </button>
         <button className="combat-btn falta" onClick={() => handleGamjeum("hong")} disabled={faltasBloqueadas} style={{ opacity: faltasBloqueadas ? 0.5 : 1 }}>
-          <span className="pts">−1</span><span className="label">GamJeum HONG</span>
+          <span className="pts">−{faltas.gamjeum.resta}</span><span className="label">{faltas.gamjeum.nombre} HONG</span>
         </button>
         <button className="combat-btn falta" onClick={() => handleGamjeum("chung")} disabled={faltasBloqueadas} style={{ opacity: faltasBloqueadas ? 0.5 : 1 }}>
-          <span className="pts">−1</span><span className="label">GamJeum CHUNG</span>
+          <span className="pts">−{faltas.gamjeum.resta}</span><span className="label">{faltas.gamjeum.nombre} CHUNG</span>
         </button>
       </div>
 
@@ -3404,9 +3378,7 @@ function TatamiContent() {
       {isArbitro && connected && (
         <ConexionJueces
           conectados={anyState._roles_conectados || {}}
-          numJueces={esFiguras
-            ? ((anyState as FigurasState).num_jueces || 4)
-            : ((state as CombateState).numJueces || 4)}
+          numJueces={esFiguras ? (anyState as FigurasState).num_jueces : state.numJueces}
         />
       )}
 

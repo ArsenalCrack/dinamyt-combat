@@ -371,9 +371,9 @@ class TestFiguras:
         assert e["num_jueces"] == 4
 
     def test_puntuacion_invalida_rechazada(self):
-        assert _parse_puntuacion("8.5") is None       # falta un decimal
-        assert _parse_puntuacion("10.00") is None     # fuera de rango
-        assert _parse_puntuacion("8.75") == 8.75
+        assert _parse_puntuacion("8.5", 9.99) is None       # falta un decimal
+        assert _parse_puntuacion("10.00", 9.99) is None     # fuera de rango
+        assert _parse_puntuacion("8.75", 9.99) == 8.75
 
     def test_no_cambiar_turno_con_pendientes(self):
         e = _figuras_listas()

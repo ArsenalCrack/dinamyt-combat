@@ -20,56 +20,38 @@ la sección cuya categoría de cinturón incluye su grupo (ver
 import re
 from datetime import date
 
-# Jerarquía de grupos de cinturón (de menor a mayor).
-ORDEN_GRUPO = ("BLANCO", "PRINCIPIANTE", "INTERMEDIO", "AVANZADO", "NEGRO")
-
-# Modalidades por defecto del sistema local. `tipo_llave` decide qué clase de
-# llave se genera: "combate" (eliminación directa) o "figuras" (grupo puntuado).
-# Los nombres de figuras son los canónicos de frontend/src/lib/categorias.ts.
-MODALIDADES_DEFAULT = (
-    {"nombre": "COMBATE", "tipo_llave": "combate"},
-    {"nombre": "FIGURA A MANOS LIBRES", "tipo_llave": "figuras"},
-    {"nombre": "FIGURA CON ARMAS", "tipo_llave": "figuras"},
-    {"nombre": "DEFENSA PERSONAL", "tipo_llave": "figuras"},
-)
+from .. import reglamentos
 
 
-def config_categorias_default():
+def config_categorias_default(reglamento=None):
     """
-    Config inicial editable por el admin. Cinturones agrupados 1:1 con los
-    grupos canónicos, edades típicas y sin división de peso (el admin agrega
-    los cortes de peso que use su torneo, normalmente solo en combate).
+    Config inicial editable por el admin: las modalidades, los cinturones y las
+    edades de partida de ese reglamento (su id), sin división de peso (el admin
+    agrega los cortes que use su torneo, normalmente solo en combate).
+
+    `tipo_llave` decide qué clase de llave se genera: "combate" (eliminación
+    directa) o "figuras" (grupo puntuado).
     """
-    cinturones = [
-        {"activa": True, "valor": "Blancos", "grupos": ["BLANCO"]},
-        {"activa": True, "valor": "Principiantes", "grupos": ["PRINCIPIANTE"]},
-        {"activa": True, "valor": "Intermedios", "grupos": ["INTERMEDIO"]},
-        {"activa": True, "valor": "Avanzados", "grupos": ["AVANZADO"]},
-        {"activa": True, "valor": "Negros", "grupos": ["NEGRO"]},
-    ]
-    edades = [
-        {"activa": True, "tipo": "individual", "valor": "6-8"},
-        {"activa": True, "tipo": "individual", "valor": "9-11"},
-        {"activa": True, "tipo": "individual", "valor": "12-14"},
-        {"activa": True, "tipo": "individual", "valor": "15-17"},
-        {"activa": True, "tipo": "individual", "valor": "18+"},
-    ]
-    modalidades = []
-    for m in MODALIDADES_DEFAULT:
-        modalidades.append({
+    reg = reglamentos.cargar(reglamento)
+    return {"modalidades": [
+        {
             "nombre": m["nombre"],
             "tipo_llave": m["tipo_llave"],
             "activa": True,
             "categorias": {
-                # Combate por género (mixto se decide por edad en el futuro);
-                # figuras mixtas por defecto. Todo editable por el admin.
-                "genero": "separado" if m["tipo_llave"] == "combate" else "mixto",
-                "cinturon": [dict(c, grupos=list(c["grupos"])) for c in cinturones],
-                "edad": [dict(e) for e in edades],
+                "genero": m["genero"],
+                "cinturon": [
+                    {"activa": True, "valor": r["nombre"], "grupos": list(r["grupos"])}
+                    for r in reg["rangos_cinturon"] if r.get("de_partida")
+                ],
+                "edad": [
+                    {"activa": True, "tipo": "individual", "valor": e} for e in reg["edades"]
+                ],
                 "peso": [],
             },
-        })
-    return {"modalidades": modalidades}
+        }
+        for m in reg["modalidades"]
+    ]}
 
 
 def calcular_edad(fecha_nacimiento, ref=None):

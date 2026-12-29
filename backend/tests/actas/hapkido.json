@@ -1,0 +1,1992 @@
+{
+ "de_partida": {
+  "combate": {
+   "nombreHong": "Hong",
+   "nombreChung": "Chung",
+   "jueces": {
+    "j1": { "hong": 0, "chung": 0 },
+    "j2": { "hong": 0, "chung": 0 },
+    "j3": { "hong": 0, "chung": 0 },
+    "j4": { "hong": 0, "chung": 0 }
+   },
+   "nombresJueces": { "j1": "", "j2": "", "j3": "", "j4": "" },
+   "numJueces": 4,
+   "arbHong": 0,
+   "arbChung": 0,
+   "historial": [],
+   "kyongHong": 0,
+   "kyongChung": 0,
+   "faltasHong": 0,
+   "faltasChung": 0,
+   "segundos": 120,
+   "segundosMax": 120,
+   "activo": false,
+   "log": [],
+   "alerta12Lanzada": false,
+   "alerta12Data": null,
+   "ronda": "r1",
+   "oroResuelto": false,
+   "oroPendienteAprobacion": false,
+   "oroGanadorNombre": "",
+   "oroGanadorColor": "",
+   "oroPuntoPendiente": null,
+   "oroPuntoDetalle": "",
+   "ganadorManualColor": "",
+   "ganadorManualMotivo": "",
+   "ganadorPendienteCierre": false,
+   "ganadorPendienteNombre": "",
+   "ganadorPendienteColor": "",
+   "ganadorPendienteMotivo": ""
+  },
+  "figuras": {
+   "tipo": "figuras",
+   "criterios": [
+    { "id": "tecnica", "nombre": "Técnica", "max_pts": 9.99 },
+    { "id": "fuerza", "nombre": "Fuerza / Potencia", "max_pts": 9.99 },
+    { "id": "equilibrio", "nombre": "Equilibrio", "max_pts": 9.99 },
+    { "id": "presentacion", "nombre": "Presentación", "max_pts": 9.99 }
+   ],
+   "num_jueces": 4,
+   "nombre_categoria": "Figuras",
+   "descripcion": "",
+   "nombres_jueces": { "j1": "", "j2": "", "j3": "", "j4": "" },
+   "competidores": [],
+   "puntuaciones": {},
+   "puntuaciones_confirmadas": {},
+   "competidor_activo_id": null,
+   "puntuacion_abierta": false,
+   "finalizado": false,
+   "desempates": [],
+   "en_desempate": [],
+   "log": []
+  }
+ },
+ "combates": {
+  "Por puntos, a dos rondas · rojo": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 1, "chung": 3 },
+     "j2": { "hong": 1, "chung": 3 },
+     "j3": { "hong": 0, "chung": 2 },
+     "j4": { "hong": 3, "chung": 0 }
+    },
+    "arbHong": 1,
+    "arbChung": 1.5,
+    "historial": [
+     { "juez": "j1", "color": "hong", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j2", "color": "hong", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j2", "juez_rol": "j2", "juez_acceso": null },
+     { "juez": "j3", "color": "chung", "pts": 2, "nombre": "GIRO / PAT. CABEZA", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j3", "juez_rol": "j3", "juez_acceso": null },
+     { "juez": "j4", "color": "hong", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j4", "juez_rol": "j4", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Derribo/Barrida", "esEspecial": true, "tiempo": 71, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "nombre": "KyongGo #1 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 71, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "j1", "color": "chung", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 120, "ronda": "r2", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j2", "color": "chung", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 120, "ronda": "r2", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j2", "juez_rol": "j2", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "nombre": "GamJeum #1", "pts": -1, "esGamJeum": true, "tiempo": 120, "ronda": "r2", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r2", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "kyongChung": 1,
+    "faltasHong": 1,
+    "log": [
+     { "txt": "🔵 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 GamJeum −1 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 GIRO CABEZA +3 · j2: j2", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 GIRO CABEZA +3 · j1: j1", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔢 Ronda: r2", "color": "arb", "crono": 71, "cronoActivo": false },
+     { "txt": "🔵 KyongGo #1 −0.5 — Chung · arbitro: arbitro", "color": "chung", "crono": 71, "cronoActivo": true },
+     { "txt": "🔴 ⭐ Derribo/Barrida +2 · arbitro: arbitro", "color": "hong", "crono": 71, "cronoActivo": true },
+     { "txt": "🔴 GIRO CABEZA +3 · j4: j4", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 GIRO / PAT. CABEZA +2 · j3: j3", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 CUERPO +1 · j2: j2", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 CUERPO +1 · j1: j1", "color": "hong", "crono": 120, "cronoActivo": true }
+    ],
+    "ronda": "r2"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 2.2,
+    "marcador_chung": 3.5,
+    "esq_hong": 1.2,
+    "esq_chung": 2.0,
+    "arb_hong": 1,
+    "arb_chung": 1.5,
+    "kyong_hong": 0,
+    "kyong_chung": 1,
+    "faltas_hong": 1,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r2",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 1, "chung": 3 },
+      "j2": { "hong": 1, "chung": 3 },
+      "j3": { "hong": 0, "chung": 2 },
+      "j4": { "hong": 3, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": null, "motivo": null }
+    },
+    "ganador_manual": null,
+    "motivo_ganador": null
+   },
+   "avisos": []
+  },
+  "Por puntos, a dos rondas · azul": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 3, "chung": 1 },
+     "j2": { "hong": 3, "chung": 1 },
+     "j3": { "hong": 2, "chung": 0 },
+     "j4": { "hong": 0, "chung": 3 }
+    },
+    "arbHong": 1.5,
+    "arbChung": 1,
+    "historial": [
+     { "juez": "j1", "color": "chung", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j2", "color": "chung", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j2", "juez_rol": "j2", "juez_acceso": null },
+     { "juez": "j3", "color": "hong", "pts": 2, "nombre": "GIRO / PAT. CABEZA", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j3", "juez_rol": "j3", "juez_acceso": null },
+     { "juez": "j4", "color": "chung", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j4", "juez_rol": "j4", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Derribo/Barrida", "esEspecial": true, "tiempo": 71, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "nombre": "KyongGo #1 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 71, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "j1", "color": "hong", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 120, "ronda": "r2", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j2", "color": "hong", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 120, "ronda": "r2", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j2", "juez_rol": "j2", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "nombre": "GamJeum #1", "pts": -1, "esGamJeum": true, "tiempo": 120, "ronda": "r2", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r2", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "kyongHong": 1,
+    "faltasChung": 1,
+    "log": [
+     { "txt": "🔴 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 GamJeum −1 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 GIRO CABEZA +3 · j2: j2", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 GIRO CABEZA +3 · j1: j1", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔢 Ronda: r2", "color": "arb", "crono": 71, "cronoActivo": false },
+     { "txt": "🔴 KyongGo #1 −0.5 — Hong · arbitro: arbitro", "color": "hong", "crono": 71, "cronoActivo": true },
+     { "txt": "🔵 ⭐ Derribo/Barrida +2 · arbitro: arbitro", "color": "chung", "crono": 71, "cronoActivo": true },
+     { "txt": "🔵 GIRO CABEZA +3 · j4: j4", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 GIRO / PAT. CABEZA +2 · j3: j3", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 CUERPO +1 · j2: j2", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 CUERPO +1 · j1: j1", "color": "chung", "crono": 120, "cronoActivo": true }
+    ],
+    "ronda": "r2"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 3.5,
+    "marcador_chung": 2.2,
+    "esq_hong": 2.0,
+    "esq_chung": 1.2,
+    "arb_hong": 1.5,
+    "arb_chung": 1,
+    "kyong_hong": 1,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 1,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r2",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 3, "chung": 1 },
+      "j2": { "hong": 3, "chung": 1 },
+      "j3": { "hong": 2, "chung": 0 },
+      "j4": { "hong": 0, "chung": 3 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": null, "motivo": null }
+    },
+    "ganador_manual": null,
+    "motivo_ganador": null
+   },
+   "avisos": []
+  },
+  "Con tres jueces y noventa segundos, y un juez que se corrige · rojo": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 3, "chung": 1 },
+     "j2": { "hong": 0, "chung": 0 },
+     "j3": { "hong": 1, "chung": 0 },
+     "j4": { "hong": 0, "chung": 0 }
+    },
+    "numJueces": 3,
+    "historial": [
+     { "juez": "j1", "color": "chung", "pts": 1, "nombre": "CUERPO", "tiempo": 90, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j1", "color": "hong", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 90, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j3", "color": "hong", "pts": 1, "nombre": "CUERPO", "tiempo": 90, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j3", "juez_rol": "j3", "juez_acceso": null }
+    ],
+    "segundos": 90,
+    "segundosMax": 90,
+    "activo": true,
+    "log": [
+     { "txt": "🔴 CUERPO +1 · j3: j3", "color": "hong", "crono": 90, "cronoActivo": true },
+     { "txt": "🔴 GIRO CABEZA +3 · j1: j1", "color": "hong", "crono": 90, "cronoActivo": true },
+     { "txt": "↩ Deshacer j1 (hong)", "color": "arb", "crono": 90, "cronoActivo": true },
+     { "txt": "🔵 CUERPO +1 · j1: j1", "color": "chung", "crono": 90, "cronoActivo": true },
+     { "txt": "🔴 GIRO / PAT. CABEZA +2 · j1: j1", "color": "hong", "crono": 90, "cronoActivo": true },
+     { "txt": "🔢 Réferis de esquina: 3", "color": "arb", "crono": 120, "cronoActivo": false }
+    ]
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 1.3,
+    "marcador_chung": 0.3,
+    "esq_hong": 1.3,
+    "esq_chung": 0.3,
+    "arb_hong": 0,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 3,
+    "duracion_segundos": 90,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 3, "chung": 1 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 1, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": null, "motivo": null }
+    },
+    "ganador_manual": null,
+    "motivo_ganador": null
+   },
+   "avisos": []
+  },
+  "Con tres jueces y noventa segundos, y un juez que se corrige · azul": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 1, "chung": 3 },
+     "j2": { "hong": 0, "chung": 0 },
+     "j3": { "hong": 0, "chung": 1 },
+     "j4": { "hong": 0, "chung": 0 }
+    },
+    "numJueces": 3,
+    "historial": [
+     { "juez": "j1", "color": "hong", "pts": 1, "nombre": "CUERPO", "tiempo": 90, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j1", "color": "chung", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 90, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j3", "color": "chung", "pts": 1, "nombre": "CUERPO", "tiempo": 90, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j3", "juez_rol": "j3", "juez_acceso": null }
+    ],
+    "segundos": 90,
+    "segundosMax": 90,
+    "activo": true,
+    "log": [
+     { "txt": "🔵 CUERPO +1 · j3: j3", "color": "chung", "crono": 90, "cronoActivo": true },
+     { "txt": "🔵 GIRO CABEZA +3 · j1: j1", "color": "chung", "crono": 90, "cronoActivo": true },
+     { "txt": "↩ Deshacer j1 (chung)", "color": "arb", "crono": 90, "cronoActivo": true },
+     { "txt": "🔴 CUERPO +1 · j1: j1", "color": "hong", "crono": 90, "cronoActivo": true },
+     { "txt": "🔵 GIRO / PAT. CABEZA +2 · j1: j1", "color": "chung", "crono": 90, "cronoActivo": true },
+     { "txt": "🔢 Réferis de esquina: 3", "color": "arb", "crono": 120, "cronoActivo": false }
+    ]
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 0.3,
+    "marcador_chung": 1.3,
+    "esq_hong": 0.3,
+    "esq_chung": 1.3,
+    "arb_hong": 0,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 3,
+    "duracion_segundos": 90,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 1, "chung": 3 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 1 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": null, "motivo": null }
+    },
+    "ganador_manual": null,
+    "motivo_ganador": null
+   },
+   "avisos": []
+  },
+  "Seis KyongGo · rojo": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 3, "chung": 0 },
+     "j2": { "hong": 0, "chung": 0 },
+     "j3": { "hong": 0, "chung": 0 },
+     "j4": { "hong": 0, "chung": 0 }
+    },
+    "arbHong": -3.0,
+    "historial": [
+     { "juez": "j1", "color": "hong", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "nombre": "KyongGo #1 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "nombre": "KyongGo #2 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "nombre": "KyongGo #3 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "nombre": "KyongGo #4 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "nombre": "KyongGo #5 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "nombre": "KyongGo #6 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 0, "nombre": "Descalificación del oponente — 6 advertencias (KyongGo)", "esDecision": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "kyongHong": 6,
+    "log": [
+     { "txt": "Ganador reconocido por el Juez Central", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 SUNG — LUIS GANA (Descalificación del oponente — 6 advertencias (KyongGo))", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🚫 DESCALIFICACIÓN — ANA (6 advertencias (KyongGo))", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 KyongGo #6 −0.5 — Hong · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 KyongGo #5 −0.5 — Hong · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 KyongGo #4 −0.5 — Hong · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 KyongGo #3 −0.5 — Hong · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 KyongGo #2 −0.5 — Hong · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 KyongGo #1 −0.5 — Hong · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 GIRO CABEZA +3 · j1: j1", "color": "hong", "crono": 120, "cronoActivo": true }
+    ],
+    "ganadorManualColor": "chung",
+    "ganadorManualMotivo": "Descalificación del oponente — 6 advertencias (KyongGo)"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": -2.2,
+    "marcador_chung": 0.0,
+    "esq_hong": 0.8,
+    "esq_chung": 0.0,
+    "arb_hong": -3.0,
+    "arb_chung": 0,
+    "kyong_hong": 6,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 3, "chung": 0 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "chung", "motivo": "Descalificación del oponente — 6 advertencias (KyongGo)" }
+    },
+    "ganador_manual": "chung",
+    "motivo_ganador": "Descalificación del oponente — 6 advertencias (KyongGo)"
+   },
+   "avisos": [
+    [ "derrota", "Ana", "6 advertencias (KyongGo)" ],
+    [ "ganador", "Luis", "chung", "Descalificación del oponente — 6 advertencias (KyongGo)" ]
+   ]
+  },
+  "Seis KyongGo · azul": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 0, "chung": 3 },
+     "j2": { "hong": 0, "chung": 0 },
+     "j3": { "hong": 0, "chung": 0 },
+     "j4": { "hong": 0, "chung": 0 }
+    },
+    "arbChung": -3.0,
+    "historial": [
+     { "juez": "j1", "color": "chung", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "nombre": "KyongGo #1 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "nombre": "KyongGo #2 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "nombre": "KyongGo #3 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "nombre": "KyongGo #4 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "nombre": "KyongGo #5 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "nombre": "KyongGo #6 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 0, "nombre": "Descalificación del oponente — 6 advertencias (KyongGo)", "esDecision": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "kyongChung": 6,
+    "log": [
+     { "txt": "Ganador reconocido por el Juez Central", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 SUNG — ANA GANA (Descalificación del oponente — 6 advertencias (KyongGo))", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🚫 DESCALIFICACIÓN — LUIS (6 advertencias (KyongGo))", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 KyongGo #6 −0.5 — Chung · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 KyongGo #5 −0.5 — Chung · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 KyongGo #4 −0.5 — Chung · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 KyongGo #3 −0.5 — Chung · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 KyongGo #2 −0.5 — Chung · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 KyongGo #1 −0.5 — Chung · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 GIRO CABEZA +3 · j1: j1", "color": "chung", "crono": 120, "cronoActivo": true }
+    ],
+    "ganadorManualColor": "hong",
+    "ganadorManualMotivo": "Descalificación del oponente — 6 advertencias (KyongGo)"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 0.0,
+    "marcador_chung": -2.2,
+    "esq_hong": 0.0,
+    "esq_chung": 0.8,
+    "arb_hong": 0,
+    "arb_chung": -3.0,
+    "kyong_hong": 0,
+    "kyong_chung": 6,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 3 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "hong", "motivo": "Descalificación del oponente — 6 advertencias (KyongGo)" }
+    },
+    "ganador_manual": "hong",
+    "motivo_ganador": "Descalificación del oponente — 6 advertencias (KyongGo)"
+   },
+   "avisos": [
+    [ "derrota", "Luis", "6 advertencias (KyongGo)" ],
+    [ "ganador", "Ana", "hong", "Descalificación del oponente — 6 advertencias (KyongGo)" ]
+   ]
+  },
+  "Tres GamJeum, con uno deshecho · rojo": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "arbHong": -3.0,
+    "historial": [
+     { "juez": "arbitro", "color": "hong", "nombre": "GamJeum #1", "pts": -1, "esGamJeum": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "nombre": "GamJeum #2", "pts": -1, "esGamJeum": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "nombre": "GamJeum #3", "pts": -1, "esGamJeum": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 0, "nombre": "Descalificación del oponente — 3 GamJeum", "esDecision": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "faltasHong": 3,
+    "log": [
+     { "txt": "Ganador reconocido por el Juez Central", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 SUNG — LUIS GANA (Descalificación del oponente — 3 GamJeum)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🚫 DESCALIFICACIÓN — ANA (3 GamJeum)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 GamJeum −1 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 GamJeum −1 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "↩ Deshacer árbitro: hong", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 KyongGo #1 −0.5 — Hong · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "↩ Deshacer árbitro: hong", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 GamJeum −1 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 GamJeum −1 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false }
+    ],
+    "ganadorManualColor": "chung",
+    "ganadorManualMotivo": "Descalificación del oponente — 3 GamJeum"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": -3.0,
+    "marcador_chung": 0.0,
+    "esq_hong": 0.0,
+    "esq_chung": 0.0,
+    "arb_hong": -3.0,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 3,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 0 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "chung", "motivo": "Descalificación del oponente — 3 GamJeum" }
+    },
+    "ganador_manual": "chung",
+    "motivo_ganador": "Descalificación del oponente — 3 GamJeum"
+   },
+   "avisos": [
+    [ "derrota", "Ana", "3 GamJeum" ],
+    [ "ganador", "Luis", "chung", "Descalificación del oponente — 3 GamJeum" ]
+   ]
+  },
+  "Tres GamJeum, con uno deshecho · azul": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "arbChung": -3.0,
+    "historial": [
+     { "juez": "arbitro", "color": "chung", "nombre": "GamJeum #1", "pts": -1, "esGamJeum": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "nombre": "GamJeum #2", "pts": -1, "esGamJeum": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "nombre": "GamJeum #3", "pts": -1, "esGamJeum": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 0, "nombre": "Descalificación del oponente — 3 GamJeum", "esDecision": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "faltasChung": 3,
+    "log": [
+     { "txt": "Ganador reconocido por el Juez Central", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 SUNG — ANA GANA (Descalificación del oponente — 3 GamJeum)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🚫 DESCALIFICACIÓN — LUIS (3 GamJeum)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 GamJeum −1 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 GamJeum −1 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "↩ Deshacer árbitro: chung", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 KyongGo #1 −0.5 — Chung · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "↩ Deshacer árbitro: chung", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 GamJeum −1 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 GamJeum −1 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false }
+    ],
+    "ganadorManualColor": "hong",
+    "ganadorManualMotivo": "Descalificación del oponente — 3 GamJeum"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 0.0,
+    "marcador_chung": -3.0,
+    "esq_hong": 0.0,
+    "esq_chung": 0.0,
+    "arb_hong": 0,
+    "arb_chung": -3.0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 3,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 0 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "hong", "motivo": "Descalificación del oponente — 3 GamJeum" }
+    },
+    "ganador_manual": "hong",
+    "motivo_ganador": "Descalificación del oponente — 3 GamJeum"
+   },
+   "avisos": [
+    [ "derrota", "Luis", "3 GamJeum" ],
+    [ "ganador", "Ana", "hong", "Descalificación del oponente — 3 GamJeum" ]
+   ]
+  },
+  "Doce de diferencia: se reanuda y se da después · rojo": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 0, "chung": 1 },
+     "j2": { "hong": 0, "chung": 0 },
+     "j3": { "hong": 0, "chung": 0 },
+     "j4": { "hong": 0, "chung": 0 }
+    },
+    "arbHong": 12,
+    "historial": [
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "j1", "color": "chung", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 0, "nombre": "Superioridad técnica", "esDecision": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "log": [
+     { "txt": "Ganador reconocido por el Juez Central", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 SUNG — ANA GANA (Superioridad técnica)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 CUERPO +1 · j1: j1", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "▶ Superioridad evaluada — el JC reanuda el combate", "color": "arb", "crono": 120, "cronoActivo": true },
+     { "txt": "[ALERTA] Superioridad técnica — Hong lidera por 12.0 puntos", "color": "arb", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": true }
+    ],
+    "alerta12Lanzada": true,
+    "ganadorManualColor": "hong",
+    "ganadorManualMotivo": "Superioridad técnica"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 12.0,
+    "marcador_chung": 0.2,
+    "esq_hong": 0.0,
+    "esq_chung": 0.2,
+    "arb_hong": 12,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 1 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "hong", "motivo": "Superioridad técnica" }
+    },
+    "ganador_manual": "hong",
+    "motivo_ganador": "Superioridad técnica"
+   },
+   "avisos": [
+    [
+     "alerta",
+     { "hong": "12.0", "chung": "0.0", "lider": "Hong", "diferencia": "12.0", "motivo": "Superioridad técnica" }
+    ],
+    [ "ganador", "Ana", "hong", "Superioridad técnica" ]
+   ]
+  },
+  "Doce de diferencia: se reanuda y se da después · azul": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 1, "chung": 0 },
+     "j2": { "hong": 0, "chung": 0 },
+     "j3": { "hong": 0, "chung": 0 },
+     "j4": { "hong": 0, "chung": 0 }
+    },
+    "arbChung": 12,
+    "historial": [
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "j1", "color": "hong", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 0, "nombre": "Superioridad técnica", "esDecision": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "log": [
+     { "txt": "Ganador reconocido por el Juez Central", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 SUNG — LUIS GANA (Superioridad técnica)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 CUERPO +1 · j1: j1", "color": "hong", "crono": 120, "cronoActivo": true },
+     { "txt": "▶ Superioridad evaluada — el JC reanuda el combate", "color": "arb", "crono": 120, "cronoActivo": true },
+     { "txt": "[ALERTA] Superioridad técnica — Chung lidera por 12.0 puntos", "color": "arb", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": true }
+    ],
+    "alerta12Lanzada": true,
+    "ganadorManualColor": "chung",
+    "ganadorManualMotivo": "Superioridad técnica"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 0.2,
+    "marcador_chung": 12.0,
+    "esq_hong": 0.2,
+    "esq_chung": 0.0,
+    "arb_hong": 0,
+    "arb_chung": 12,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 1, "chung": 0 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "chung", "motivo": "Superioridad técnica" }
+    },
+    "ganador_manual": "chung",
+    "motivo_ganador": "Superioridad técnica"
+   },
+   "avisos": [
+    [
+     "alerta",
+     { "hong": "0.0", "chung": "12.0", "lider": "Chung", "diferencia": "12.0", "motivo": "Superioridad técnica" }
+    ],
+    [ "ganador", "Luis", "chung", "Superioridad técnica" ]
+   ]
+  },
+  "Doce de diferencia: se cierra y hay remontada · rojo": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "arbHong": 10,
+    "arbChung": 14,
+    "historial": [
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "nombre": "GamJeum #1", "pts": -1, "esGamJeum": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "nombre": "GamJeum #2", "pts": -1, "esGamJeum": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "faltasHong": 2,
+    "log": [
+     { "txt": "🔵 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 GamJeum −1 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 GamJeum −1 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "Alerta de superioridad cerrada por el JC", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "[ALERTA] Superioridad técnica — Hong lidera por 12.0 puntos", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false }
+    ],
+    "alerta12Lanzada": true
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 10.0,
+    "marcador_chung": 14.0,
+    "esq_hong": 0.0,
+    "esq_chung": 0.0,
+    "arb_hong": 10,
+    "arb_chung": 14,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 2,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 0 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": null, "motivo": null }
+    },
+    "ganador_manual": null,
+    "motivo_ganador": null
+   },
+   "avisos": [
+    [
+     "alerta",
+     { "hong": "12.0", "chung": "0.0", "lider": "Hong", "diferencia": "12.0", "motivo": "Superioridad técnica" }
+    ]
+   ]
+  },
+  "Doce de diferencia: se cierra y hay remontada · azul": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "arbHong": 14,
+    "arbChung": 10,
+    "historial": [
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Knock Down", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "nombre": "GamJeum #1", "pts": -1, "esGamJeum": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "nombre": "GamJeum #2", "pts": -1, "esGamJeum": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Proyeccion", "esEspecial": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "faltasChung": 2,
+    "log": [
+     { "txt": "🔴 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Proyeccion +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 GamJeum −1 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 GamJeum −1 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "Alerta de superioridad cerrada por el JC", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "[ALERTA] Superioridad técnica — Chung lidera por 12.0 puntos", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false }
+    ],
+    "alerta12Lanzada": true
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 14.0,
+    "marcador_chung": 10.0,
+    "esq_hong": 0.0,
+    "esq_chung": 0.0,
+    "arb_hong": 14,
+    "arb_chung": 10,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 2,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 0 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": null, "motivo": null }
+    },
+    "ganador_manual": null,
+    "motivo_ganador": null
+   },
+   "avisos": [
+    [
+     "alerta",
+     { "hong": "0.0", "chung": "12.0", "lider": "Chung", "diferencia": "12.0", "motivo": "Superioridad técnica" }
+    ]
+   ]
+  },
+  "Punto de Oro de un juez, aprobado · rojo": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 1, "chung": 1 },
+     "j2": { "hong": 0, "chung": 0 },
+     "j3": { "hong": 2, "chung": 0 },
+     "j4": { "hong": 0, "chung": 0 }
+    },
+    "historial": [
+     { "juez": "j1", "color": "hong", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j1", "color": "chung", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j3", "color": "hong", "pts": 2, "nombre": "GIRO / PAT. CABEZA", "tiempo": 120, "ronda": "oro", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j3", "juez_rol": "j3", "juez_acceso": null }
+    ],
+    "log": [
+     { "txt": "Ganador reconocido por el Juez Central", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 SUNG — ANA GANA (Punto de Oro)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 GIRO / PAT. CABEZA +2 (Punto de Oro aprobado)", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 Punto de Oro — GIRO / PAT. CABEZA +2 · j3: j3 (sin sumar, pendiente aprobación JC)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔢 Ronda: oro", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 CUERPO +1 · j1: j1", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 CUERPO +1 · j1: j1", "color": "hong", "crono": 120, "cronoActivo": false }
+    ],
+    "ronda": "oro",
+    "oroResuelto": true,
+    "oroGanadorNombre": "Ana",
+    "oroGanadorColor": "hong",
+    "ganadorManualColor": "hong",
+    "ganadorManualMotivo": "Punto de Oro"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 0.8,
+    "marcador_chung": 0.2,
+    "esq_hong": 0.8,
+    "esq_chung": 0.2,
+    "arb_hong": 0,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "oro",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 1, "chung": 1 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 2, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "hong", "motivo": "Punto de Oro" }
+    },
+    "ganador_manual": "hong",
+    "motivo_ganador": "Punto de Oro"
+   },
+   "avisos": [
+    [ "ganador", "Ana", "hong" ]
+   ]
+  },
+  "Punto de Oro de un juez, aprobado · azul": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 1, "chung": 1 },
+     "j2": { "hong": 0, "chung": 0 },
+     "j3": { "hong": 0, "chung": 2 },
+     "j4": { "hong": 0, "chung": 0 }
+    },
+    "historial": [
+     { "juez": "j1", "color": "chung", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j1", "color": "hong", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j3", "color": "chung", "pts": 2, "nombre": "GIRO / PAT. CABEZA", "tiempo": 120, "ronda": "oro", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j3", "juez_rol": "j3", "juez_acceso": null }
+    ],
+    "log": [
+     { "txt": "Ganador reconocido por el Juez Central", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 SUNG — LUIS GANA (Punto de Oro)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 GIRO / PAT. CABEZA +2 (Punto de Oro aprobado)", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 Punto de Oro — GIRO / PAT. CABEZA +2 · j3: j3 (sin sumar, pendiente aprobación JC)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔢 Ronda: oro", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 CUERPO +1 · j1: j1", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 CUERPO +1 · j1: j1", "color": "chung", "crono": 120, "cronoActivo": false }
+    ],
+    "ronda": "oro",
+    "oroResuelto": true,
+    "oroGanadorNombre": "Luis",
+    "oroGanadorColor": "chung",
+    "ganadorManualColor": "chung",
+    "ganadorManualMotivo": "Punto de Oro"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 0.2,
+    "marcador_chung": 0.8,
+    "esq_hong": 0.2,
+    "esq_chung": 0.8,
+    "arb_hong": 0,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "oro",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 1, "chung": 1 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 2 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "chung", "motivo": "Punto de Oro" }
+    },
+    "ganador_manual": "chung",
+    "motivo_ganador": "Punto de Oro"
+   },
+   "avisos": [
+    [ "ganador", "Luis", "chung" ]
+   ]
+  },
+  "Punto de Oro del Juez Central rechazado, y otro aprobado · rojo": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "arbChung": 1.5,
+    "historial": [
+     { "juez": "arbitro", "color": "chung", "nombre": "KyongGo #1 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "oro", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 2, "nombre": "Derribo/Barrida", "esEspecial": true, "tiempo": 120, "ronda": "oro", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "kyongChung": 1,
+    "log": [
+     { "txt": "🏆 SUNG — LUIS GANA (Punto de Oro)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 Derribo/Barrida +2 (Punto de Oro aprobado)", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 Punto de Oro — ⭐ Derribo/Barrida +2 · arbitro: arbitro (sin sumar, pendiente aprobación JC)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 KyongGo #1 −0.5 — Chung · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "Punto de Oro rechazado por el JC — descartado, el combate continúa", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 Punto de Oro — ⭐ Knock Down +2 · arbitro: arbitro (sin sumar, pendiente aprobación JC)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔢 Ronda: oro", "color": "arb", "crono": 120, "cronoActivo": false }
+    ],
+    "ronda": "oro",
+    "oroResuelto": true,
+    "oroGanadorNombre": "Luis",
+    "oroGanadorColor": "chung",
+    "ganadorManualColor": "chung",
+    "ganadorManualMotivo": "Punto de Oro",
+    "ganadorPendienteCierre": true,
+    "ganadorPendienteNombre": "Luis",
+    "ganadorPendienteColor": "chung",
+    "ganadorPendienteMotivo": "Punto de Oro"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 0.0,
+    "marcador_chung": 1.5,
+    "esq_hong": 0.0,
+    "esq_chung": 0.0,
+    "arb_hong": 0,
+    "arb_chung": 1.5,
+    "kyong_hong": 0,
+    "kyong_chung": 1,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "oro",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 0 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "chung", "motivo": "Punto de Oro" }
+    },
+    "ganador_manual": "chung",
+    "motivo_ganador": "Punto de Oro"
+   },
+   "avisos": [
+    [ "ganador", "Luis", "chung" ]
+   ]
+  },
+  "Punto de Oro del Juez Central rechazado, y otro aprobado · azul": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "arbHong": 1.5,
+    "historial": [
+     { "juez": "arbitro", "color": "hong", "nombre": "KyongGo #1 (−0.5)", "pts": -0.5, "esKyongGo": true, "tiempo": 120, "ronda": "oro", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 2, "nombre": "Derribo/Barrida", "esEspecial": true, "tiempo": 120, "ronda": "oro", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "kyongHong": 1,
+    "log": [
+     { "txt": "🏆 SUNG — ANA GANA (Punto de Oro)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 Derribo/Barrida +2 (Punto de Oro aprobado)", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 Punto de Oro — ⭐ Derribo/Barrida +2 · arbitro: arbitro (sin sumar, pendiente aprobación JC)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 KyongGo #1 −0.5 — Hong · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "Punto de Oro rechazado por el JC — descartado, el combate continúa", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🏆 Punto de Oro — ⭐ Knock Down +2 · arbitro: arbitro (sin sumar, pendiente aprobación JC)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔢 Ronda: oro", "color": "arb", "crono": 120, "cronoActivo": false }
+    ],
+    "ronda": "oro",
+    "oroResuelto": true,
+    "oroGanadorNombre": "Ana",
+    "oroGanadorColor": "hong",
+    "ganadorManualColor": "hong",
+    "ganadorManualMotivo": "Punto de Oro",
+    "ganadorPendienteCierre": true,
+    "ganadorPendienteNombre": "Ana",
+    "ganadorPendienteColor": "hong",
+    "ganadorPendienteMotivo": "Punto de Oro"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 1.5,
+    "marcador_chung": 0.0,
+    "esq_hong": 0.0,
+    "esq_chung": 0.0,
+    "arb_hong": 1.5,
+    "arb_chung": 0,
+    "kyong_hong": 1,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "oro",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 0 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "hong", "motivo": "Punto de Oro" }
+    },
+    "ganador_manual": "hong",
+    "motivo_ganador": "Punto de Oro"
+   },
+   "avisos": [
+    [ "ganador", "Ana", "hong" ]
+   ]
+  },
+  "No se presenta · rojo": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "historial": [
+     { "juez": "arbitro", "color": "chung", "pts": 0, "nombre": "Descalificación del oponente — No presentación", "esDecision": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "log": [
+     { "txt": "🏆 SUNG — LUIS GANA (Descalificación del oponente — No presentación)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🚫 DESCALIFICACIÓN — ANA (No presentación)", "color": "arb", "crono": 120, "cronoActivo": false }
+    ],
+    "ganadorManualColor": "chung",
+    "ganadorManualMotivo": "Descalificación del oponente — No presentación",
+    "ganadorPendienteCierre": true,
+    "ganadorPendienteNombre": "Luis",
+    "ganadorPendienteColor": "chung",
+    "ganadorPendienteMotivo": "Descalificación del oponente — No presentación"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 0.0,
+    "marcador_chung": 0.0,
+    "esq_hong": 0.0,
+    "esq_chung": 0.0,
+    "arb_hong": 0,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 0 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "chung", "motivo": "Descalificación del oponente — No presentación" }
+    },
+    "ganador_manual": "chung",
+    "motivo_ganador": "Descalificación del oponente — No presentación"
+   },
+   "avisos": [
+    [ "derrota", "Ana", "No presentación" ],
+    [ "ganador", "Luis", "chung", "Descalificación del oponente — No presentación" ]
+   ]
+  },
+  "No se presenta · azul": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "historial": [
+     { "juez": "arbitro", "color": "hong", "pts": 0, "nombre": "Descalificación del oponente — No presentación", "esDecision": true, "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "log": [
+     { "txt": "🏆 SUNG — ANA GANA (Descalificación del oponente — No presentación)", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🚫 DESCALIFICACIÓN — LUIS (No presentación)", "color": "arb", "crono": 120, "cronoActivo": false }
+    ],
+    "ganadorManualColor": "hong",
+    "ganadorManualMotivo": "Descalificación del oponente — No presentación",
+    "ganadorPendienteCierre": true,
+    "ganadorPendienteNombre": "Ana",
+    "ganadorPendienteColor": "hong",
+    "ganadorPendienteMotivo": "Descalificación del oponente — No presentación"
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 0.0,
+    "marcador_chung": 0.0,
+    "esq_hong": 0.0,
+    "esq_chung": 0.0,
+    "arb_hong": 0,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 0 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "hong", "motivo": "Descalificación del oponente — No presentación" }
+    },
+    "ganador_manual": "hong",
+    "motivo_ganador": "Descalificación del oponente — No presentación"
+   },
+   "avisos": [
+    [ "derrota", "Luis", "No presentación" ],
+    [ "ganador", "Ana", "hong", "Descalificación del oponente — No presentación" ]
+   ]
+  },
+  "La mesa anula uno de cada · rojo": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 0, "chung": 1 },
+     "j2": { "hong": 0, "chung": 0 },
+     "j3": { "hong": 0, "chung": 0 },
+     "j4": { "hong": 0, "chung": 0 }
+    },
+    "historial": [
+     { "juez": "j1", "color": "chung", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null }
+    ],
+    "log": [
+     { "txt": "🔴 ⛔ ANULADO por el JC: GIRO CABEZA (+3) de j2: j2", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⛔ ANULADO por el JC: Knock Down (+2) de arbitro: arbitro", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⛔ ANULADO por el JC: KyongGo #1 (−0.5) (-0.5) de arbitro: arbitro", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⛔ ANULADO por el JC: GamJeum #1 (-1) de arbitro: arbitro", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 CUERPO +1 · j1: j1", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 GamJeum −1 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 KyongGo #1 −0.5 — Hong · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 ⭐ Knock Down +2 · arbitro: arbitro", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 GIRO CABEZA +3 · j2: j2", "color": "hong", "crono": 120, "cronoActivo": false }
+    ]
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 0.0,
+    "marcador_chung": 0.2,
+    "esq_hong": 0.0,
+    "esq_chung": 0.2,
+    "arb_hong": 0.0,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 1 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": null, "motivo": null }
+    },
+    "ganador_manual": null,
+    "motivo_ganador": null
+   },
+   "avisos": []
+  },
+  "La mesa anula uno de cada · azul": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 1, "chung": 0 },
+     "j2": { "hong": 0, "chung": 0 },
+     "j3": { "hong": 0, "chung": 0 },
+     "j4": { "hong": 0, "chung": 0 }
+    },
+    "historial": [
+     { "juez": "j1", "color": "hong", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null }
+    ],
+    "log": [
+     { "txt": "🔵 ⛔ ANULADO por el JC: GIRO CABEZA (+3) de j2: j2", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⛔ ANULADO por el JC: Knock Down (+2) de arbitro: arbitro", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⛔ ANULADO por el JC: KyongGo #1 (−0.5) (-0.5) de arbitro: arbitro", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⛔ ANULADO por el JC: GamJeum #1 (-1) de arbitro: arbitro", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 CUERPO +1 · j1: j1", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 GamJeum −1 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 KyongGo #1 −0.5 — Chung · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 ⭐ Knock Down +2 · arbitro: arbitro", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 GIRO CABEZA +3 · j2: j2", "color": "chung", "crono": 120, "cronoActivo": false }
+    ]
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 0.2,
+    "marcador_chung": 0.0,
+    "esq_hong": 0.2,
+    "esq_chung": 0.0,
+    "arb_hong": 0,
+    "arb_chung": 0.0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 1, "chung": 0 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": null, "motivo": null }
+    },
+    "ganador_manual": null,
+    "motivo_ganador": null
+   },
+   "avisos": []
+  },
+  "De cuatro jueces a dos a mitad de combate · rojo": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 2, "chung": 0 },
+     "j2": { "hong": 0, "chung": 1 },
+     "j3": { "hong": 3, "chung": 0 },
+     "j4": { "hong": 0, "chung": 3 }
+    },
+    "numJueces": 2,
+    "historial": [
+     { "juez": "j1", "color": "hong", "pts": 2, "nombre": "GIRO / PAT. CABEZA", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j3", "color": "hong", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j3", "juez_rol": "j3", "juez_acceso": null },
+     { "juez": "j4", "color": "chung", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j4", "juez_rol": "j4", "juez_acceso": null },
+     { "juez": "j2", "color": "chung", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j2", "juez_rol": "j2", "juez_acceso": null }
+    ],
+    "log": [
+     { "txt": "🔵 CUERPO +1 · j2: j2", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔢 Réferis de esquina: 2", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 GIRO CABEZA +3 · j4: j4", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 GIRO CABEZA +3 · j3: j3", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 GIRO / PAT. CABEZA +2 · j1: j1", "color": "hong", "crono": 120, "cronoActivo": false }
+    ]
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 1.0,
+    "marcador_chung": 0.5,
+    "esq_hong": 1.0,
+    "esq_chung": 0.5,
+    "arb_hong": 0,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 2,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 2, "chung": 0 },
+      "j2": { "hong": 0, "chung": 1 },
+      "j3": { "hong": 3, "chung": 0 },
+      "j4": { "hong": 0, "chung": 3 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": null, "motivo": null }
+    },
+    "ganador_manual": null,
+    "motivo_ganador": null
+   },
+   "avisos": []
+  },
+  "De cuatro jueces a dos a mitad de combate · azul": {
+   "estado": {
+    "nombreHong": "Ana",
+    "nombreChung": "Luis",
+    "jueces": {
+     "j1": { "hong": 0, "chung": 2 },
+     "j2": { "hong": 1, "chung": 0 },
+     "j3": { "hong": 0, "chung": 3 },
+     "j4": { "hong": 3, "chung": 0 }
+    },
+    "numJueces": 2,
+    "historial": [
+     { "juez": "j1", "color": "chung", "pts": 2, "nombre": "GIRO / PAT. CABEZA", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "j3", "color": "chung", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j3", "juez_rol": "j3", "juez_acceso": null },
+     { "juez": "j4", "color": "hong", "pts": 3, "nombre": "GIRO CABEZA", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j4", "juez_rol": "j4", "juez_acceso": null },
+     { "juez": "j2", "color": "hong", "pts": 1, "nombre": "CUERPO", "tiempo": 120, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j2", "juez_rol": "j2", "juez_acceso": null }
+    ],
+    "log": [
+     { "txt": "🔴 CUERPO +1 · j2: j2", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔢 Réferis de esquina: 2", "color": "arb", "crono": 120, "cronoActivo": false },
+     { "txt": "🔴 GIRO CABEZA +3 · j4: j4", "color": "hong", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 GIRO CABEZA +3 · j3: j3", "color": "chung", "crono": 120, "cronoActivo": false },
+     { "txt": "🔵 GIRO / PAT. CABEZA +2 · j1: j1", "color": "chung", "crono": 120, "cronoActivo": false }
+    ]
+   },
+   "acta": {
+    "nombre_hong": "Ana",
+    "nombre_chung": "Luis",
+    "marcador_hong": 0.5,
+    "marcador_chung": 1.0,
+    "esq_hong": 0.5,
+    "esq_chung": 1.0,
+    "arb_hong": 0,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 2,
+    "duracion_segundos": 120,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 2 },
+      "j2": { "hong": 1, "chung": 0 },
+      "j3": { "hong": 0, "chung": 3 },
+      "j4": { "hong": 3, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": null, "motivo": null }
+    },
+    "ganador_manual": null,
+    "motivo_ganador": null
+   },
+   "avisos": []
+  },
+  "Se reinicia a mitad y se vuelve a empezar · rojo": {
+   "estado": {
+    "nombreHong": "Sara",
+    "nombreChung": "Tomás",
+    "jueces": {
+     "j1": { "hong": 0, "chung": 1 },
+     "j2": { "hong": 0, "chung": 0 },
+     "j3": { "hong": 0, "chung": 0 },
+     "j4": { "hong": 0, "chung": 0 }
+    },
+    "historial": [
+     { "juez": "j1", "color": "chung", "pts": 1, "nombre": "CUERPO", "tiempo": 60, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "arbitro", "color": "hong", "pts": 0, "nombre": "Decisión del Juez Central", "esDecision": true, "tiempo": 60, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "segundos": 60,
+    "segundosMax": 60,
+    "log": [
+     { "txt": "🏆 SUNG — SARA GANA (Decisión del Juez Central)", "color": "arb", "crono": 60, "cronoActivo": false },
+     { "txt": "🔵 CUERPO +1 · j1: j1", "color": "chung", "crono": 60, "cronoActivo": false },
+     { "txt": "↺ Reset", "color": "arb", "crono": 60, "cronoActivo": false }
+    ],
+    "ganadorManualColor": "hong",
+    "ganadorManualMotivo": "Decisión del Juez Central",
+    "ganadorPendienteCierre": true,
+    "ganadorPendienteNombre": "Sara",
+    "ganadorPendienteColor": "hong",
+    "ganadorPendienteMotivo": "Decisión del Juez Central"
+   },
+   "acta": {
+    "nombre_hong": "Sara",
+    "nombre_chung": "Tomás",
+    "marcador_hong": 0.0,
+    "marcador_chung": 0.2,
+    "esq_hong": 0.0,
+    "esq_chung": 0.2,
+    "arb_hong": 0,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 60,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 0, "chung": 1 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "hong", "motivo": "Decisión del Juez Central" }
+    },
+    "ganador_manual": "hong",
+    "motivo_ganador": "Decisión del Juez Central"
+   },
+   "avisos": [
+    [ "ganador", "Sara", "hong", "Decisión del Juez Central" ]
+   ]
+  },
+  "Se reinicia a mitad y se vuelve a empezar · azul": {
+   "estado": {
+    "nombreHong": "Sara",
+    "nombreChung": "Tomás",
+    "jueces": {
+     "j1": { "hong": 1, "chung": 0 },
+     "j2": { "hong": 0, "chung": 0 },
+     "j3": { "hong": 0, "chung": 0 },
+     "j4": { "hong": 0, "chung": 0 }
+    },
+    "historial": [
+     { "juez": "j1", "color": "hong", "pts": 1, "nombre": "CUERPO", "tiempo": 60, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "j1", "juez_rol": "j1", "juez_acceso": null },
+     { "juez": "arbitro", "color": "chung", "pts": 0, "nombre": "Decisión del Juez Central", "esDecision": true, "tiempo": 60, "ronda": "r1", "juez_nombre": null, "juez_email": null, "juez_asignacion": "arbitro", "juez_rol": "arbitro", "juez_acceso": null }
+    ],
+    "segundos": 60,
+    "segundosMax": 60,
+    "log": [
+     { "txt": "🏆 SUNG — TOMÁS GANA (Decisión del Juez Central)", "color": "arb", "crono": 60, "cronoActivo": false },
+     { "txt": "🔴 CUERPO +1 · j1: j1", "color": "hong", "crono": 60, "cronoActivo": false },
+     { "txt": "↺ Reset", "color": "arb", "crono": 60, "cronoActivo": false }
+    ],
+    "ganadorManualColor": "chung",
+    "ganadorManualMotivo": "Decisión del Juez Central",
+    "ganadorPendienteCierre": true,
+    "ganadorPendienteNombre": "Tomás",
+    "ganadorPendienteColor": "chung",
+    "ganadorPendienteMotivo": "Decisión del Juez Central"
+   },
+   "acta": {
+    "nombre_hong": "Sara",
+    "nombre_chung": "Tomás",
+    "marcador_hong": 0.2,
+    "marcador_chung": 0.0,
+    "esq_hong": 0.2,
+    "esq_chung": 0.0,
+    "arb_hong": 0,
+    "arb_chung": 0,
+    "kyong_hong": 0,
+    "kyong_chung": 0,
+    "faltas_hong": 0,
+    "faltas_chung": 0,
+    "num_jueces": 4,
+    "duracion_segundos": 60,
+    "ronda_final": "r1",
+    "jueces_detalle": {
+     "jueces": {
+      "j1": { "hong": 1, "chung": 0 },
+      "j2": { "hong": 0, "chung": 0 },
+      "j3": { "hong": 0, "chung": 0 },
+      "j4": { "hong": 0, "chung": 0 }
+     },
+     "nombres": { "j1": "", "j2": "", "j3": "", "j4": "" },
+     "resultado": { "ganador_manual": "chung", "motivo": "Decisión del Juez Central" }
+    },
+    "ganador_manual": "chung",
+    "motivo_ganador": "Decisión del Juez Central"
+   },
+   "avisos": [
+    [ "ganador", "Tomás", "chung", "Decisión del Juez Central" ]
+   ]
+  }
+ },
+ "figuras": {
+  "Cuatro jueces y tres competidores": {
+   "estado": {
+    "nombre_categoria": "FIGURA A MANOS LIBRES",
+    "descripcion": "Intermedios 15-17 años",
+    "competidores": [
+     { "id": 1, "nombre": "Ana", "club": "Club A", "especial": false },
+     { "id": 2, "nombre": "Luis", "club": "Club L", "especial": false },
+     { "id": 3, "nombre": "Sara", "club": "Club S", "especial": false }
+    ],
+    "puntuaciones": {
+     "1": { "j1": 8.5, "j2": 7.25, "j3": 9.1, "j4": 8.0 },
+     "2": { "j1": 8.6, "j2": 7.9, "j3": 8.0, "j4": 9.99 },
+     "3": { "j1": 0.0, "j4": 6.0, "j2": 7.0, "j3": 7.5 }
+    },
+    "puntuaciones_confirmadas": {
+     "1": { "j1": true, "j2": true, "j3": true, "j4": true },
+     "2": { "j1": true, "j2": true, "j3": true, "j4": true },
+     "3": { "j1": true, "j4": true, "j2": true, "j3": true }
+    },
+    "competidor_activo_id": 3,
+    "finalizado": true,
+    "log": [
+     { "txt": "[1°] Luis — 34.49 pts", "color": "info" },
+     { "txt": "[PODIO] Puntuaciones completas — Podio habilitado", "color": "arb" },
+     { "txt": "[✓] Sara = 7.50 CONFIRMADO · j3: j3", "color": "info" },
+     { "txt": "[j3] Sara: 7.50 (Equilibrio) · j3: j3", "color": "info" },
+     { "txt": "[✓] Sara = 7.00 CONFIRMADO · j2: j2", "color": "info" },
+     { "txt": "[PODIO] Bloqueado: faltan competidores o criterios por calificar", "color": "arb" },
+     { "txt": "[TURNO] Bloqueado: Ana ya fue calificado por completo", "color": "arb" },
+     { "txt": "[j2] Sara: 7.00 (Fuerza / Potencia) · j2: j2", "color": "info" },
+     { "txt": "[✓] Sara = 6.00 CONFIRMADO · j4: j4", "color": "info" },
+     { "txt": "[j4] Sara: 6.00 (Presentación) · j4: j4", "color": "info" },
+     { "txt": "[✓] Sara = 0.00 CONFIRMADO · j1: j1", "color": "info" },
+     { "txt": "[j1] Sara: 0.00 (Técnica) · j1: j1", "color": "info" },
+     { "txt": "[TURNO] Sara", "color": "arb" },
+     { "txt": "[✓] Luis = 9.99 CONFIRMADO · j4: j4", "color": "info" },
+     { "txt": "[j4] Luis: 9.99 (Presentación) · j4: j4", "color": "info" },
+     { "txt": "[✓] Luis = 8.00 CONFIRMADO · j3: j3", "color": "info" },
+     { "txt": "[j3] Luis: 8.00 (Equilibrio) · j3: j3", "color": "info" },
+     { "txt": "[✓] Luis = 7.90 CONFIRMADO · j2: j2", "color": "info" },
+     { "txt": "[j2] Luis: 7.90 (Fuerza / Potencia) · j2: j2", "color": "info" },
+     { "txt": "[✓] Luis = 8.60 CONFIRMADO · j1: j1", "color": "info" },
+     { "txt": "[j1] Luis: 8.60 (Técnica) · j1: j1", "color": "info" },
+     { "txt": "[TURNO] Luis", "color": "arb" },
+     { "txt": "[✓] Ana = 8.00 CONFIRMADO · j4: j4", "color": "info" },
+     { "txt": "[j4] Ana: 8.00 (Presentación) · j4: j4", "color": "info" },
+     { "txt": "[✓] Ana = 9.10 CONFIRMADO · j3: j3", "color": "info" },
+     { "txt": "[j3] Ana: 9.10 (Equilibrio) · j3: j3", "color": "info" },
+     { "txt": "[✓] Ana = 7.25 CONFIRMADO · j2: j2", "color": "info" },
+     { "txt": "[j2] Ana: 7.25 (Fuerza / Potencia) · j2: j2", "color": "info" },
+     { "txt": "[✓] Ana = 8.50 CONFIRMADO · j1: j1", "color": "info" },
+     { "txt": "[j1] Ana: 8.50 (Técnica) · j1: j1", "color": "info" },
+     { "txt": "[TURNO] Ana", "color": "arb" },
+     { "txt": "[+] Sara", "color": "info" },
+     { "txt": "[+] Luis", "color": "info" },
+     { "txt": "[+] Ana", "color": "info" }
+    ]
+   },
+   "ranking": [
+    { "id": 2, "nombre": "Luis", "club": "Club L", "especial": false, "total": 34.49, "puesto": 1, "empate": false },
+    { "id": 1, "nombre": "Ana", "club": "Club A", "especial": false, "total": 32.85, "puesto": 2, "empate": false },
+    { "id": 3, "nombre": "Sara", "club": "Club S", "especial": false, "total": 20.5, "puesto": 3, "empate": false }
+   ],
+   "completas": true
+  },
+  "Empate en el primero y desempate": {
+   "estado": {
+    "num_jueces": 2,
+    "competidores": [
+     { "id": 1, "nombre": "Ana", "club": "Club A", "especial": false },
+     { "id": 2, "nombre": "Luis", "club": "Club L", "especial": false },
+     { "id": 3, "nombre": "Sara", "club": "Club S", "especial": false }
+    ],
+    "puntuaciones": {
+     "1": { "j1": 8.0, "j2": 8.0 },
+     "2": { "j1": 8.1, "j2": 8.0 },
+     "3": { "j1": 7.0, "j2": 7.0 }
+    },
+    "puntuaciones_confirmadas": {
+     "1": { "j1": true, "j2": true },
+     "2": { "j1": true, "j2": true },
+     "3": { "j1": true, "j2": true }
+    },
+    "competidor_activo_id": 1,
+    "finalizado": true,
+    "desempates": [
+     {
+      "nombres": [ "Ana", "Luis" ]
+     }
+    ],
+    "log": [
+     { "txt": "[PODIO] Puntuaciones completas — Podio habilitado", "color": "arb" },
+     { "txt": "[✓] Ana = 8.00 CONFIRMADO · j2: j2", "color": "info" },
+     { "txt": "[j2] Ana: 8.00 (Fuerza / Potencia) · j2: j2", "color": "info" },
+     { "txt": "[✓] Ana = 8.00 CONFIRMADO · j1: j1", "color": "info" },
+     { "txt": "[j1] Ana: 8.00 (Técnica) · j1: j1", "color": "info" },
+     { "txt": "[TURNO] Ana", "color": "arb" },
+     { "txt": "[✓] Luis = 8.00 CONFIRMADO · j2: j2", "color": "info" },
+     { "txt": "[j2] Luis: 8.00 (Fuerza / Potencia) · j2: j2", "color": "info" },
+     { "txt": "[✓] Luis = 8.10 CONFIRMADO · j1: j1", "color": "info" },
+     { "txt": "[j1] Luis: 8.10 (Técnica) · j1: j1", "color": "info" },
+     { "txt": "[TURNO] Luis", "color": "arb" },
+     { "txt": "[TURNO] Bloqueado: desempate en curso — solo los empatados pueden presentarse", "color": "arb" },
+     { "txt": "[DESEMPATE] Reevaluación de: Ana, Luis — notas limpiadas, el podio vuelve al completar", "color": "arb" },
+     { "txt": "[PODIO] Empate real en el puesto 1: Ana y Luis — comparten el puesto", "color": "arb" },
+     { "txt": "[PODIO] Puntuaciones completas — Podio habilitado", "color": "arb" },
+     { "txt": "[✓] Sara = 7.00 CONFIRMADO · j2: j2", "color": "info" },
+     { "txt": "[j2] Sara: 7.00 (Fuerza / Potencia) · j2: j2", "color": "info" },
+     { "txt": "[✓] Sara = 7.00 CONFIRMADO · j1: j1", "color": "info" },
+     { "txt": "[j1] Sara: 7.00 (Técnica) · j1: j1", "color": "info" },
+     { "txt": "[TURNO] Sara", "color": "arb" },
+     { "txt": "[✓] Luis = 8.00 CONFIRMADO · j2: j2", "color": "info" },
+     { "txt": "[j2] Luis: 8.00 (Fuerza / Potencia) · j2: j2", "color": "info" },
+     { "txt": "[✓] Luis = 8.00 CONFIRMADO · j1: j1", "color": "info" },
+     { "txt": "[j1] Luis: 8.00 (Técnica) · j1: j1", "color": "info" },
+     { "txt": "[TURNO] Luis", "color": "arb" },
+     { "txt": "[✓] Ana = 7.00 CONFIRMADO · j2: j2", "color": "info" },
+     { "txt": "[j2] Ana: 7.00 (Fuerza / Potencia) · j2: j2", "color": "info" },
+     { "txt": "[✓] Ana = 9.00 CONFIRMADO · j1: j1", "color": "info" },
+     { "txt": "[j1] Ana: 9.00 (Técnica) · j1: j1", "color": "info" },
+     { "txt": "[TURNO] Ana", "color": "arb" },
+     { "txt": "[+] Sara", "color": "info" },
+     { "txt": "[+] Luis", "color": "info" },
+     { "txt": "[+] Ana", "color": "info" }
+    ]
+   },
+   "ranking": [
+    { "id": 2, "nombre": "Luis", "club": "Club L", "especial": false, "total": 16.1, "puesto": 1, "empate": false },
+    { "id": 1, "nombre": "Ana", "club": "Club A", "especial": false, "total": 16.0, "puesto": 2, "empate": false },
+    { "id": 3, "nombre": "Sara", "club": "Club S", "especial": false, "total": 14.0, "puesto": 3, "empate": false }
+   ],
+   "completas": true
+  },
+  "Una categoría especial y un retirado": {
+   "estado": {
+    "num_jueces": 3,
+    "competidores": [
+     { "id": 1, "nombre": "Ana", "club": "Club A", "especial": false },
+     { "id": 2, "nombre": "Luis", "club": "Club L", "especial": false },
+     { "id": 3, "nombre": "Sara", "club": "Club S", "especial": true }
+    ],
+    "puntuaciones": {
+     "1": { "j1": 8.0, "j2": 8.0, "j3": 8.0 },
+     "2": { "j1": 8.0, "j2": 9.0, "j3": 7.0 },
+     "3": { "j1": 5.0, "j2": 5.0, "j3": 5.0 }
+    },
+    "puntuaciones_confirmadas": {
+     "1": { "j1": true, "j2": true, "j3": true },
+     "2": { "j1": true, "j2": true, "j3": true },
+     "3": { "j1": true, "j2": true, "j3": true }
+    },
+    "competidor_activo_id": 2,
+    "finalizado": true,
+    "log": [
+     { "txt": "[1°] Ana — 24.0 pts", "color": "info" },
+     { "txt": "[1° Especial] Sara — 15.0 pts", "color": "info" },
+     { "txt": "[PODIO] Puntuaciones completas — Podio habilitado", "color": "arb" },
+     { "txt": "[-] Competidor eliminado", "color": "info" },
+     { "txt": "[✓] Luis = 7.00 CONFIRMADO · j3: j3", "color": "info" },
+     { "txt": "[j3] Luis: 7.00 (Equilibrio) · j3: j3", "color": "info" },
+     { "txt": "[TURNO] Luis", "color": "arb" },
+     { "txt": "[CERRADO] Puntuación cerrada", "color": "arb" },
+     { "txt": "[✓] Luis = 9.00 CONFIRMADO · j2: j2", "color": "info" },
+     { "txt": "[j2] Luis: 9.00 (Fuerza / Potencia) · j2: j2", "color": "info" },
+     { "txt": "[✓] Luis = 8.00 CONFIRMADO · j1: j1", "color": "info" },
+     { "txt": "[j1] Luis: 8.00 (Técnica) · j1: j1", "color": "info" },
+     { "txt": "[TURNO] Luis", "color": "arb" },
+     { "txt": "[✓] Sara = 5.00 CONFIRMADO · j3: j3", "color": "info" },
+     { "txt": "[j3] Sara: 5.00 (Equilibrio) · j3: j3", "color": "info" },
+     { "txt": "[✓] Sara = 5.00 CONFIRMADO · j2: j2", "color": "info" },
+     { "txt": "[j2] Sara: 5.00 (Fuerza / Potencia) · j2: j2", "color": "info" },
+     { "txt": "[✓] Sara = 5.00 CONFIRMADO · j1: j1", "color": "info" },
+     { "txt": "[j1] Sara: 5.00 (Técnica) · j1: j1", "color": "info" },
+     { "txt": "[TURNO] Sara", "color": "arb" },
+     { "txt": "[✓] Ana = 8.00 CONFIRMADO · j3: j3", "color": "info" },
+     { "txt": "[j3] Ana: 8.00 (Equilibrio) · j3: j3", "color": "info" },
+     { "txt": "[✓] Ana = 8.00 CONFIRMADO · j2: j2", "color": "info" },
+     { "txt": "[j2] Ana: 8.00 (Fuerza / Potencia) · j2: j2", "color": "info" },
+     { "txt": "[✓] Ana = 8.00 CONFIRMADO · j1: j1", "color": "info" },
+     { "txt": "[j1] Ana: 8.00 (Técnica) · j1: j1", "color": "info" },
+     { "txt": "[TURNO] Ana", "color": "arb" },
+     { "txt": "[+] Tomás", "color": "info" },
+     { "txt": "[+] Sara (Categoría Especial)", "color": "info" },
+     { "txt": "[+] Luis", "color": "info" },
+     { "txt": "[+] Ana", "color": "info" }
+    ]
+   },
+   "ranking": [
+    { "id": 3, "nombre": "Sara", "club": "Club S", "especial": true, "total": 15.0, "puesto": 1, "empate": false },
+    { "id": 1, "nombre": "Ana", "club": "Club A", "especial": false, "total": 24.0, "puesto": 1, "empate": true },
+    { "id": 2, "nombre": "Luis", "club": "Club L", "especial": false, "total": 24.0, "puesto": 1, "empate": true }
+   ],
+   "completas": true
+  },
+  "Llega alguien cuando ya había podio": {
+   "estado": { "num_jueces": 2 },
+   "ranking": [],
+   "completas": false
+  }
+ },
+ "categorias": {
+  "config": {
+   "modalidades": [
+    {
+     "nombre": "COMBATE",
+     "tipo_llave": "combate",
+     "activa": true,
+     "categorias": {
+      "genero": "separado",
+      "cinturon": [
+       {
+        "activa": true,
+        "valor": "Blancos",
+        "grupos": [ "BLANCO" ]
+       },
+       {
+        "activa": true,
+        "valor": "Principiantes",
+        "grupos": [ "PRINCIPIANTE" ]
+       },
+       {
+        "activa": true,
+        "valor": "Intermedios",
+        "grupos": [ "INTERMEDIO" ]
+       },
+       {
+        "activa": true,
+        "valor": "Avanzados",
+        "grupos": [ "AVANZADO" ]
+       },
+       {
+        "activa": true,
+        "valor": "Negros",
+        "grupos": [ "NEGRO" ]
+       }
+      ],
+      "edad": [
+       { "activa": true, "tipo": "individual", "valor": "6-8" },
+       { "activa": true, "tipo": "individual", "valor": "9-11" },
+       { "activa": true, "tipo": "individual", "valor": "12-14" },
+       { "activa": true, "tipo": "individual", "valor": "15-17" },
+       { "activa": true, "tipo": "individual", "valor": "18+" }
+      ],
+      "peso": []
+     }
+    },
+    {
+     "nombre": "FIGURA A MANOS LIBRES",
+     "tipo_llave": "figuras",
+     "activa": true,
+     "categorias": {
+      "genero": "mixto",
+      "cinturon": [
+       {
+        "activa": true,
+        "valor": "Blancos",
+        "grupos": [ "BLANCO" ]
+       },
+       {
+        "activa": true,
+        "valor": "Principiantes",
+        "grupos": [ "PRINCIPIANTE" ]
+       },
+       {
+        "activa": true,
+        "valor": "Intermedios",
+        "grupos": [ "INTERMEDIO" ]
+       },
+       {
+        "activa": true,
+        "valor": "Avanzados",
+        "grupos": [ "AVANZADO" ]
+       },
+       {
+        "activa": true,
+        "valor": "Negros",
+        "grupos": [ "NEGRO" ]
+       }
+      ],
+      "edad": [
+       { "activa": true, "tipo": "individual", "valor": "6-8" },
+       { "activa": true, "tipo": "individual", "valor": "9-11" },
+       { "activa": true, "tipo": "individual", "valor": "12-14" },
+       { "activa": true, "tipo": "individual", "valor": "15-17" },
+       { "activa": true, "tipo": "individual", "valor": "18+" }
+      ],
+      "peso": []
+     }
+    },
+    {
+     "nombre": "FIGURA CON ARMAS",
+     "tipo_llave": "figuras",
+     "activa": true,
+     "categorias": {
+      "genero": "mixto",
+      "cinturon": [
+       {
+        "activa": true,
+        "valor": "Blancos",
+        "grupos": [ "BLANCO" ]
+       },
+       {
+        "activa": true,
+        "valor": "Principiantes",
+        "grupos": [ "PRINCIPIANTE" ]
+       },
+       {
+        "activa": true,
+        "valor": "Intermedios",
+        "grupos": [ "INTERMEDIO" ]
+       },
+       {
+        "activa": true,
+        "valor": "Avanzados",
+        "grupos": [ "AVANZADO" ]
+       },
+       {
+        "activa": true,
+        "valor": "Negros",
+        "grupos": [ "NEGRO" ]
+       }
+      ],
+      "edad": [
+       { "activa": true, "tipo": "individual", "valor": "6-8" },
+       { "activa": true, "tipo": "individual", "valor": "9-11" },
+       { "activa": true, "tipo": "individual", "valor": "12-14" },
+       { "activa": true, "tipo": "individual", "valor": "15-17" },
+       { "activa": true, "tipo": "individual", "valor": "18+" }
+      ],
+      "peso": []
+     }
+    },
+    {
+     "nombre": "DEFENSA PERSONAL",
+     "tipo_llave": "figuras",
+     "activa": true,
+     "categorias": {
+      "genero": "mixto",
+      "cinturon": [
+       {
+        "activa": true,
+        "valor": "Blancos",
+        "grupos": [ "BLANCO" ]
+       },
+       {
+        "activa": true,
+        "valor": "Principiantes",
+        "grupos": [ "PRINCIPIANTE" ]
+       },
+       {
+        "activa": true,
+        "valor": "Intermedios",
+        "grupos": [ "INTERMEDIO" ]
+       },
+       {
+        "activa": true,
+        "valor": "Avanzados",
+        "grupos": [ "AVANZADO" ]
+       },
+       {
+        "activa": true,
+        "valor": "Negros",
+        "grupos": [ "NEGRO" ]
+       }
+      ],
+      "edad": [
+       { "activa": true, "tipo": "individual", "valor": "6-8" },
+       { "activa": true, "tipo": "individual", "valor": "9-11" },
+       { "activa": true, "tipo": "individual", "valor": "12-14" },
+       { "activa": true, "tipo": "individual", "valor": "15-17" },
+       { "activa": true, "tipo": "individual", "valor": "18+" }
+      ],
+      "peso": []
+     }
+    }
+   ]
+  },
+  "secciones": [ "COMBATE-MASCULINO-BLANCOS-EDAD(6-8)-PESO(SIN_PESO)", "COMBATE-MASCULINO-BLANCOS-EDAD(9-11)-PESO(SIN_PESO)", "COMBATE-MASCULINO-BLANCOS-EDAD(12-14)-PESO(SIN_PESO)", "COMBATE-MASCULINO-BLANCOS-EDAD(15-17)-PESO(SIN_PESO)", "COMBATE-MASCULINO-BLANCOS-EDAD(18+)-PESO(SIN_PESO)", "COMBATE-MASCULINO-PRINCIPIANTES-EDAD(6-8)-PESO(SIN_PESO)", "COMBATE-MASCULINO-PRINCIPIANTES-EDAD(9-11)-PESO(SIN_PESO)", "COMBATE-MASCULINO-PRINCIPIANTES-EDAD(12-14)-PESO(SIN_PESO)", "COMBATE-MASCULINO-PRINCIPIANTES-EDAD(15-17)-PESO(SIN_PESO)", "COMBATE-MASCULINO-PRINCIPIANTES-EDAD(18+)-PESO(SIN_PESO)", "COMBATE-MASCULINO-INTERMEDIOS-EDAD(6-8)-PESO(SIN_PESO)", "COMBATE-MASCULINO-INTERMEDIOS-EDAD(9-11)-PESO(SIN_PESO)", "COMBATE-MASCULINO-INTERMEDIOS-EDAD(12-14)-PESO(SIN_PESO)", "COMBATE-MASCULINO-INTERMEDIOS-EDAD(15-17)-PESO(SIN_PESO)", "COMBATE-MASCULINO-INTERMEDIOS-EDAD(18+)-PESO(SIN_PESO)", "COMBATE-MASCULINO-AVANZADOS-EDAD(6-8)-PESO(SIN_PESO)", "COMBATE-MASCULINO-AVANZADOS-EDAD(9-11)-PESO(SIN_PESO)", "COMBATE-MASCULINO-AVANZADOS-EDAD(12-14)-PESO(SIN_PESO)", "COMBATE-MASCULINO-AVANZADOS-EDAD(15-17)-PESO(SIN_PESO)", "COMBATE-MASCULINO-AVANZADOS-EDAD(18+)-PESO(SIN_PESO)", "COMBATE-MASCULINO-NEGROS-EDAD(6-8)-PESO(SIN_PESO)", "COMBATE-MASCULINO-NEGROS-EDAD(9-11)-PESO(SIN_PESO)", "COMBATE-MASCULINO-NEGROS-EDAD(12-14)-PESO(SIN_PESO)", "COMBATE-MASCULINO-NEGROS-EDAD(15-17)-PESO(SIN_PESO)", "COMBATE-MASCULINO-NEGROS-EDAD(18+)-PESO(SIN_PESO)", "COMBATE-FEMENINO-BLANCOS-EDAD(6-8)-PESO(SIN_PESO)", "COMBATE-FEMENINO-BLANCOS-EDAD(9-11)-PESO(SIN_PESO)", "COMBATE-FEMENINO-BLANCOS-EDAD(12-14)-PESO(SIN_PESO)", "COMBATE-FEMENINO-BLANCOS-EDAD(15-17)-PESO(SIN_PESO)", "COMBATE-FEMENINO-BLANCOS-EDAD(18+)-PESO(SIN_PESO)", "COMBATE-FEMENINO-PRINCIPIANTES-EDAD(6-8)-PESO(SIN_PESO)", "COMBATE-FEMENINO-PRINCIPIANTES-EDAD(9-11)-PESO(SIN_PESO)", "COMBATE-FEMENINO-PRINCIPIANTES-EDAD(12-14)-PESO(SIN_PESO)", "COMBATE-FEMENINO-PRINCIPIANTES-EDAD(15-17)-PESO(SIN_PESO)", "COMBATE-FEMENINO-PRINCIPIANTES-EDAD(18+)-PESO(SIN_PESO)", "COMBATE-FEMENINO-INTERMEDIOS-EDAD(6-8)-PESO(SIN_PESO)", "COMBATE-FEMENINO-INTERMEDIOS-EDAD(9-11)-PESO(SIN_PESO)", "COMBATE-FEMENINO-INTERMEDIOS-EDAD(12-14)-PESO(SIN_PESO)", "COMBATE-FEMENINO-INTERMEDIOS-EDAD(15-17)-PESO(SIN_PESO)", "COMBATE-FEMENINO-INTERMEDIOS-EDAD(18+)-PESO(SIN_PESO)", "COMBATE-FEMENINO-AVANZADOS-EDAD(6-8)-PESO(SIN_PESO)", "COMBATE-FEMENINO-AVANZADOS-EDAD(9-11)-PESO(SIN_PESO)", "COMBATE-FEMENINO-AVANZADOS-EDAD(12-14)-PESO(SIN_PESO)", "COMBATE-FEMENINO-AVANZADOS-EDAD(15-17)-PESO(SIN_PESO)", "COMBATE-FEMENINO-AVANZADOS-EDAD(18+)-PESO(SIN_PESO)", "COMBATE-FEMENINO-NEGROS-EDAD(6-8)-PESO(SIN_PESO)", "COMBATE-FEMENINO-NEGROS-EDAD(9-11)-PESO(SIN_PESO)", "COMBATE-FEMENINO-NEGROS-EDAD(12-14)-PESO(SIN_PESO)", "COMBATE-FEMENINO-NEGROS-EDAD(15-17)-PESO(SIN_PESO)", "COMBATE-FEMENINO-NEGROS-EDAD(18+)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-BLANCOS-EDAD(6-8)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-BLANCOS-EDAD(9-11)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-BLANCOS-EDAD(12-14)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-BLANCOS-EDAD(15-17)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-BLANCOS-EDAD(18+)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-PRINCIPIANTES-EDAD(6-8)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-PRINCIPIANTES-EDAD(9-11)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-PRINCIPIANTES-EDAD(12-14)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-PRINCIPIANTES-EDAD(15-17)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-PRINCIPIANTES-EDAD(18+)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-INTERMEDIOS-EDAD(6-8)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-INTERMEDIOS-EDAD(9-11)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-INTERMEDIOS-EDAD(12-14)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-INTERMEDIOS-EDAD(15-17)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-INTERMEDIOS-EDAD(18+)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-AVANZADOS-EDAD(6-8)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-AVANZADOS-EDAD(9-11)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-AVANZADOS-EDAD(12-14)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-AVANZADOS-EDAD(15-17)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-AVANZADOS-EDAD(18+)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-NEGROS-EDAD(6-8)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-NEGROS-EDAD(9-11)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-NEGROS-EDAD(12-14)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-NEGROS-EDAD(15-17)-PESO(SIN_PESO)", "FIGURA_A_MANOS_LIBRES-MIXTO-NEGROS-EDAD(18+)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-BLANCOS-EDAD(6-8)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-BLANCOS-EDAD(9-11)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-BLANCOS-EDAD(12-14)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-BLANCOS-EDAD(15-17)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-BLANCOS-EDAD(18+)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-PRINCIPIANTES-EDAD(6-8)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-PRINCIPIANTES-EDAD(9-11)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-PRINCIPIANTES-EDAD(12-14)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-PRINCIPIANTES-EDAD(15-17)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-PRINCIPIANTES-EDAD(18+)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-INTERMEDIOS-EDAD(6-8)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-INTERMEDIOS-EDAD(9-11)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-INTERMEDIOS-EDAD(12-14)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-INTERMEDIOS-EDAD(15-17)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-INTERMEDIOS-EDAD(18+)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-AVANZADOS-EDAD(6-8)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-AVANZADOS-EDAD(9-11)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-AVANZADOS-EDAD(12-14)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-AVANZADOS-EDAD(15-17)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-AVANZADOS-EDAD(18+)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-NEGROS-EDAD(6-8)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-NEGROS-EDAD(9-11)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-NEGROS-EDAD(12-14)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-NEGROS-EDAD(15-17)-PESO(SIN_PESO)", "FIGURA_CON_ARMAS-MIXTO-NEGROS-EDAD(18+)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-BLANCOS-EDAD(6-8)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-BLANCOS-EDAD(9-11)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-BLANCOS-EDAD(12-14)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-BLANCOS-EDAD(15-17)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-BLANCOS-EDAD(18+)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-PRINCIPIANTES-EDAD(6-8)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-PRINCIPIANTES-EDAD(9-11)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-PRINCIPIANTES-EDAD(12-14)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-PRINCIPIANTES-EDAD(15-17)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-PRINCIPIANTES-EDAD(18+)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-INTERMEDIOS-EDAD(6-8)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-INTERMEDIOS-EDAD(9-11)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-INTERMEDIOS-EDAD(12-14)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-INTERMEDIOS-EDAD(15-17)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-INTERMEDIOS-EDAD(18+)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-AVANZADOS-EDAD(6-8)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-AVANZADOS-EDAD(9-11)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-AVANZADOS-EDAD(12-14)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-AVANZADOS-EDAD(15-17)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-AVANZADOS-EDAD(18+)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-NEGROS-EDAD(6-8)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-NEGROS-EDAD(9-11)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-NEGROS-EDAD(12-14)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-NEGROS-EDAD(15-17)-PESO(SIN_PESO)", "DEFENSA_PERSONAL-MIXTO-NEGROS-EDAD(18+)-PESO(SIN_PESO)" ]
+ },
+ "azar": {
+  "combates": [ "43894a8197d1f28e", "67089dba3cc7f809", "0e1db3c938fb6db2", "3d14555d43fb6746", "6c2af01a74135d33", "2814199da82e7dd8", "23cba3b20436253a", "3d1a0c3f4b746b41", "b9793be54eff111d", "e07bb57a241d110f", "4baa17cf981d40f6", "58cf9424d37014e1", "5097151c9636aaff", "9fa5ad9eda722f60", "59ff7d0745148b72", "2ded89db6723c3ee", "1d965c1ddd648e40", "b27528148e9221da", "2a9d24fe527b40f4", "0e131b16e963ea48", "270f7845cd3e48ea", "f17ff3570bd4aca9", "000bfefb4199fb0a", "a2f93cd9e5e2a04e", "24035c061d1962c4", "583bf44a8f82f506", "17e2ae4424ffe2e7", "7f2ce88592436c0c", "cb31f7fe33f1fca8", "3df470d9c5945c9e", "84497ec476628394", "833c610f3a4ef001", "637bcebca3e69e61", "cfe2d678ddd10e88", "e938435e5dec6f49", "4e7ca5a0aff8cd8e", "c9a15a3c54e4e546", "d5b3287485f30002", "de637cbfba495723", "517ab137a3a0ca98" ],
+  "figuras": [ "ac65abdb2e716473", "5e1b329baa11f6a2", "9c28055d72b8e743", "3ad31fc9c96ade4f", "73d758ace47245f8", "d11eb460b544a714", "ad7d044660be717a", "77b918f6d951a1cf", "277b9255083ba3c1", "786ee0795f6f1c90", "49c8b67760675bcd", "0f97b05ac00b0e97", "a14a2093e00f2e5a", "c126273a4921c96d", "948eaab8ca2357f8", "74387242ca1d7b7e", "d93d251190bb7931", "4a8a9c579f2e2407", "a97b5ef7d1821896", "3b4e30d5d4af4eac", "f4fd1dc3c45651de", "4a58d7d13d8e775b", "145cb173934dd075", "6553775bbdd49d28", "05d397fcc0bbfc0f", "fb7787a629198a62", "5eec4ac3c67ee994", "64a439c6dcf2e22d", "601d6f9e61fa5083", "beeb7d383f9ac080", "86401214604fa12b", "d21e3ee15f9cc364", "e9e9c8afb776c086", "90e1d42ebc950e19", "eaa1d3911ea1c1da", "ef1eaf34db6406ce", "bf7d665c7f1e62c9", "b21d59b532607e94", "dcce63d0d292dccc", "504e1dee91d932c3" ]
+ }
+}

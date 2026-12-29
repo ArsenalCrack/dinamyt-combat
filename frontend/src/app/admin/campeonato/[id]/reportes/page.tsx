@@ -7,8 +7,9 @@ import CampoFecha from "@/components/CampoFecha";
 import PodioLlave from "@/components/PodioLlave";
 import { Cargando } from "@/components/Cargando";
 import type { PodioItem } from "@/lib/llaves";
-import { useI18n, type ClaveTexto } from "@/lib/i18n";
+import { useI18n } from "@/lib/i18n";
 import { obtenerToken } from "@/lib/sesion";
+import { reglamento } from "@/reglamentos";
 
 interface RankingItem {
   id?: number;
@@ -71,10 +72,7 @@ interface TatamiOption {
   numero: number;
 }
 
-// Clave i18n de cada ronda del reporte (el texto vive en lib/i18n)
-const RONDAS_CLAVE: Record<string, ClaveTexto> = {
-  r1: "rep.ronda.r1", r2: "rep.ronda.r2", oro: "rep.ronda.oro", figuras: "rep.ronda.figuras",
-};
+const RONDAS = reglamento().combate.rondas;
 
 function slugArchivo(texto: string, fallback = "reporte") {
   const limpio = texto
@@ -115,7 +113,7 @@ async function getExportError(res: Response) {
 
 export default function ReportesCampeonatoPage() {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, idioma } = useI18n();
   const params = useParams();
   const campId = String(params.id);
 
@@ -760,7 +758,7 @@ export default function ReportesCampeonatoPage() {
                       ) : (
                         c.rondas_resumen && c.rondas_resumen !== "-"
                           ? c.rondas_resumen
-                          : (RONDAS_CLAVE[c.ronda_final] ? t(RONDAS_CLAVE[c.ronda_final]) : (c.ronda_final || "—"))
+                          : (RONDAS.find((r) => r.id === c.ronda_final)?.reporte[idioma] ?? (c.ronda_final || "—"))
                       )}
                     </td>
                     <td className="text-muted font-mono" style={{ fontSize: "0.85rem" }}>

@@ -1,8 +1,7 @@
 """
 Modelo: Categoria
-Extensible: "Combate" (ahora), "Figuras" (futuro).
-Cada categoría tiene su propia config_puntuacion (JSON)
-que define qué botones, puntos y reglas aplican.
+Las dos formas de puntuar: "Combate" y "Figuras". Las reglas de cada una las
+pone el reglamento del campeonato (app/reglamentos).
 """
 
 from datetime import datetime, timezone
@@ -17,7 +16,6 @@ class Categoria(db.Model):
     nombre = db.Column(db.String(100), nullable=False)
     slug = db.Column(db.String(100), unique=True, nullable=False, index=True)
     descripcion = db.Column(db.Text, nullable=True)
-    config_puntuacion = db.Column(db.JSON, nullable=True)
     activa = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(
         db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False
@@ -37,7 +35,6 @@ class Categoria(db.Model):
             "nombre": self.nombre,
             "slug": self.slug,
             "descripcion": self.descripcion,
-            "config_puntuacion": self.config_puntuacion,
             "activa": self.activa,
             "created_at": iso_utc(self.created_at),
         }

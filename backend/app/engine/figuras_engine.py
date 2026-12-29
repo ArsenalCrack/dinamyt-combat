@@ -3,31 +3,20 @@ Motor de Figuras v2 — Sistema de puntuacion multi-competidor.
 
 Cambios v2:
 - Cada juez puntua UN SOLO criterio (J1=criterio[0], J2=criterio[1], etc.)
-- Nota unica de 0.00 a 9.99 con 2 decimales
+- Nota unica con 2 decimales, de 0.00 a la maxima del reglamento
 - El total del competidor es la SUMA de las notas de todos los jueces
 - El Juez Central activa/desactiva la puntuacion por competidor
 - Puntuaciones confirmadas son inmutables
 - Nombre de categoria personalizable
+
+Los criterios, la nota maxima y cuantos jueces hay los pone el reglamento con el
+que se compite (app/reglamentos), que va en el propio estado.
 """
 import copy
 import re
 import time
 
-
-CRITERIOS_DEFAULT = [
-    {"id": "tecnica", "nombre": "Técnica", "max_pts": 9.99},
-    {"id": "fuerza", "nombre": "Fuerza / Potencia", "max_pts": 9.99},
-    {"id": "equilibrio", "nombre": "Equilibrio", "max_pts": 9.99},
-    {"id": "presentacion", "nombre": "Presentación", "max_pts": 9.99},
-]
-
-# Mapeo fijo juez → índice de criterio (máximo 4 jueces de esquina)
-JUEZ_CRITERIO_MAP = {
-    "j1": 0,
-    "j2": 1,
-    "j3": 2,
-    "j4": 3,
-}
+from .. import reglamentos
 
 CATEGORIA_NOMBRE_MAX = 40
 CATEGORIA_NOMBRE_RE = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$")
@@ -47,33 +36,48 @@ def nombre_categoria_valido(nombre):
     return bool(valor and CATEGORIA_NOMBRE_RE.fullmatch(valor))
 
 
+def _reglas(estado):
+    """Lo que dice de las figuras el reglamento con el que se compite."""
+    return reglamentos.cargar(estado.get("reglamento"))["figuras"]
+
+
+def _criterios(reglas):
+    return [{**c, "max_pts": reglas["nota_maxima"]} for c in reglas["criterios"]]
+
+
+def _jueces(reglas):
+    return [f"j{i}" for i in range(1, reglas["jueces"]["maximo"] + 1)]
+
+
 def criterio_para_juez(estado, juez_id):
-    """Retorna el criterio asignado a un juez según su posición."""
-    idx = JUEZ_CRITERIO_MAP.get(juez_id)
-    if idx is None:
-        return None
-    criterios = estado.get("criterios", CRITERIOS_DEFAULT)
-    if idx < len(criterios):
-        return criterios[idx]
-    return None
+    """Cada juez de esquina califica un criterio: el que le toca por orden."""
+    reglas = _reglas(estado)
+    criterios = estado.get("criterios", _criterios(reglas))
+    return dict(zip(_jueces(reglas), criterios)).get(juez_id)
 
 
-def estado_inicial_figuras(config=None):
-    """Retorna el estado inicial de una sesion de Figuras v2."""
-    criterios = list(CRITERIOS_DEFAULT)
+def estado_inicial_figuras(config=None, reglamento=None):
+    """
+    Una categoría de figuras por empezar con ese reglamento (su id); sin decirlo,
+    el de siempre. `config` permite otros criterios.
+    """
+    reg = reglamentos.cargar(reglamento)
+    reglas = reg["figuras"]
+    criterios = _criterios(reglas)
     if config and config.get("criterios"):
         criterios = config["criterios"]
 
     return {
         "tipo": "figuras",
+        "reglamento": reg["id"],
         # Configuración
         "criterios": criterios,
-        "num_jueces": 4,
+        "num_jueces": reglas["jueces"]["defecto"],
         # Nombre personalizable de la categoría
         "nombre_categoria": "Figuras",
         # Descripción pública (ej: "Intermedios 15-17 años"). Solo informativa.
         "descripcion": "",
-        "nombres_jueces": {"j1": "", "j2": "", "j3": "", "j4": ""},
+        "nombres_jueces": {j: "" for j in _jueces(reglas)},
         # Competidores
         "competidores": [],       # [{id, nombre, club}]
         # Puntuaciones: { comp_id: { juez_id: valor_float } }
@@ -103,7 +107,8 @@ def _agregar_log_f(estado, txt, color="info"):
 
 def _jueces_activos_figuras(estado):
     jueces = []
-    for i in range(1, int(estado.get("num_jueces", 4)) + 1):
+    activos = estado.get("num_jueces", _reglas(estado)["jueces"]["defecto"])
+    for i in range(1, int(activos) + 1):
         juez_id = f"j{i}"
         if criterio_para_juez(estado, juez_id):
             jueces.append(juez_id)
@@ -234,16 +239,16 @@ def empates_en_ranking(ranking):
     return grupos
 
 
-def _parse_puntuacion(valor):
+def _parse_puntuacion(valor, maxima):
     """
-    Valida puntuaciones con dos decimales obligatorios: 0.00 a 9.99.
+    Valida puntuaciones con dos decimales obligatorios: de 0.00 a la máxima.
     El valor puede llegar como string desde el cliente o como numero legacy.
     """
     raw = str(valor).strip().replace(",", ".")
     if not re.fullmatch(r"\d\.\d{2}", raw):
         return None
     numero = float(raw)
-    if numero < 0 or numero > 9.99:
+    if numero < 0 or numero > maxima:
         return None
     return round(numero, 2)
 
@@ -260,14 +265,15 @@ def aplicar_evento_figuras(estado, ev):
     elif accion == "cambiar_descripcion":
         estado["descripcion"] = str(ev.get("descripcion", "")).strip()[:120]
 
-    # ── Número de jueces (máximo 4 de esquina) ──────────────────────────────
+    # ── Número de jueces de esquina ─────────────────────────────────────────
     elif accion == "set_num_jueces":
+        jueces = _reglas(estado)["jueces"]
         # Coerción defensiva: un payload no numérico no debe tumbar el handler
         try:
-            n = int(ev.get("num_jueces", 4))
+            n = int(ev.get("num_jueces", jueces["defecto"]))
         except (TypeError, ValueError):
-            n = estado.get("num_jueces", 4)
-        estado["num_jueces"] = max(2, min(4, n))
+            n = estado.get("num_jueces", jueces["defecto"])
+        estado["num_jueces"] = max(jueces["minimo"], min(jueces["maximo"], n))
 
     # ── Competidores ─────────────────────────────────────────────────────────
     elif accion == "agregar_competidor":
@@ -395,8 +401,8 @@ def aplicar_evento_figuras(estado, ev):
         if juez_id not in _jueces_activos_figuras(estado):
             return estado
 
-        # Validar y formatear valor (0.00 - 9.99, 2 decimales obligatorios)
-        valor = _parse_puntuacion(valor)
+        # Validar y formatear valor (hasta la nota máxima, 2 decimales obligatorios)
+        valor = _parse_puntuacion(valor, _reglas(estado)["nota_maxima"])
         if valor is None:
             return estado
 
@@ -537,14 +543,11 @@ def aplicar_evento_figuras(estado, ev):
     # ── Reset ────────────────────────────────────────────────────────────────
     elif accion in ("reset_figuras", "reset"):
         config = ev.get("config") if accion == "reset_figuras" else None
-        nombre_cat = estado.get("nombre_categoria", "Figuras")
-        num_j = estado.get("num_jueces", 4)
-        criterios = estado.get("criterios", CRITERIOS_DEFAULT)
-        nuevo = estado_inicial_figuras(config)
-        nuevo["nombre_categoria"] = nombre_cat
-        nuevo["num_jueces"] = num_j
+        nuevo = estado_inicial_figuras(config, estado.get("reglamento"))
+        nuevo["nombre_categoria"] = estado.get("nombre_categoria", "Figuras")
+        nuevo["num_jueces"] = estado.get("num_jueces", nuevo["num_jueces"])
         if not config:
-            nuevo["criterios"] = criterios
+            nuevo["criterios"] = estado.get("criterios", nuevo["criterios"])
         estado.update(nuevo)
         estado.pop("podio_modo", None)
 

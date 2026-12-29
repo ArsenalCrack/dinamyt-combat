@@ -20,15 +20,13 @@ from ..models.campeonato import Campeonato
 from ..models.llave import Llave
 from ..timeutil import a_local, iso_utc
 from ..filei18n import trad, idioma_request
+from ..reglamentos import cargar, del_campeonato
 from .llaves import podio_llave
 
 reportes_bp = Blueprint("reportes", __name__)
 
 # Traductor por defecto (español) para llamadas internas sin idioma explícito.
 _T_ES = trad("es")
-
-# Clave de traducción de cada ronda (el texto vive en filei18n).
-RONDA_CLAVE = {"r1": "ronda_r1", "r2": "ronda_r2", "oro": "ronda_oro", "figuras": "figuras"}
 
 
 def _require_admin():
@@ -450,38 +448,39 @@ def _fmt_pts(valor):
     return f"{round(valor, 2):g}"
 
 
-def _rondas_resumen(combate, t=None):
+def _rondas_resumen(combate, reg, t=None):
     """Texto 'Round 1: 5-3 · Round 2: 2-2 · Punto de Oro: 1-0' segun historial."""
     t = t or _T_ES
     if _tipo_registro(combate) == "figuras":
         return t("figuras_estado", estado=_figuras_estado(combate, t))
     rondas = _puntos_por_ronda(combate)
     partes = []
-    orden = ["r1", "r2", "oro"]
+    orden = [r["id"] for r in reg["combate"]["rondas"]]
     for rid in orden + [r for r in rondas if r not in orden]:
         if rid in rondas:
             r = rondas[rid]
-            etiqueta = t(RONDA_CLAVE[rid]) if rid in RONDA_CLAVE else rid
-            partes.append(f"{etiqueta}: {_fmt_pts(r['hong'])}-{_fmt_pts(r['chung'])}")
+            partes.append(
+                f"{_ronda_label(rid, reg, t)}: {_fmt_pts(r['hong'])}-{_fmt_pts(r['chung'])}"
+            )
     return " · ".join(partes) if partes else "-"
 
 
-def _ronda_label(ronda, t=None):
+def _ronda_label(ronda, reg, t=None):
+    """El nombre de la ronda en el reglamento; si no es de las suyas, como vino."""
     t = t or _T_ES
-    if ronda in RONDA_CLAVE:
-        return t(RONDA_CLAVE[ronda])
-    return ronda or "-"
+    texto = next((r for r in reg["combate"]["rondas"] if r["id"] == ronda), None)
+    return t(texto or ronda or "-")
 
 
-def _tipo_punto_txt(entrada, t=None):
+def _tipo_punto_txt(entrada, reg, t=None):
     """Etiqueta traducida del tipo de punto de una entrada del historial."""
     t = t or _T_ES
     if entrada.get("esEspecial"):
         return t("pt_especial")
     if entrada.get("esKyongGo"):
-        return t("pt_kyonggo")
+        return reg["combate"]["faltas"]["kyonggo"]["nombre"]
     if entrada.get("esGamJeum"):
-        return t("pt_gamjeum")
+        return reg["combate"]["faltas"]["gamjeum"]["nombre"]
     if entrada.get("esDecision"):
         return t("pt_decision")
     return t("pt_normal")
@@ -585,7 +584,7 @@ def listar_combates():
             "marcador_chung": float(c.marcador_chung or 0),
             "ganador": c.ganador,
             "ronda_final": c.ronda_final,
-            "rondas_resumen": _rondas_resumen(c, t),
+            "rondas_resumen": _rondas_resumen(c, del_campeonato(camp), t),
             "figuras_completas": _figuras_completas(c) if tipo == "figuras" else None,
             "figuras_desempates": _figuras_desempates(c) if tipo == "figuras" else [],
             # Combate de eliminación: llave y ronda (Semifinal, Final, ...)
@@ -693,6 +692,7 @@ def _generar_excel(rows, subtitulo="", t=None):
     # Datos
     for combate, tatami, camp in rows:
         tipo = _tipo_registro(combate)
+        reg = del_campeonato(camp)
 
         row += 1
         ganador_nombre = _ganador_nombre(combate, t)
@@ -708,8 +708,8 @@ def _generar_excel(rows, subtitulo="", t=None):
             float(combate.marcador_hong or 0),
             float(combate.marcador_chung or 0),
             ganador_nombre,
-            t("figuras") if tipo == "figuras" else _ronda_label(combate.ronda_final, t),
-            _rondas_resumen(combate, t),
+            t("figuras") if tipo == "figuras" else _ronda_label(combate.ronda_final, reg, t),
+            _rondas_resumen(combate, reg, t),
             combate.num_jueces or 4,
             combate.duracion_segundos or "-",
             _fecha_local_txt(combate.created_at),
@@ -750,10 +750,11 @@ def _generar_excel(rows, subtitulo="", t=None):
     for combate, tatami, camp in rows:
         if _tipo_registro(combate) == "figuras":
             continue
+        reg = del_campeonato(camp)
         historial = combate.historial_completo or []
         for entrada in historial:
             juez_meta = _juez_meta_para_evento(combate, entrada)
-            tipo = _tipo_punto_txt(entrada, t)
+            tipo = _tipo_punto_txt(entrada, reg, t)
 
             det_data = [
                 combate.id,
@@ -770,7 +771,7 @@ def _generar_excel(rows, subtitulo="", t=None):
                 entrada.get("nombre", "-"),
                 entrada.get("tiempo", "-"),
                 _format_momento_evento(entrada),
-                _ronda_label(entrada.get("ronda"), t),
+                _ronda_label(entrada.get("ronda"), reg, t),
                 tipo,
             ]
             for col_idx, val in enumerate(det_data, 1):
@@ -902,8 +903,9 @@ def _generar_pdf(rows, subtitulo="", t=None):
     )
 
     story.append(Paragraph(t("reporte_titulo"), title_style))
+    organismos = dict.fromkeys(del_campeonato(camp)["organismo"] for _c, _t, camp in rows)
     encabezado = (
-        f"Global Hapkido Association &nbsp;&nbsp;|&nbsp;&nbsp; "
+        f"{' · '.join(organismos) or cargar()['organismo']} &nbsp;&nbsp;|&nbsp;&nbsp; "
         f"{t('reporte_generado', fecha=datetime.now().strftime('%d/%m/%Y %H:%M'))} &nbsp;&nbsp;|&nbsp;&nbsp; "
         f"{t('reporte_total', n=len(rows))}"
     )
@@ -936,7 +938,8 @@ def _generar_pdf(rows, subtitulo="", t=None):
             str(float(combate.marcador_hong or 0)),
             str(float(combate.marcador_chung or 0)),
             _ganador_nombre(combate, t),
-            t("fig_corto") if tipo == "figuras" else _ronda_label(combate.ronda_final, t),
+            t("fig_corto") if tipo == "figuras"
+            else _ronda_label(combate.ronda_final, del_campeonato(camp), t),
             _fecha_local_txt(combate.created_at, "%d/%m %H:%M"),
         ])
 
@@ -983,12 +986,12 @@ def _generar_pdf(rows, subtitulo="", t=None):
         story.append(Spacer(1, 0.7 * cm))
         story.append(Paragraph(t("sec_marcador_rondas"), title_style))
         rondas_table_data = [[t("h_comb_id"), t("h_rojo"), t("h_azul"), t("h_rondas_jugadas")]]
-        for combate, _t2, _c2 in combates_normales:
+        for combate, _t2, camp in combates_normales:
             rondas_table_data.append([
                 str(combate.id),
                 combate.nombre_hong or "-",
                 combate.nombre_chung or "-",
-                _rondas_resumen(combate, t),
+                _rondas_resumen(combate, del_campeonato(camp), t),
             ])
         rondas_table = Table(
             rondas_table_data, colWidths=[2*cm, 5*cm, 5*cm, 14*cm], repeatRows=1
@@ -1056,13 +1059,14 @@ def _generar_pdf(rows, subtitulo="", t=None):
     ]
 
     det_row_idx = 1
-    for combate, _t4, _c4 in rows:
+    for combate, _t4, camp in rows:
         if _tipo_registro(combate) == "figuras":
             continue
+        reg = del_campeonato(camp)
         historial = combate.historial_completo or []
         for entrada in historial:
             juez_meta = _juez_meta_para_evento(combate, entrada)
-            tipo = _tipo_punto_txt(entrada, t)
+            tipo = _tipo_punto_txt(entrada, reg, t)
 
             det_table_data.append([
                 str(combate.id),
@@ -1075,7 +1079,7 @@ def _generar_pdf(rows, subtitulo="", t=None):
                 str(entrada.get("pts", 0)),
                 str(entrada.get("nombre", "-")),
                 _format_momento_evento(entrada),
-                _ronda_label(entrada.get("ronda"), t),
+                _ronda_label(entrada.get("ronda"), reg, t),
                 tipo,
             ])
 

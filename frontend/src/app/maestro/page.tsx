@@ -26,11 +26,11 @@ import CompetidorFormFields, {
 import { Cargando } from "@/components/Cargando";
 import { useI18n, type ClaveTexto } from "@/lib/i18n";
 import { aviso } from "@/lib/toast";
+import { reglamento } from "@/reglamentos";
 
 // Modalidades canónicas (viajan al servidor tal cual, sin traducir).
-const MODALIDADES = [
-  "COMBATE", "FIGURA A MANOS LIBRES", "FIGURA CON ARMAS", "DEFENSA PERSONAL",
-];
+const MODALIDADES = reglamento().modalidades.map((m) => m.nombre);
+const MODALIDAD_DE_ENTRADA = MODALIDADES.slice(0, 1);
 
 interface MiTatami {
   id: number;
@@ -51,7 +51,7 @@ export default function MaestroPage() {
   // Formulario de inscripción por campeonato (solo uno abierto a la vez)
   const [campSel, setCampSel] = useState<number | null>(null);
   const [form, setForm] = useState<CompetidorFormState>(COMPETIDOR_FORM_VACIO);
-  const [modalidades, setModalidades] = useState<string[]>(["COMBATE"]);
+  const [modalidades, setModalidades] = useState<string[]>(MODALIDAD_DE_ENTRADA);
   const [guardando, setGuardando] = useState(false);
 
   // Los alumnos que YA tiene fichados. A partir del segundo campeonato se
@@ -73,7 +73,7 @@ export default function MaestroPage() {
   // Re-envío de inscripción rechazada
   const [reenvioId, setReenvioId] = useState<number | null>(null);
   const [reenvioForm, setReenvioForm] = useState<CompetidorFormState>(COMPETIDOR_FORM_VACIO);
-  const [reenvioModalidades, setReenvioModalidades] = useState<string[]>(["COMBATE"]);
+  const [reenvioModalidades, setReenvioModalidades] = useState<string[]>(MODALIDAD_DE_ENTRADA);
   const [reenviando, setReenviando] = useState(false);
 
   // Los dojangs del maestro, cada uno con su delegación. Con respaldo en los
@@ -127,7 +127,7 @@ export default function MaestroPage() {
     // Arranca en el club principal: con un solo dojang es el único, y con
     // varios es el que el desplegable enseña ya elegido.
     setForm({ ...COMPETIDOR_FORM_VACIO, club });
-    setModalidades(["COMBATE"]);
+    setModalidades(MODALIDAD_DE_ENTRADA);
     setAlumnoUid(null);
     setBuscaAlumno("");
     setAlumnos([]);
@@ -234,7 +234,7 @@ export default function MaestroPage() {
     } else {
       setReenvioForm({ ...COMPETIDOR_FORM_VACIO, club });
     }
-    setReenvioModalidades(i.modalidades?.length ? [...i.modalidades] : ["COMBATE"]);
+    setReenvioModalidades(i.modalidades?.length ? [...i.modalidades] : MODALIDAD_DE_ENTRADA);
   }
 
   async function enviarReenvio(e: React.FormEvent) {

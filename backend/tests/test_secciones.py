@@ -49,6 +49,11 @@ class TestEnRango:
 
     def test_etiqueta_invalida(self):
         assert not en_rango(50, "kg")
+        assert not en_rango(50, "5.0.0")
+
+    def test_rango_a_medio_escribir(self):
+        # "Desde 18" sin «hasta» se lee como 18 justos.
+        assert en_rango(18, "18-") and not en_rango(19, "18-")
 
 
 class TestCalcularEdad:
@@ -59,6 +64,10 @@ class TestCalcularEdad:
 
     def test_sin_fecha(self):
         assert calcular_edad(None) is None
+
+    def test_sin_referencia_es_a_dia_de_hoy(self):
+        hoy = date.today()
+        assert calcular_edad(date(hoy.year - 20, 1, 1)) == 20
 
 
 class TestGenerarSecciones:
@@ -101,6 +110,31 @@ class TestGenerarSecciones:
         secciones = generar_secciones(config)
         assert len(secciones) == 8
         assert all(s["peso"] is None for s in secciones)
+
+    def test_lo_que_esta_apagado_no_cuenta(self):
+        config = self._config_combate()
+        cat = config[0]["categorias"]
+        cat["edad"][0]["activa"] = False
+        cat["cinturon"][1]["activa"] = False
+        cat["peso"][0]["activa"] = False
+        secciones = generar_secciones(config)
+        assert {(s["edad"], s["cinturon"], s["peso"]) for s in secciones} == {
+            ("18+", "Novatos", "60+"),
+        }
+
+    def test_sin_decir_si_esta_activa_se_da_por_activa(self):
+        secciones = generar_secciones([{
+            "nombre": "COMBATE",
+            "categorias": {
+                "cinturon": [{"valor": "NEGRO"}],
+                "edad": [{"tipo": "individual", "valor": "18+"},
+                         {"tipo": "individual", "valor": ""}, {"tipo": "otro"}],
+            },
+        }])
+        (s,) = secciones
+        assert (s["edad"], s["cinturon"], s["cinturon_grupos"]) == ("18+", "NEGRO", ["NEGRO"])
+        assert (s["genero"], s["tipo_llave"], s["peso"]) == ("Mixto", "combate", None)
+        assert s["clave"] == "COMBATE-MIXTO-NEGRO-EDAD(18+)-PESO(SIN_PESO)"
 
     def test_mixto_una_rama_de_genero(self):
         config = self._config_combate()
@@ -159,6 +193,24 @@ class TestEmparejarSeccion:
             "grupo_cinturon": "INTERMEDIO", "edad": 13, "peso": 45,
         }) is None
 
+    def test_otra_modalidad_no_empareja(self):
+        assert emparejar_seccion(self._secciones(), {
+            "modalidad": "FIGURA CON ARMAS", "genero": "MASCULINO",
+            "grupo_cinturon": "NEGRO", "edad": 13, "peso": 45,
+        }) is None
+
+    def test_cada_genero_va_a_la_suya(self):
+        for genero, nombre in (("masculino", "Masculino"), ("FEMENINO", "Femenino")):
+            seccion = emparejar_seccion(self._secciones(), {
+                "modalidad": "COMBATE", "genero": genero,
+                "grupo_cinturon": "negro", "edad": 13, "peso": 51,
+            })
+            assert (seccion["genero"], seccion["cinturon"]) == (nombre, "Negros")
+        assert emparejar_seccion(self._secciones(), {
+            "modalidad": "COMBATE", "genero": None,
+            "grupo_cinturon": "NEGRO", "edad": 13, "peso": 51,
+        }) is None
+
     def test_seccion_con_peso_exige_peso(self):
         assert emparejar_seccion(self._secciones(), {
             "modalidad": "COMBATE", "genero": "MASCULINO",
@@ -183,9 +235,13 @@ class TestNombreSeccion:
             "modalidad": "COMBATE", "genero": "Masculino",
             "cinturon": "Novatos", "edad": "12-14", "peso": "-50",
         })
-        assert "COMBATE" in nombre
-        assert "12-14 años" in nombre
-        assert "-50 kg" in nombre
+        assert nombre == "COMBATE · Masculino · Novatos · 12-14 años · -50 kg"
+
+    def test_lo_que_falta_no_deja_hueco(self):
+        assert nombre_seccion({"modalidad": "COMBATE", "genero": "Mixto"}) == "COMBATE · Mixto"
+        assert nombre_seccion({
+            "modalidad": "COMBATE", "genero": "Mixto", "peso": "-50 KG",
+        }) == "COMBATE · Mixto · -50 KG"
 
 
 # ══════════════════════════════════════════════════════════════════
