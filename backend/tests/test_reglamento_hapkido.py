@@ -87,14 +87,14 @@ def test_como_empieza_un_combate():
 
 class TestMarcador:
     @por_los_dos_lados
-    @pytest.mark.parametrize("n, promedio", [(2, 4.5), (3, 3.0), (4, 2.2)])
+    @pytest.mark.parametrize("n, promedio", [(2, 4.5), (3, 3.0), (4, 2.3)])
     def test_los_jueces_se_promedian(self, e, lado, rival, n, promedio):
         hacer(e, "set_num_jueces", numJueces=n)
         for _ in range(3):
             punto(e, "j1", lado, 3)
         m = calcular_marcador(e)
         # 9 puntos entre los jueces que cuentan. Con cuatro da 2,25, y el acta
-        # guarda 2,2: el cuarto de punto se redondea al par.
+        # guarda 2,3: lo que vio todo el mundo en la pantalla.
         assert m[f"esq_{lado}"] == m[f"total_{lado}"] == promedio
         assert m[f"esq_{rival}"] == m[f"total_{rival}"] == 0
 
@@ -108,6 +108,17 @@ class TestMarcador:
         m = calcular_marcador(e)
         assert m[f"esq_{lado}"] == 0 and m[f"total_{lado}"] == 1.5
         assert m[f"total_{rival}"] == 0
+
+    @pytest.mark.parametrize("puntos, central, se_ve", [
+        # Con cuatro jueces, cada punto suelto vale un cuarto.
+        (1, 0, 0.3), (2, 0, 0.5), (3, 0, 0.8), (4, 0, 1.0), (5, 0, 1.3), (7, 0, 1.8),
+        (9, 0, 2.3), (9, -0.5, 1.8), (9, -2, 0.3),
+        # Por debajo de cero también se aleja del cero: −0,25 se ve −0,3.
+        (1, -0.5, -0.3), (1, -1, -0.8), (1, -2.5, -2.3),
+    ])
+    def test_el_acta_redondea_como_la_pantalla(self, e, puntos, central, se_ve):
+        e["jueces"]["j1"]["hong"], e["arbHong"] = puntos, central
+        assert calcular_marcador(e)["total_hong"] == se_ve
 
     @por_los_dos_lados
     def test_un_juez_que_deja_de_contar_se_lleva_sus_puntos(self, e, lado, rival):

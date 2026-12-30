@@ -3,8 +3,9 @@ Las actas impresas de un campeonato de hapkido: el Excel y el PDF.
 
 Se imprimen los combates y las figuras ficticios de `test_acta_hapkido.py`, y
 cada celda tiene que decir lo mismo que en `actas/impresos_hapkido.json`,
-grabado con la versión 8af4e64. Del PDF se mira lo que se le manda escribir, no
-el dibujo: así vale también donde no está instalado reportlab.
+grabado con la versión 8af4e64 y con el redondeo de hoy (se cuenta allí). Del
+PDF se mira lo que se le manda escribir, no el dibujo: así vale también donde no
+está instalado reportlab.
 
 Si el cambio es a propósito, se vuelve a grabar desde `backend/` y se revisa la
 diferencia:

@@ -5,6 +5,8 @@ Un campeonato de hapkido de antes, vuelto a jugar con el motor de hoy.
 el reglamento de hapkido escrito en el código. Lleva combates y grupos de
 figuras ficticios: lo que se tocó en el tatami y cómo quedó todo, letra por
 letra, con el registro y los avisos. Aquí se repite y tiene que quedar igual.
+Desde entonces solo ha cambiado el redondeo de los cuartos de punto, que ahora
+es el de la pantalla: un 2,25 se guarda 2,3 y no 2,2.
 
 Cada combate se juega dos veces, la segunda con los lados cambiados. Y además
 hay partidas al azar, con toques sin sentido incluidos, de las que solo se

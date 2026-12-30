@@ -9,6 +9,7 @@ el reglamento con el que se juega (app/reglamentos), que va en el propio estado.
 import copy
 import time
 from datetime import datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal
 
 from .. import reglamentos
 
@@ -666,8 +667,17 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
     return estado
 
 
+def _como_en_pantalla(puntos):
+    """Un decimal, redondeado igual que el marcador de la pantalla (`toFixed`).
+
+    Con cuatro jueces hay cuartos de punto, y `round()` los lleva al par: un
+    2,25 se veía 2,3 y quedaba 2,2 en el acta.
+    """
+    return float(Decimal(puntos).quantize(Decimal("0.1"), ROUND_HALF_UP))
+
+
 def calcular_marcador(estado):
-    """Calcula los marcadores finales del combate."""
+    """Calcula los marcadores finales del combate, tal como se ven en pantalla."""
     n = estado.get("numJueces") or _reglas(estado)["jueces"]["defecto"]
     # Solo cuentan los jueces activos: la suma y el divisor deben coincidir.
     jueces_activos = [f"j{i}" for i in range(1, n + 1)]
@@ -683,10 +693,10 @@ def calcular_marcador(estado):
     total_chung = esq_chung + estado["arbChung"]
 
     return {
-        "esq_hong": round(esq_hong, 1),
-        "esq_chung": round(esq_chung, 1),
-        "total_hong": round(total_hong, 1),
-        "total_chung": round(total_chung, 1),
+        "esq_hong": _como_en_pantalla(esq_hong),
+        "esq_chung": _como_en_pantalla(esq_chung),
+        "total_hong": _como_en_pantalla(total_hong),
+        "total_chung": _como_en_pantalla(total_chung),
     }
 
 
