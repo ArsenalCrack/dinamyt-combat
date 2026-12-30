@@ -434,8 +434,9 @@ export default function LlavesSection({ campeonatoId, idReglamento }: {
         <form onSubmit={handleGuardar} className="card animate-slide"
           style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 14 }}>
           <div className="card-title">
-            {editandoId ? t("llv.editarForm") : t("llv.nuevaForm")}{" "}
-            {tipoForm === "figuras" ? t("llv.grupoFiguras") : t("llv.llaveElim")}
+            {tipoForm === "figuras"
+              ? t(editandoId ? "llv.editarGrupo" : "llv.nuevoGrupo")
+              : t(editandoId ? "llv.editarLlave" : "llv.nuevaLlave")}
           </div>
 
           {/* Tipo (bloqueado al editar: no se cambia el tipo de una llave) */}
