@@ -195,45 +195,6 @@ ACCIONES_FIGURAS_SIN_NOMBRE_CATEGORIA = {
     "activar_grupo_figuras",
 }
 
-ACCIONES_SOLO_ARBITRO = {
-    "activar_tatami",
-    "desactivar_tatami",
-    "cambiar_categoria",
-    "cambiar_nombre_categoria",
-    "nuevo_combate",
-    "reset",
-    "reset_figuras",
-    "crono_start",
-    "crono_pause",
-    "crono_reset",
-    "ronda",
-    "set_num_jueces",
-    "especial",
-    "deshacer_arbitro",
-    "kyonggo",
-    "gamjeum",
-    "aprobar_oro",
-    "rechazar_oro",
-    "declarar_ganador",
-    "descalificar",
-    "cerrar_ganador",
-    "cerrar_alerta12",
-    "agregar_competidor",
-    "eliminar_competidor",
-    "activar_competidor",
-    "cerrar_puntuacion",
-    "reevaluar_empate",
-    "finalizar",
-    "cambiar_descripcion",
-    "activar_combate_llave",
-    "soltar_combate_llave",
-    "activar_grupo_figuras",
-    "soltar_grupo_figuras",
-    "mostrar_arbol",
-    "resolver_registro_local",
-    "anular_entrada",
-}
-
 CATEGORIA_NOMBRE_MAX = 40
 CATEGORIA_NOMBRE_RE = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$")
 
@@ -280,6 +241,12 @@ JUEZ_DEL_EVENTO = {
     "puntuar": "juez_id",
     "confirmar_puntuacion": "juez_id",
 }
+
+# Lo que puede tocar un juez de esquina: puntuar lo suyo y mandar lo que apuntó
+# sin conexión. Todo lo demás es del Juez Central. Se escribe lo permitido y no
+# lo prohibido: con la lista al revés, lo que nadie apuntó se quedaba abierto, y
+# así se colaban los segundos del reloj y los nombres de los competidores.
+ACCIONES_DE_ESQUINA = {*JUEZ_DEL_EVENTO, "proponer_registro_local"}
 
 SEDE_CEDIDA = (
     "Este campeonato se está operando en el PC del evento: aquí no se puntúa."
@@ -825,7 +792,7 @@ class CombateNamespace(Namespace):
 
             accion = ev.get("accion")
 
-            if accion in ACCIONES_SOLO_ARBITRO and rol != "arbitro":
+            if rol != "arbitro" and accion not in ACCIONES_DE_ESQUINA:
                 if ev_id:
                     emit("ack", {"evId": ev_id})
                 emit("accion_rechazada", {
@@ -1281,9 +1248,10 @@ class CombateNamespace(Namespace):
         tatami_id = request.args.get("tatami_id")
         if not tatami_id:
             return
-        # Las alertas a pantalla completa solo las lanza quien arbitra: desde la
-        # pantalla pública cualquiera podría llenar el tatami de «¡GANADOR!».
-        if request.args.get("rol", "pantalla") == "pantalla" and not _sin_identidad_permitido():
+        # Las alertas a pantalla completa solo las lanza el Juez Central: desde
+        # la pantalla pública, o desde una esquina, cualquiera podría llenar el
+        # tatami de «¡GANADOR!».
+        if request.args.get("rol", "pantalla") != "arbitro" and not _sin_identidad_permitido():
             return
         with _lock:
             ts = _get_tatami_state(tatami_id)

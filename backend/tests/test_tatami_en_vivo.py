@@ -367,7 +367,8 @@ SOLO_EL_JUEZ_CENTRAL = """
     cerrar_alerta12 anular_entrada agregar_competidor eliminar_competidor
     activar_competidor cerrar_puntuacion reevaluar_empate finalizar mostrar_arbol
     activar_combate_llave soltar_combate_llave activar_grupo_figuras
-    soltar_grupo_figuras resolver_registro_local
+    soltar_grupo_figuras resolver_registro_local nombres set_nombre_juez crono_seg
+    una_que_se_invente_manana
 """.split()
 
 # Con qué datos se toca cada botón del marcador, y quién lo toca.
@@ -403,8 +404,12 @@ def _no_cambian_nada(t, acciones, motivo):
 def test_un_juez_de_esquina_no_hace_lo_del_juez_central(t):
     t.combate()
     antes = copy.deepcopy(t.e)
+    datos = {
+        "color": "hong", "numJueces": 3, "nombreHong": "X", "nombreChung": "Z",
+        "juez": "j2", "nombre": "Otro", "segundos": 5, "activo": True,
+    }
     for accion in SOLO_EL_JUEZ_CENTRAL:
-        assert t.toca("j1", accion, color="hong", numJueces=3) == "Esta acción requiere Juez Central."
+        assert t.toca("j1", accion, **datos) == "Esta acción requiere Juez Central.", accion
     assert t.e == antes and t.ts["tatami_activo"] is True
 
 
@@ -574,8 +579,10 @@ def test_los_avisos_sueltos_los_manda_quien_arbitra(t):
     assert t.visto("publico", "falta-flash") == [], "con el tatami apagado no sale nada"
     t.toca("jc", "activar_tatami")
     t.manda("publico", "broadcast", falta)
+    t.manda("j1", "broadcast", {"tipo": "ganador-flash", "nombre": "Ana", "color": "hong"})
     t.manda("jc", "broadcast", {"tipo": "otra-cosa"})
-    assert t.visto("j1", "falta-flash") == t.visto("j1", "otra-cosa") == []
+    assert t.visto("j2", "falta-flash") == t.visto("j2", "otra-cosa") == []
+    assert t.visto("j2", "ganador-flash") == [], "un juez de esquina no anuncia ganadores"
     t.manda("jc", "broadcast", falta)
     t.manda("jc", "broadcast", {"tipo": "falta-flash", "data": {"color": "chung"}})
     t.manda("jc", "broadcast", {"tipo": "derrota", "data": {"perdedor": "Ana"}})
