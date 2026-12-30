@@ -215,7 +215,7 @@ function FlashNotif({ data }: { data?: FlashData }) {
         transform: data
           ? "translate(-50%, -50%) scale(1)"
           : "translate(-50%, -50%) scale(0)",
-        background: "rgba(15, 15, 22, 0.97)",
+        background: "var(--bg-card)",
         border: "1.5px solid var(--gold)",
         borderRadius: "var(--radius-lg)",
         padding: "18px 32px",
@@ -224,7 +224,7 @@ function FlashNotif({ data }: { data?: FlashData }) {
         pointerEvents: "none",
         transition: "transform 0.18s cubic-bezier(.4,0,.2,1), opacity 0.18s",
         opacity: data ? 1 : 0,
-        backdropFilter: "blur(14px)",
+        boxShadow: "var(--shadow-lg)",
         minWidth: 180,
       }}
     >

@@ -2446,7 +2446,7 @@ function CombateArbitro({
       {state.oroPendienteAprobacion && (
         <div style={{
           position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
-          background: "rgba(15,15,25,0.9)", zIndex: 10,
+          background: "var(--velo)", zIndex: 10,
           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
           backdropFilter: "blur(5px)", borderRadius: "var(--radius)"
         }}>
@@ -3430,7 +3430,7 @@ function TatamiContent() {
         {!offline && anyState._tatami_activo === false && !isArbitro && (
           <div style={{
             position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
-            background: "rgba(15,15,25,0.85)", zIndex: 50,
+            background: "var(--velo)", zIndex: 50,
             display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
             backdropFilter: "blur(4px)"
           }}>

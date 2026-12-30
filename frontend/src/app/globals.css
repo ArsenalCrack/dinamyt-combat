@@ -149,6 +149,11 @@
 
   /* ── Colores que dependen del fondo (no invertibles por tinte) ── */
   --crono-pause: rgba(255, 255, 255, 0.28);
+
+  /* Lo que tapa una parte del tatami mientras hay un aviso encima. Sigue al
+     tema porque el texto del aviso tambien lo sigue: escrito a mano y siempre
+     oscuro, en modo claro era letra negra sobre negro. */
+  --velo: rgba(14, 14, 21, 0.9);
 }
 
 /* ═══════════════════ TEMA CLARO ═══════════════════
@@ -223,6 +228,7 @@ html[data-theme="light"] {
   --shadow-chung: 0 4px 20px rgba(0, 68, 214, 0.18);
 
   --crono-pause: rgba(20, 20, 30, 0.30);
+  --velo: rgba(238, 240, 244, 0.93);
 }
 
 /* El boton primario ya no cambia con el tema: es el mismo verde con la misma
