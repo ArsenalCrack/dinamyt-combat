@@ -17,7 +17,7 @@ import { useConfirmDialog } from "@/components/ConfirmDialog";
 import { useI18n } from "@/lib/i18n";
 import { aviso } from "@/lib/toast";
 import { Cargando } from '@/components/Cargando';
-import { reglamento } from "@/reglamentos";
+import { reglamento, type Reglamento } from "@/reglamentos";
 
 type Paso = "config" | "preview";
 
@@ -35,6 +35,7 @@ export default function GenerarLlavesPage() {
   const campId = Number(params.id);
 
   const [campNombre, setCampNombre] = useState("");
+  const [idReglamento, setIdReglamento] = useState<string>();
   const [paso, setPaso] = useState<Paso>("config");
   const [config, setConfig] = useState<ConfigCategorias | null>(null);
   const [configGuardada, setConfigGuardada] = useState(false);
@@ -71,6 +72,7 @@ export default function GenerarLlavesPage() {
         ]);
         if (cancelled) return;
         setCampNombre(c.nombre);
+        setIdReglamento(c.reglamento);
         setConfig(cfg.config);
         setConfigGuardada(cfg.guardada);
       } catch {
@@ -228,6 +230,7 @@ export default function GenerarLlavesPage() {
             <EditorModalidad
               key={m.nombre}
               modalidad={m}
+              rangosCinturon={reglamento(idReglamento).rangos_cinturon}
               onChange={(nueva) => setModalidad(idx, nueva)}
               onLista={(campo, lista) => setLista(idx, campo, lista)}
             />
@@ -400,10 +403,12 @@ export default function GenerarLlavesPage() {
 
 function EditorModalidad({
   modalidad,
+  rangosCinturon,
   onChange,
   onLista,
 }: {
   modalidad: ModalidadConfigData;
+  rangosCinturon: Reglamento["rangos_cinturon"];
   onChange: (m: ModalidadConfigData) => void;
   onLista: (campo: "cinturon" | "edad" | "peso", lista: CategoriaConfigItem[]) => void;
 }) {
@@ -471,6 +476,7 @@ function EditorModalidad({
           <div>
             <TituloNivel texto={t("gen.cinturones")} hint={t("gen.cinturonesHint")} />
             <SelectorCinturones
+              rangos={rangosCinturon}
               lista={cat.cinturon || []}
               onChange={(lista) => onLista("cinturon", lista)}
             />
@@ -593,10 +599,9 @@ function Chip({ item, onToggle, onQuitar, title }: {
   );
 }
 
-// Rangos de cinturón disponibles en el desplegable (grupos que agrupa cada uno)
-const RANGOS_CINTURON = reglamento().rangos_cinturon;
-
-function SelectorCinturones({ lista, onChange }: {
+function SelectorCinturones({ rangos, lista, onChange }: {
+  /** Los del desplegable, con los grupos que abarca cada uno. */
+  rangos: Reglamento["rangos_cinturon"];
   lista: CategoriaConfigItem[];
   onChange: (lista: CategoriaConfigItem[]) => void;
 }) {
@@ -606,7 +611,7 @@ function SelectorCinturones({ lista, onChange }: {
   // Un rango deja de ofrecerse si alguno de sus grupos ya está cubierto por
   // una etiqueta agregada (evita que un competidor caiga en dos categorías).
   const gruposUsados = new Set(lista.flatMap((c) => c.grupos || []));
-  const disponibles = RANGOS_CINTURON.filter(
+  const disponibles = rangos.filter(
     (r) =>
       !lista.some((c) => (c.valor || "") === r.nombre) &&
       !r.grupos.some((g) => gruposUsados.has(g))

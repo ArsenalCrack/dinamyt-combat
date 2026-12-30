@@ -5,6 +5,7 @@ Soporta múltiples campeonatos simultáneos.
 """
 
 from datetime import datetime, timezone
+from ..artes import artes_que_acepta
 from ..extensions import db
 from ..reglamentos import POR_DEFECTO
 from ..timeutil import iso_utc
@@ -22,11 +23,12 @@ ESTADOS_CAMPEONATO = ("preparacion", "en_curso", "finalizado")
 class Campeonato(db.Model):
     __tablename__ = "campeonatos"
 
-    # Con qué reglamento se compite: uno solo (app/reglamentos). Todavía no se
-    # elige, así que no es una columna.
-    reglamento = POR_DEFECTO
-
     id = db.Column(db.Integer, primary_key=True)
+    # Con qué reglamento se compite: uno solo (app/reglamentos). Se elige al
+    # crearlo y no cambia, o lo ya puntuado dejaría de cuadrar.
+    reglamento = db.Column(db.String(60), default=POR_DEFECTO, nullable=True)
+    # De qué artes admite gente (app/artes.py): NULL, solo la del reglamento.
+    artes = db.Column(db.JSON, nullable=True)
     nombre = db.Column(db.String(255), nullable=False)
     descripcion = db.Column(db.Text, nullable=True)
     fecha_inicio = db.Column(db.Date, nullable=True)
@@ -102,6 +104,8 @@ class Campeonato(db.Model):
         data = {
             "id": self.id,
             "nombre": self.nombre,
+            "reglamento": self.reglamento or POR_DEFECTO,
+            "artes": artes_que_acepta(self),
             "descripcion": self.descripcion,
             "fecha_inicio": self.fecha_inicio.isoformat() if self.fecha_inicio else None,
             "fecha_fin": self.fecha_fin.isoformat() if self.fecha_fin else None,

@@ -11,7 +11,7 @@ export default function LlavesCampeonatoPage() {
   const { t } = useI18n();
   const params = useParams();
   const campId = Number(params.id);
-  const [campNombre, setCampNombre] = useState("");
+  const [camp, setCamp] = useState<{ nombre: string; reglamento: string } | null>(null);
 
   useEffect(() => {
     const user = localStorage.getItem("dinamyt_user");
@@ -22,7 +22,7 @@ export default function LlavesCampeonatoPage() {
     queueMicrotask(async () => {
       try {
         const c = await getCampeonatoAPI(campId);
-        if (!cancelled) setCampNombre(c.nombre);
+        if (!cancelled) setCamp(c);
       } catch {
         if (!cancelled) router.replace("/admin");
       }
@@ -38,14 +38,14 @@ export default function LlavesCampeonatoPage() {
           {t("ins.volver")}
         </button>
         <h1 className="display" style={{ fontSize: "1.5rem", overflowWrap: "anywhere" }}>
-          {t("llv.titulo")} {campNombre || "..."}
+          {t("llv.titulo")} {camp?.nombre || "..."}
         </h1>
         <p className="text-muted" style={{ fontSize: "0.92rem" }}>
           {t("llv.desc")}
         </p>
       </div>
 
-      <LlavesSection campeonatoId={campId} />
+      <LlavesSection campeonatoId={campId} idReglamento={camp?.reglamento} />
 
       <style>{`
         .llaves-page {

@@ -23,8 +23,13 @@ from app.extensions import db  # noqa: E402
 
 def _app(ruta):
     """App nueva apuntando a su propia base (una instancia del software)."""
+    # Se devuelve como estaba, o las pruebas que vengan detrás usarían esta base.
+    antes = DevelopmentConfig.SQLALCHEMY_DATABASE_URI
     DevelopmentConfig.SQLALCHEMY_DATABASE_URI = f"sqlite:///{ruta}"
-    return create_app("development")
+    try:
+        return create_app("development")
+    finally:
+        DevelopmentConfig.SQLALCHEMY_DATABASE_URI = antes
 
 
 def _token(user):

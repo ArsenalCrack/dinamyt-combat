@@ -10,6 +10,7 @@ import {
   type UserData,
 } from "@/lib/api";
 import { Cargando } from "@/components/Cargando";
+import { cinturonesDe, nombreArte } from "@/lib/artes";
 import { destinoDe } from "@/lib/destino";
 import { useI18n } from "@/lib/i18n";
 import { obtenerUsuario } from "@/lib/sesion";
@@ -205,7 +206,7 @@ export default function MiPanelPage() {
                 <div key={f.uid} className="mi-fila">
                   <div style={{ fontWeight: 700, overflowWrap: "anywhere" }}>{f.nombre_completo}</div>
                   <div className="mi-datos">
-                    {[f.club, f.cinturon, f.documento].filter(Boolean).join(" · ")}
+                    {[f.club, ...cinturonesDe(f), f.documento].filter(Boolean).join(" · ")}
                   </div>
                 </div>
               ))}
@@ -314,8 +315,10 @@ export default function MiPanelPage() {
                       </span>
                     </div>
                     <div className="mi-datos">
-                      {[fechas(i.campeonato), i.modalidades.join(", "), i.grupo_cinturon]
-                        .filter(Boolean).join(" · ")}
+                      {[
+                        fechas(i.campeonato), i.modalidades.join(", "),
+                        i.arte && nombreArte(i.arte), i.grupo_cinturon,
+                      ].filter(Boolean).join(" · ")}
                     </div>
                     {i.maestro && (
                       <div className="mi-datos">{t("mi.insc.porMaestro", { nombre: i.maestro.nombre })}</div>

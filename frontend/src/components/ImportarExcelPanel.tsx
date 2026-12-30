@@ -33,7 +33,7 @@ export default function ImportarExcelPanel({
 
   async function handleDescargarPlantilla() {
     try {
-      const blob = await descargarPlantillaCompetidoresAPI();
+      const blob = await descargarPlantillaCompetidoresAPI(campeonatoId);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "dinamyt_plantilla_competidores.xlsx";

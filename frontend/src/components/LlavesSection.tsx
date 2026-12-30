@@ -35,11 +35,14 @@ type FiltroEstado = "todas" | EstadoLlave;
 
 const ORDEN_ESTADO: Record<EstadoLlave, number> = { activa: 0, pendiente: 1, terminada: 2 };
 
-const CATEGORIAS_FIGURAS = reglamento().figuras.categorias;
 const OTRA = "__otra__";
 
-export default function LlavesSection({ campeonatoId }: { campeonatoId: number }) {
+export default function LlavesSection({ campeonatoId, idReglamento }: {
+  campeonatoId: number;
+  idReglamento?: string;
+}) {
   const { t } = useI18n();
+  const categoriasFiguras = reglamento(idReglamento).figuras.categorias;
   const [llaves, setLlaves] = useState<LlaveData[]>([]);
   const [tatamis, setTatamis] = useState<{ id: number; numero: number }[]>([]);
   const [filtroTatami, setFiltroTatami] = useState("");
@@ -54,7 +57,7 @@ export default function LlavesSection({ campeonatoId }: { campeonatoId: number }
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [tipoForm, setTipoForm] = useState<TipoLlave>("combate");
   const [nombre, setNombre] = useState("");
-  const [categoriaSel, setCategoriaSel] = useState<string>(CATEGORIAS_FIGURAS[0]);
+  const [categoriaSel, setCategoriaSel] = useState<string>(categoriasFiguras[0]);
   const [descripcion, setDescripcion] = useState("");
   const [tatamiId, setTatamiId] = useState("");
   const [compNombre, setCompNombre] = useState("");
@@ -133,7 +136,7 @@ export default function LlavesSection({ campeonatoId }: { campeonatoId: number }
   // ── Abrir formulario ──
   function resetForm() {
     setNombre("");
-    setCategoriaSel(CATEGORIAS_FIGURAS[0]);
+    setCategoriaSel(categoriasFiguras[0]);
     setDescripcion("");
     setTatamiId("");
     setCompNombre("");
@@ -156,7 +159,7 @@ export default function LlavesSection({ campeonatoId }: { campeonatoId: number }
     setTatamiId(llave.tatami_id ? String(llave.tatami_id) : "");
     if (llave.tipo === "figuras") {
       setCategoriaSel(
-        CATEGORIAS_FIGURAS.includes(llave.nombre) ? llave.nombre : OTRA
+        categoriasFiguras.includes(llave.nombre) ? llave.nombre : OTRA
       );
     }
     setCompetidores(
@@ -461,7 +464,7 @@ export default function LlavesSection({ campeonatoId }: { campeonatoId: number }
                 value={categoriaSel}
                 onChange={setCategoriaSel}
                 options={[
-                  ...CATEGORIAS_FIGURAS.map((c) => ({ value: c, label: c })),
+                  ...categoriasFiguras.map((c) => ({ value: c, label: c })),
                   { value: OTRA, label: t("llv.otraCategoria") },
                 ]}
                 style={{ flex: "2 1 220px" }}

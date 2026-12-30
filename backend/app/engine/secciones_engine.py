@@ -54,6 +54,12 @@ def config_categorias_default(reglamento=None):
     ]}
 
 
+def modalidades_activas(config, reglamento=None):
+    """Los nombres de las que se disputan; sin config guardada, las de partida."""
+    config = config or config_categorias_default(reglamento)
+    return [m["nombre"] for m in config.get("modalidades") or [] if m.get("activa", True)]
+
+
 def calcular_edad(fecha_nacimiento, ref=None):
     """Edad cumplida (años) a una fecha de referencia (la del campeonato)."""
     if fecha_nacimiento is None:

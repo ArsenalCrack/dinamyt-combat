@@ -27,11 +27,15 @@ import ImportarPaquetePanel from "@/components/ImportarPaquetePanel";
 import InformeAdministradoresCard from "@/components/InformeAdministradores";
 import SubidaResultados from "@/components/SubidaResultados";
 import UltimaBajada from "@/components/UltimaBajada";
+import Opciones, { alternar } from "@/components/Opciones";
 import PaisCiudadSelect from "@/components/PaisCiudadSelect";
+import SelectorArtes from "@/components/SelectorArtes";
+import type { ArtesQueAcepta } from "@/lib/artes";
 import { useI18n, type ClaveTexto } from "@/lib/i18n";
 import { enMayusculas } from "@/lib/texto";
 import { aviso } from "@/lib/toast";
 import { LIM } from "@/lib/limites";
+import { TODOS, reglamento } from "@/reglamentos";
 
 /**
  * Los dojangs de un maestro, con respaldo en los campos sueltos.
@@ -56,6 +60,20 @@ function clubesDe(u: UserData): ClubMaestro[] {
     pais: u.pais_delegacion || "",
   }];
 }
+
+/** Al elegir un reglamento se marcan todas sus modalidades. */
+function conReglamento(id?: string) {
+  const elegido = reglamento(id);
+  return { reglamento: elegido.id, modalidades: elegido.modalidades.map((m) => m.nombre) };
+}
+
+const CAMP_NUEVO = {
+  nombre: "", descripcion: "", num_tatamis: 6,
+  fecha_inicio: "", fecha_fin: "", lugar: "", ciudad: "", pais: "",
+  estado: "preparacion" as EstadoCampeonato,
+  artes: [] as ArtesQueAcepta,
+  ...conReglamento(),
+};
 
 interface Campeonato {
   id: number;
@@ -91,11 +109,7 @@ export default function AdminPage() {
   const [showImportCamp, setShowImportCamp] = useState(false);
   const [showImportUsers, setShowImportUsers] = useState(false);
   const [exportandoUsuarios, setExportandoUsuarios] = useState(false);
-  const [newCamp, setNewCamp] = useState({
-    nombre: "", descripcion: "", num_tatamis: 6,
-    fecha_inicio: "", fecha_fin: "", lugar: "", ciudad: "", pais: "",
-    estado: "preparacion" as EstadoCampeonato,
-  });
+  const [newCamp, setNewCamp] = useState(CAMP_NUEVO);
   const [newUser, setNewUser] = useState({
     email: "", password: "", nombre: "", rol: "juez", clubes: [] as ClubMaestro[],
     puede_juzgar: false,
@@ -278,18 +292,15 @@ export default function AdminPage() {
     try {
       await createCampeonatoAPI(newCamp);
       setShowNewCamp(false);
-      setNewCamp({
-        nombre: "", descripcion: "", num_tatamis: 6,
-        fecha_inicio: "", fecha_fin: "", lugar: "", ciudad: "", pais: "",
-        estado: "preparacion",
-      });
+      setNewCamp(CAMP_NUEVO);
       // Con `await`: el aviso sale cuando la lista YA muestra el campeonato
       // nuevo. Sin él, "creado" aparecía junto a una lista que todavía era la
       // de antes, y desde la pantalla parecía que no se había hecho nada.
       await loadData(showInactive);
       flash(t("admin.camp.creado"), "ok");
-    } catch {
-      flash(t("admin.camp.errorCrear"), "error");
+    } catch (err) {
+      const m = (err as { response?: { data?: { error?: string } } }).response?.data?.error;
+      flash(m || t("admin.camp.errorCrear"), "error");
       await loadData(showInactive);
     } finally {
       setCreandoCamp(false);
@@ -580,6 +591,23 @@ export default function AdminPage() {
                   <PaisCiudadSelect pais={newCamp.pais} ciudad={newCamp.ciudad}
                     onChange={(pais, ciudad) => setNewCamp({ ...newCamp, pais, ciudad })} />
                 </div>
+                <label className="comp-field">
+                  <span className="comp-label">{t("camp.campos.reglamento")}</span>
+                  <select className="input" value={newCamp.reglamento}
+                    onChange={(e) => setNewCamp({ ...newCamp, ...conReglamento(e.target.value) })}>
+                    {TODOS.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+                  </select>
+                  <span className="comp-hint" style={{ fontSize: "0.82rem" }}>{t("camp.campos.reglamentoAyuda")}</span>
+                </label>
+                <SelectorArtes propia={reglamento(newCamp.reglamento).arte} value={newCamp.artes}
+                  onChange={(artes) => setNewCamp({ ...newCamp, artes })} />
+                <Opciones
+                  titulo={t("camp.campos.modalidades")}
+                  ayuda={t("camp.campos.modalidadesAyuda")}
+                  opciones={reglamento(newCamp.reglamento).modalidades.map((m) => ({ valor: m.nombre }))}
+                  elegidas={newCamp.modalidades}
+                  onToggle={(m) => setNewCamp({ ...newCamp, modalidades: alternar(newCamp.modalidades, m) })}
+                />
                 <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
                   <label style={{ color: "var(--text-muted)", fontSize: "0.9rem", whiteSpace: "nowrap" }}>{t("camp.campos.estado")}</label>
                   <select className="input" value={newCamp.estado} style={{ minWidth: 160 }}

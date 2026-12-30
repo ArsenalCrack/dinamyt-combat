@@ -23,6 +23,7 @@ import CompetidorFormFields, {
 import ImportarExcelPanel from "@/components/ImportarExcelPanel";
 import ImportarPaquetePanel from "@/components/ImportarPaquetePanel";
 import { useConfirmDialog } from "@/components/ConfirmDialog";
+import { cinturonesDe } from "@/lib/artes";
 import { useI18n } from "@/lib/i18n";
 import { LIM } from "@/lib/limites";
 import { aviso } from "@/lib/toast";
@@ -340,7 +341,9 @@ export default function CompetidoresPage() {
                     {edad != null && <span>{edad} {t("comp.anios")}</span>}
                     {c.genero && <span>{c.genero === "MASCULINO" ? t("comp.masc") : t("comp.fem")}</span>}
                     {c.peso != null && <span>{c.peso} kg</span>}
-                    {c.cinturon && <span>{t("comp.cinturonLabel")} {c.cinturon}</span>}
+                    {cinturonesDe(c).map((cinturon) => (
+                      <span key={cinturon}>{t("comp.cinturonLabel")} {cinturon}</span>
+                    ))}
                     {c.club && <span>{c.club}</span>}
                   </div>
                   {/* Fechas: registro y última actualización de datos */}

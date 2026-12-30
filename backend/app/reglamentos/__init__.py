@@ -33,3 +33,13 @@ def cargar(id_reglamento=None):
 def del_campeonato(campeonato):
     """El reglamento de un campeonato. Un registro suelto, sin él, usa el de siempre."""
     return cargar(campeonato.reglamento if campeonato else None)
+
+
+def de_arte(arte):
+    """El reglamento del que salen los cinturones de esa arte, o None si no hay."""
+    return next((r for r in (cargar(), *REGLAMENTOS.values()) if r["arte"] == arte), None)
+
+
+def grupos_de(reglamento):
+    """Sus grupos de competencia, en el orden de los cinturones."""
+    return list(dict.fromkeys(c["grupo"] for c in reglamento["cinturones"]))

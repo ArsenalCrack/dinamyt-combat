@@ -112,6 +112,10 @@ el que trae el evento: sin él, el PC arranca perfectamente y vacío.)*
 El campeonato se inscribe en internet y **se corre aquí**. Entre las dos cosas
 hay una bajada, y hay que hacerla **la víspera, con red**:
 
+> **Antes, pon este PC al día** si hubo cambios desde el último evento: `git pull`
+> en esta carpeta y otra vez **`1-INSTALAR.bat`**. Una versión vieja no avisa:
+> ignora lo que no entiende del paquete, como las artes que acepta el campeonato.
+
 1. En la instalación de **internet** (la VPS), entra como administrador y abre
    el campeonato → **Exportar paquete**. Se descarga un archivo `.json`.
 2. Pásalo a este PC (USB, correo, lo que sea) y aquí, en **Admin →

@@ -47,7 +47,9 @@ from datetime import date, datetime, timezone
 from flask import Blueprint, Response, jsonify, request
 from flask_jwt_extended import jwt_required
 
+from ..artes import id_de_arte, leer_artes
 from ..extensions import db
+from ..reglamentos import REGLAMENTOS, del_campeonato
 from ..security import limitar
 from ..models.asignacion import AsignacionJuez
 from ..models.campeonato import ESTADOS_CAMPEONATO, Campeonato
@@ -97,7 +99,10 @@ FORMATOS_VALIDOS = (FORMATO_CAMPEONATO, FORMATO_USUARIOS, FORMATO_COMPETIDORES)
 # cedido al PC del evento lleva `publicacion`, la llave para publicar sus
 # resultados cada pocos minutos (`app/en_vivo.py`). Uno anterior no la trae, y
 # los resultados suben al final como siempre (F8).
-VERSION_PAQUETE = 8
+# 9 desde que se elige el reglamento: el campeonato viaja con `reglamento` y
+# `artes`, la inscripción con `arte` y la ficha con `otros_cinturones`. Uno
+# anterior es de hapkido y de hapkido solo, que es como nace aquí.
+VERSION_PAQUETE = 9
 
 # Tope del archivo subido (25 MB). Un campeonato de 1000 competidores con sus
 # llaves ronda los 3 MB; más que esto no es un paquete de DINAMYT.
@@ -174,6 +179,7 @@ def _competidor_a_dict(c):
         "fecha_nacimiento": _fecha(c.fecha_nacimiento),
         "genero": c.genero,
         "cinturon": c.cinturon,
+        "otros_cinturones": c.otros_cinturones,
         "grupo_cinturon": c.grupo_cinturon,
         "peso": c.peso,
         "club": c.club,
@@ -187,6 +193,8 @@ def _campeonato_a_dict(camp):
     return {
         "uid": asegurar_uid(camp),
         "nombre": camp.nombre,
+        "reglamento": del_campeonato(camp)["id"],
+        "artes": camp.artes,
         "descripcion": camp.descripcion,
         "fecha_inicio": _fecha(camp.fecha_inicio),
         "fecha_fin": _fecha(camp.fecha_fin),
@@ -233,6 +241,7 @@ def _inscripcion_a_dict(ins, solicitante):
     return {
         "uid": asegurar_uid(ins),
         "competidor_uid": asegurar_uid(ins.competidor),
+        "arte": ins.arte,
         "modalidades": ins.modalidades or [],
         "peso": ins.peso,
         "grupo_cinturon": ins.grupo_cinturon,
@@ -846,6 +855,9 @@ def _importar_competidores(lista, admin, informe):
         # El grupo se deriva del cinturón; solo se acepta el del paquete si el
         # cinturón no está en el catálogo (listas viejas o de otro idioma).
         local.grupo_cinturon = grupo or (_texto(datos.get("grupo_cinturon")).upper() or None)
+        if isinstance(datos.get("otros_cinturones"), dict):
+            for arte, suyo in datos["otros_cinturones"].items():
+                local.poner_cinturon(id_de_arte(arte), _texto(suyo, 50) or None)
         local.peso = datos.get("peso") if isinstance(datos.get("peso"), (int, float)) else None
         local.club = _nombre(datos.get("club"), 200) or None
         local.categoria_especial = bool(datos.get("categoria_especial"))
@@ -857,6 +869,22 @@ def _importar_competidores(lista, admin, informe):
 
     db.session.flush()
     return mapa
+
+
+def _poner_reglamento(camp, datos):
+    """
+    El reglamento y las artes del paquete. Si aquí no están no se importa: jugarlo
+    con otro reglamento sería peor, y nadie se daría cuenta.
+    """
+    reglamento = REGLAMENTOS.get(_texto(datos["reglamento"]))
+    if reglamento:
+        artes, error = leer_artes(datos.get("artes"), reglamento["arte"])
+    if not reglamento or error:
+        raise ErrorImportacion(
+            f"El campeonato '{camp.nombre}' usa un reglamento o unas artes que esta "
+            "instalación todavía no conoce. Actualízala y vuelve a importar el paquete."
+        )
+    camp.reglamento, camp.artes = reglamento["id"], artes
 
 
 def _importar_campeonato(datos, admin, informe):
@@ -906,6 +934,8 @@ def _importar_campeonato(datos, admin, informe):
     camp.pais = _texto(datos.get("pais"), 120) or None
     camp.estado = estado if estado in ESTADOS_CAMPEONATO else "preparacion"
     camp.activo = bool(datos.get("activo", True))
+    if datos.get("reglamento"):
+        _poner_reglamento(camp, datos)
     if isinstance(datos.get("config_categorias"), dict):
         camp.config_categorias = datos["config_categorias"]
     # Solo si el paquete lo trae (versión 7): uno anterior no lo apaga.
@@ -1175,6 +1205,7 @@ def _importar_inscripciones(lista, camp, competidores, usuarios, admin, informe)
         else:
             informe.actualizado("inscripciones")
 
+        local.arte = id_de_arte(datos.get("arte")) or None
         modalidades = datos.get("modalidades")
         local.modalidades = modalidades if isinstance(modalidades, list) else None
         local.peso = datos.get("peso") if isinstance(datos.get("peso"), (int, float)) else None

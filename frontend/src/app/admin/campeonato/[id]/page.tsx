@@ -27,12 +27,15 @@ import {
 import CampoFecha from "@/components/CampoFecha";
 import { useConfirmDialog } from "@/components/ConfirmDialog";
 import PaisCiudadSelect from "@/components/PaisCiudadSelect";
+import SelectorArtes from "@/components/SelectorArtes";
+import { aceptaVarias, textoDeArtes, type ArtesQueAcepta } from "@/lib/artes";
 import { useI18n, type ClaveTexto } from "@/lib/i18n";
 import { aviso } from "@/lib/toast";
 import { enMayusculas } from "@/lib/texto";
 import QRCode from "qrcode";
 import { Cargando } from '@/components/Cargando';
 import ClubesInvitados from "@/components/ClubesInvitados";
+import { reglamento } from "@/reglamentos";
 
 interface Tatami {
   id: number;
@@ -63,6 +66,8 @@ interface Campeonato {
   ciudad: string | null;
   pais: string | null;
   estado: EstadoCampeonato;
+  reglamento: string;
+  artes: ArtesQueAcepta;
   activo: boolean;
   num_pendientes?: number;
   /** «Solo clubes invitados» (25 sep 2026). */
@@ -107,7 +112,7 @@ export default function CampeonatoDetailPage() {
   const [editing, setEditing] = useState(false);
   const [editData, setEditData] = useState({
     nombre: "", descripcion: "", fecha_inicio: "", fecha_fin: "",
-    lugar: "", ciudad: "", pais: "",
+    lugar: "", ciudad: "", pais: "", artes: [] as ArtesQueAcepta,
   });
   // Nº de tatamis (editable solo en preparación): se escribe como texto para
   // permitir borrar el campo mientras se teclea, y se valida al aplicar.
@@ -236,6 +241,7 @@ export default function CampeonatoDetailPage() {
         lugar: editData.lugar.trim(),
         ciudad: editData.ciudad.trim(),
         pais: editData.pais.trim(),
+        artes: editData.artes,
       });
       setEditing(false);
       await loadData();
@@ -412,6 +418,12 @@ export default function CampeonatoDetailPage() {
               {camp.activo ? t("camp.activoPublico") : t("camp.inactivoPublico")}
             </span>
           </p>
+          <p style={{ color: "var(--text-muted)", fontSize: "0.88rem", marginTop: 2 }}>
+            {t("camp.campos.reglamento")}: {reglamento(camp.reglamento).nombre}
+            {aceptaVarias(camp.artes) && (
+              <> &middot; {t("camp.campos.artes")}: {textoDeArtes(camp.artes, t("camp.artes.open"))}</>
+            )}
+          </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button
@@ -477,6 +489,7 @@ export default function CampeonatoDetailPage() {
                 nombre: camp.nombre, descripcion: camp.descripcion || "",
                 fecha_inicio: camp.fecha_inicio || "", fecha_fin: camp.fecha_fin || "",
                 lugar: camp.lugar || "", ciudad: camp.ciudad || "", pais: camp.pais || "",
+                artes: camp.artes,
               });
               setEditing(!editing);
             }}
@@ -530,6 +543,8 @@ export default function CampeonatoDetailPage() {
             <PaisCiudadSelect pais={editData.pais} ciudad={editData.ciudad}
               onChange={(pais, ciudad) => setEditData({ ...editData, pais, ciudad })} />
           </div>
+          <SelectorArtes propia={reglamento(camp.reglamento).arte} value={editData.artes}
+            onChange={(artes) => setEditData({ ...editData, artes })} />
           <div style={{ display: "flex", gap: 8 }}>
             <button type="submit" className="btn btn-primary">{t("comun.guardar")}</button>
             <button type="button" className="btn" onClick={() => setEditing(false)}>{t("comun.cancelar")}</button>

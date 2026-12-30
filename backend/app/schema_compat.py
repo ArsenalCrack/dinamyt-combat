@@ -3,6 +3,7 @@
 from sqlalchemy import inspect, text
 
 from .extensions import db
+from .reglamentos import POR_DEFECTO
 
 
 OPTIONAL_COLUMNS = {
@@ -55,6 +56,9 @@ OPTIONAL_COLUMNS = {
         "seccion_clave": "VARCHAR(300)",
     },
     "campeonatos": {
+        # Con qué reglamento se compite y qué artes acepta (NULL = solo la suya).
+        "reglamento": "VARCHAR(60)",
+        "artes": "JSON",
         "config_categorias": "JSON",
         "export_uuid": "VARCHAR(64)",
         # Detalles públicos + ciclo de vida (preparacion/en_curso/finalizado).
@@ -81,12 +85,16 @@ OPTIONAL_COLUMNS = {
         # normal: la ficha existe antes que la cuenta, y se reclama después.
         "eco_sub": "VARCHAR(64)",
         "categoria_especial": "BOOLEAN",
+        # Los cinturones de sus otras artes. NULL = solo tiene `cinturon`.
+        "otros_cinturones": "JSON",
         # Fecha de última actualización de datos (peso/cinturón cambian entre
         # campeonatos). NULL en filas viejas = nunca actualizado tras crearse.
         "updated_at": "DATETIME",
     },
     "inscripciones": {
         "uid": "VARCHAR(32)",
+        # Con qué arte compite. NULL = la del reglamento.
+        "arte": "VARCHAR(60)",
         # Moderación de inscripciones enviadas por maestros.
         "estado": "VARCHAR(20)",
         "created_by": "INTEGER",
@@ -99,8 +107,8 @@ OPTIONAL_COLUMNS = {
 BACKFILL = {
     # Las inscripciones previas eran todas del admin → participan.
     "inscripciones": {"estado": "aceptada"},
-    # Los campeonatos previos arrancan en preparación.
-    "campeonatos": {"estado": "preparacion"},
+    # Los campeonatos previos arrancan en preparación, y eran todos de hapkido.
+    "campeonatos": {"estado": "preparacion", "reglamento": POR_DEFECTO},
 }
 
 

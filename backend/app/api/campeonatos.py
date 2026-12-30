@@ -5,7 +5,9 @@ CRUD para campeonatos — solo Admin.
 
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required
+from ..artes import leer_artes
 from ..extensions import db
+from ..reglamentos import POR_DEFECTO, REGLAMENTOS, del_campeonato
 from ..security import limitar
 from ..models.campeonato import ESTADOS_CAMPEONATO, Campeonato
 from ..models.invitacion import InvitacionClub
@@ -47,6 +49,24 @@ def _validar_campo_texto(valor, etiqueta, nombre_propio=False):
     if len(texto) > CAMPO_LUGAR_MAX:
         return None, f"{etiqueta} no puede superar {CAMPO_LUGAR_MAX} caracteres."
     return (mayusculas(texto) if nombre_propio else texto), None
+
+
+def _solo_estas_modalidades(id_reglamento, elegidas):
+    """
+    (config_categorias, error) al crear: la de partida con las demás apagadas. Con
+    todas, None, que es lo mismo que no haber configurado nada.
+    """
+    from ..engine.secciones_engine import config_categorias_default
+
+    if elegidas is None:
+        return None, None
+    config = config_categorias_default(id_reglamento)
+    nombres = [m["nombre"] for m in config["modalidades"]]
+    if not isinstance(elegidas, list) or not elegidas or any(m not in nombres for m in elegidas):
+        return None, f"Elige al menos una modalidad de estas: {', '.join(nombres)}."
+    for m in config["modalidades"]:
+        m["activa"] = m["nombre"] in elegidas
+    return (None if all(m["activa"] for m in config["modalidades"]) else config), None
 
 
 @campeonatos_bp.route("", methods=["GET"])
@@ -118,7 +138,8 @@ def obtener(camp_id):
 def crear():
     """
     POST /api/campeonatos
-    Body: { "nombre", "descripcion", "fecha_inicio", "fecha_fin", "num_tatamis": 6 }
+    Body: { "nombre", "descripcion", "fecha_inicio", "fecha_fin", "num_tatamis": 6,
+            "reglamento"?: id, "artes"?: [ids] | "open", "modalidades"?: [nombres] }
     Crea el campeonato y sus tatamis con PINs auto-generados.
     """
     admin = _require_admin()
@@ -143,6 +164,15 @@ def crear():
     estado = data.get("estado", "preparacion")
     if estado not in ESTADOS_CAMPEONATO:
         return jsonify({"error": "Estado de campeonato inválido"}), 400
+    reglamento = REGLAMENTOS.get(str(data.get("reglamento") or POR_DEFECTO))
+    if reglamento is None:
+        return jsonify({"error": "Ese reglamento no está en esta instalación."}), 400
+    artes, error = leer_artes(data.get("artes"), reglamento["arte"])
+    if error:
+        return jsonify({"error": error}), 400
+    config, error = _solo_estas_modalidades(reglamento["id"], data.get("modalidades"))
+    if error:
+        return jsonify({"error": error}), 400
     # Antes se convertían sin mirar, y una fecha mal escrita era un 500.
     fechas = {}
     for campo, etiqueta in (("fecha_inicio", "de inicio"), ("fecha_fin", "de fin")):
@@ -164,6 +194,9 @@ def crear():
         ciudad=ciudad,
         pais=pais,
         estado=estado,
+        reglamento=reglamento["id"],
+        artes=artes,
+        config_categorias=config,
         activo=True,
         created_by=admin.id,
         # La organización de quien lo crea (F4). NULL si no consta —el modo
@@ -212,6 +245,17 @@ def actualizar(camp_id):
     # Sin cuerpo JSON, `data.get` era un 500.
     data = request.get_json(silent=True) or {}
 
+    reglamento = del_campeonato(camp)
+    if data.get("reglamento") not in (None, reglamento["id"]):
+        return jsonify({
+            "error": "El reglamento no se cambia después de crear el campeonato."
+        }), 409
+    if "artes" in data:
+        # Quien ya esté inscrito se queda, aunque su arte deje de aceptarse.
+        artes, error = leer_artes(data["artes"], reglamento["arte"])
+        if error:
+            return jsonify({"error": error}), 400
+        camp.artes = artes
     if data.get("nombre"):
         camp.nombre = mayusculas(str(data["nombre"]).strip())
     if "descripcion" in data:

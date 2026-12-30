@@ -551,6 +551,17 @@ h1, h2, h3, h4 {
    palabra por palabra: dos copias de una regla es una que alguien arreglara y
    otra que se quedara mal. */
 
+/* ── Un campo con su etiqueta (`CompetidorFormFields`, `CamposArte`) ── */
+.comp-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+/* En minúsculas: con peso 800 y MAYÚSCULAS, el NOMBRE del campo pesaba más que
+   lo que hay dentro. Ver `.microetiqueta` en `estilos-ecosistema.css`: mayúsculas
+   solo en titular, antetítulo y nombre de dato. */
+.comp-label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+
+/* La aclaración entre paréntesis de una etiqueta. */
+.comp-hint { font-weight: 400; color: var(--text-dim); }
+
 /* ── Desplegables (select): borde, flecha dorada y estados ── */
 select.input {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23F0B800' d='M6 8L1 3h10z'/%3E%3C/svg%3E");

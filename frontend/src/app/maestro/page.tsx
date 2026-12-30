@@ -24,13 +24,16 @@ import CompetidorFormFields, {
   type CompetidorFormState,
 } from "@/components/CompetidorFormFields";
 import { Cargando } from "@/components/Cargando";
+import {
+  aceptaVarias,
+  cinturonesDe,
+  conQueEsta,
+  deEntrada,
+  nombreArte,
+  textoDeArtes,
+} from "@/lib/artes";
 import { useI18n, type ClaveTexto } from "@/lib/i18n";
 import { aviso } from "@/lib/toast";
-import { reglamento } from "@/reglamentos";
-
-// Modalidades canónicas (viajan al servidor tal cual, sin traducir).
-const MODALIDADES = reglamento().modalidades.map((m) => m.nombre);
-const MODALIDAD_DE_ENTRADA = MODALIDADES.slice(0, 1);
 
 interface MiTatami {
   id: number;
@@ -51,7 +54,8 @@ export default function MaestroPage() {
   // Formulario de inscripción por campeonato (solo uno abierto a la vez)
   const [campSel, setCampSel] = useState<number | null>(null);
   const [form, setForm] = useState<CompetidorFormState>(COMPETIDOR_FORM_VACIO);
-  const [modalidades, setModalidades] = useState<string[]>(MODALIDAD_DE_ENTRADA);
+  // Nombres canónicos de modalidad (viajan al servidor tal cual, sin traducir).
+  const [modalidades, setModalidades] = useState<string[]>([]);
   const [guardando, setGuardando] = useState(false);
 
   // Los alumnos que YA tiene fichados. A partir del segundo campeonato se
@@ -73,7 +77,7 @@ export default function MaestroPage() {
   // Re-envío de inscripción rechazada
   const [reenvioId, setReenvioId] = useState<number | null>(null);
   const [reenvioForm, setReenvioForm] = useState<CompetidorFormState>(COMPETIDOR_FORM_VACIO);
-  const [reenvioModalidades, setReenvioModalidades] = useState<string[]>(MODALIDAD_DE_ENTRADA);
+  const [reenvioModalidades, setReenvioModalidades] = useState<string[]>([]);
   const [reenviando, setReenviando] = useState(false);
 
   // Los dojangs del maestro, cada uno con su delegación. Con respaldo en los
@@ -122,12 +126,12 @@ export default function MaestroPage() {
     aviso(texto, tipo);
   }
 
-  async function abrirForm(campId: number) {
-    setCampSel(campId);
+  async function abrirForm(camp: MaestroCampeonato) {
+    setCampSel(camp.id);
     // Arranca en el club principal: con un solo dojang es el único, y con
     // varios es el que el desplegable enseña ya elegido.
     setForm({ ...COMPETIDOR_FORM_VACIO, club });
-    setModalidades(MODALIDAD_DE_ENTRADA);
+    setModalidades(camp.modalidades.slice(0, 1));
     setAlumnoUid(null);
     setBuscaAlumno("");
     setAlumnos([]);
@@ -139,8 +143,8 @@ export default function MaestroPage() {
     const [fichados, deDinamyt] = await Promise.allSettled([
       // Con el campeonato: cada alumno dice si ya está inscrito ahí, para no
       // ofrecerlo dos veces.
-      maestroAlumnosAPI(campId),
-      maestroMiembrosAPI(campId),
+      maestroAlumnosAPI(camp.id),
+      maestroMiembrosAPI(camp.id),
     ]);
     // Sin lista se sigue pudiendo teclear, que es como funcionaba antes.
     if (fichados.status === "fulfilled") setAlumnos(fichados.value);
@@ -169,7 +173,7 @@ export default function MaestroPage() {
   }
 
   /** Elegir a un alumno ya fichado: su ficha rellena el formulario. */
-  function elegirAlumno(a: AlumnoMaestro) {
+  function elegirAlumno(a: AlumnoMaestro, camp: MaestroCampeonato) {
     setAlumnoUid(a.uid);
     setMiembroSub(null);
     // El club guardado se traduce al nombre TAL Y COMO lo tiene el maestro:
@@ -179,7 +183,7 @@ export default function MaestroPage() {
     );
     // Y el peso se deja EN BLANCO a propósito: es lo único de la ficha que
     // cambia de un campeonato a otro, y el del año pasado engañaría.
-    setForm({ ...competidorToForm(a), peso: "", club: suyo || club });
+    setForm({ ...competidorToForm(a), ...deEntrada(a, camp), peso: "", club: suyo || club });
   }
 
   /** Volver al formulario en blanco: el que compite por primera vez. */
@@ -222,7 +226,7 @@ export default function MaestroPage() {
     }
   }
 
-  function abrirReenvio(i: InscripcionData) {
+  function abrirReenvio(i: InscripcionData, camp: MaestroCampeonato) {
     setReenvioId(i.id);
     if (i.competidor) {
       const previo = competidorToForm(i.competidor);
@@ -230,11 +234,13 @@ export default function MaestroPage() {
       // le quitó ese dojang entretanto, el desplegable no tendría esa opción y
       // el campo se vería vacío.
       const propio = nombresClubes.some((c) => c === previo.club);
-      setReenvioForm({ ...previo, club: propio ? previo.club : club });
+      setReenvioForm({ ...previo, ...conQueEsta(i), club: propio ? previo.club : club });
     } else {
       setReenvioForm({ ...COMPETIDOR_FORM_VACIO, club });
     }
-    setReenvioModalidades(i.modalidades?.length ? [...i.modalidades] : MODALIDAD_DE_ENTRADA);
+    // Las que ya no se disputen se quitan: no se verían en el formulario.
+    const siguen = i.modalidades.filter((m) => camp.modalidades.includes(m));
+    setReenvioModalidades(siguen.length ? siguen : camp.modalidades.slice(0, 1));
   }
 
   async function enviarReenvio(e: React.FormEvent) {
@@ -289,7 +295,7 @@ export default function MaestroPage() {
    * mismo de escribir que el peso, que sí cambia. Multiplicado por cuarenta
    * alumnos y por cada campeonato.
    */
-  function selectorAlumnos() {
+  function selectorAlumnos(camp: MaestroCampeonato) {
     if (cargandoAlumnos) {
       return <Cargando mensaje={t("maestro.cargandoAlumnos")} encajado />;
     }
@@ -307,7 +313,7 @@ export default function MaestroPage() {
               {elegido.nombre_completo}
             </div>
             <div className="alumnos-datos">
-              {[elegido.documento, elegido.cinturon, elegido.club]
+              {[elegido.documento, ...cinturonesDe(elegido), elegido.club]
                 .filter(Boolean).join(" · ")}
             </div>
           </div>
@@ -350,13 +356,13 @@ export default function MaestroPage() {
                 /* Ya inscrito: la inscripción es única por (campeonato,
                    competidor), así que ofrecerlo sería ofrecer un error. */
                 disabled={a.inscrito}
-                onClick={() => elegirAlumno(a)}
+                onClick={() => elegirAlumno(a, camp)}
               >
                 <span style={{ fontWeight: 700, overflowWrap: "anywhere" }}>
                   {a.nombre_completo}
                 </span>
                 <span className="alumnos-datos">
-                  {[a.documento, a.cinturon].filter(Boolean).join(" · ")}
+                  {[a.documento, ...cinturonesDe(a)].filter(Boolean).join(" · ")}
                 </span>
                 {a.inscrito && (
                   <span className="badge badge-gray">{t("maestro.yaInscrito")}</span>
@@ -579,11 +585,16 @@ export default function MaestroPage() {
                         {t("maestro.organiza", { org: c.organiza })}
                       </div>
                     )}
+                    {aceptaVarias(c.artes) && (
+                      <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", marginTop: 2 }}>
+                        {t("camp.campos.artes")}: {textoDeArtes(c.artes, t("camp.artes.open"))}
+                      </div>
+                    )}
                   </div>
                   {c.puede_inscribir ? (
                     <button className="btn btn-primary btn-sm"
                       disabled={!club}
-                      onClick={() => { if (campSel === c.id) setCampSel(null); else void abrirForm(c.id); }}>
+                      onClick={() => { if (campSel === c.id) setCampSel(null); else void abrirForm(c); }}>
                       {t("maestro.inscribirAlumno")}
                     </button>
                   ) : (
@@ -602,20 +613,21 @@ export default function MaestroPage() {
                   <form onSubmit={(e) => enviar(e, c.id)} className="card animate-slide"
                     style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 12, borderColor: "var(--gold-border)" }}>
                     {infoOrigen(form.club)}
-                    {!miembroSub && selectorAlumnos()}
+                    {!miembroSub && selectorAlumnos(c)}
                     {selectorMiembros()}
                     {alumnoUid && (
                       <p className="alumnos-aviso" style={{ margin: 0 }}>
                         {t("maestro.soloElPeso")}
                       </p>
                     )}
-                    <CompetidorFormFields value={form} onChange={setForm} clubesPropios={nombresClubes} />
+                    <CompetidorFormFields value={form} onChange={setForm} clubesPropios={nombresClubes}
+                      reglas={c} ficha={alumnos.find((a) => a.uid === alumnoUid)} />
                     <div>
                       <div className="microetiqueta" style={{ marginBottom: 6 }}>
                         {t("res.modCombate")} / {t("res.modFiguras")}
                       </div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                        {MODALIDADES.map((m) => (
+                        {c.modalidades.map((m) => (
                           <label key={m} style={{
                             display: "flex", alignItems: "center", gap: 6, cursor: "pointer",
                             padding: "6px 10px", borderRadius: "var(--radius-sm)",
@@ -669,6 +681,11 @@ export default function MaestroPage() {
                                   {i.modalidades.join(", ")}
                                 </span>
                               )}
+                              {i.arte && (
+                                <span style={{ color: "var(--text-dim)", fontWeight: 500, marginLeft: 8, fontSize: "0.82rem" }}>
+                                  {[nombreArte(i.arte), i.grupo_cinturon_efectivo].filter(Boolean).join(" · ")}
+                                </span>
+                              )}
                             </span>
                             <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
                               {i.estado === "rechazada" && i.motivo_rechazo && (
@@ -686,13 +703,14 @@ export default function MaestroPage() {
                                 <form onSubmit={enviarReenvio} className="card animate-slide"
                                   style={{ display: "flex", flexDirection: "column", gap: 12, borderColor: "var(--red-alert)", marginTop: 4 }}>
                                   {infoOrigen(reenvioForm.club)}
-                                  <CompetidorFormFields value={reenvioForm} onChange={setReenvioForm} clubesPropios={nombresClubes} />
+                                  <CompetidorFormFields value={reenvioForm} onChange={setReenvioForm} clubesPropios={nombresClubes}
+                                    reglas={c} ficha={i.competidor} />
                                   <div>
                                     <div className="microetiqueta" style={{ marginBottom: 6 }}>
                                       {t("res.modCombate")} / {t("res.modFiguras")}
                                     </div>
                                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                                      {MODALIDADES.map((m) => (
+                                      {c.modalidades.map((m) => (
                                         <label key={m} style={{
                                           display: "flex", alignItems: "center", gap: 6, cursor: "pointer",
                                           padding: "6px 10px", borderRadius: "var(--radius-sm)",
@@ -721,7 +739,7 @@ export default function MaestroPage() {
                                 <button className="btn btn-sm" style={{
                                   color: "var(--red-alert)", borderColor: "var(--red-alert)",
                                   fontSize: "0.82rem",
-                                }} onClick={() => abrirReenvio(i)}>
+                                }} onClick={() => abrirReenvio(i, c)}>
                                   {t("maestro.reenviar")}
                                 </button>
                               )}

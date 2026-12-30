@@ -17,6 +17,10 @@ type Punto = Texto & { pts: number };
 
 /** Lo que usan las pantallas; el paquete trae más. */
 export interface Reglamento {
+  id: string;
+  /** De qué arte marcial es; los ids, en `lib/artes.ts`. */
+  arte: string;
+  nombre: string;
   modalidades: { nombre: string }[];
   cinturones: (Texto & { grupo: string })[];
   rangos_cinturon: { nombre: string; grupos: string[] }[];
@@ -40,6 +44,19 @@ const REGLAMENTOS: Record<string, Reglamento> = { [POR_DEFECTO]: hapkidoGha };
 /** El reglamento con ese id; sin id (nadie lo ha dicho todavía), el de siempre. */
 export function reglamento(id: string = POR_DEFECTO): Reglamento {
   return REGLAMENTOS[id];
+}
+
+/** Los que hay para elegir al crear un campeonato. */
+export const TODOS = Object.values(REGLAMENTOS);
+
+/** El reglamento del que salen los cinturones de un arte, si hay alguno. */
+export function reglamentoDeArte(arte: string): Reglamento | undefined {
+  return TODOS.find((r) => r.arte === arte);
+}
+
+/** Los grupos en los que se compite, en el orden de los cinturones. */
+export function gruposDe(r: Reglamento): string[] {
+  return [...new Set(r.cinturones.map((c) => c.grupo))];
 }
 
 /** Los papeles de los `n` primeros jueces de esquina: «j1», «j2»… */

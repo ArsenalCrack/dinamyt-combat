@@ -1,6 +1,7 @@
 "use client";
 
 import axios from "axios";
+import type { ArtesQueAcepta, ConQueCompite } from "./artes";
 import { limpiarSesion, obtenerToken, tokenCsrf } from "./sesion";
 
 // Despliegue local (LAN): el navegador habla DIRECTO con el backend (puerto
@@ -580,6 +581,10 @@ export async function createCampeonatoAPI(data: {
   pais?: string;
   estado?: EstadoCampeonato;
   num_tatamis?: number;
+  /** Se elige aquí y ya no cambia. */
+  reglamento?: string;
+  artes?: ArtesQueAcepta;
+  modalidades?: string[];
 }) {
   const res = await api.post("/campeonatos", data);
   return res.data;
@@ -1004,6 +1009,8 @@ export interface CompetidorData {
   genero: "MASCULINO" | "FEMENINO" | null;
   grupo_cinturon: string | null;
   cinturon: string | null;
+  /** Los que tiene en otras artes: `{ taekwondo: "Azul" }`. */
+  otros_cinturones: Record<string, string>;
   peso: number | null;
   club: string | null;
   categoria_especial: boolean;
@@ -1019,6 +1026,8 @@ export interface CompetidorData {
 
 export type CompetidorInput = Partial<Omit<CompetidorData, "id" | "created_at">> & {
   nombre_completo: string;
+  /** De qué arte es `cinturon`; sin ella, de la del reglamento. */
+  arte?: string;
 };
 
 // Límites de los campos del competidor (espejo del backend)
@@ -1070,10 +1079,11 @@ export async function desenlazarCuentaCompetidorAPI(id: number) {
   return res.data as { message: string; competidor: CompetidorData };
 }
 
-export async function descargarPlantillaCompetidoresAPI() {
+/** Con campeonato, la de su reglamento y, si las acepta, con las columnas de otras artes. */
+export async function descargarPlantillaCompetidoresAPI(campeonatoId?: number) {
   const res = await api.get("/competidores/plantilla", {
     responseType: "blob",
-    params: { lang: idiomaArchivo() },
+    params: { lang: idiomaArchivo(), campeonato_id: campeonatoId },
   });
   return res.data as Blob;
 }
@@ -1116,6 +1126,10 @@ export interface InscripcionData {
   id: number;
   campeonato_id: number;
   competidor_id: number;
+  /** La suya, si no es la del reglamento. */
+  arte: string | null;
+  /** El que tiene en el arte con la que compite. */
+  cinturon: string | null;
   modalidades: string[];
   peso: number | null;
   grupo_cinturon: string | null;
@@ -1156,7 +1170,7 @@ export async function inscribirAPI(
     competidor?: CompetidorInput;
     modalidades?: string[];
     peso?: number | null;
-  }
+  } & Partial<ConQueCompite>
 ) {
   const res = await api.post(`/inscripciones/campeonato/${campeonatoId}`, data);
   return res.data as { message: string; inscripcion: InscripcionData };
@@ -1164,7 +1178,8 @@ export async function inscribirAPI(
 
 export async function updateInscripcionAPI(
   id: number,
-  data: { modalidades?: string[]; peso?: number | null; grupo_cinturon?: string | null }
+  /** El cinturón y el grupo solo se miran si va `arte` (vacía, la del reglamento). */
+  data: { modalidades?: string[]; peso?: number | null } & Partial<ConQueCompite>
 ) {
   const res = await api.put(`/inscripciones/${id}`, data);
   return res.data as { message: string; inscripcion: InscripcionData };
@@ -1187,6 +1202,10 @@ export interface MaestroCampeonato {
   ciudad: string | null;
   pais: string | null;
   puede_inscribir: boolean;
+  reglamento: string;
+  artes: ArtesQueAcepta;
+  /** Las que se disputan. */
+  modalidades: string[];
   /**
    * Por qué puerta lo ve (F5): «casa» = del admin que creó al maestro, como
    * siempre; «invitado» = invitaron a su club.
@@ -1310,6 +1329,7 @@ export interface MiFicha {
   fecha_nacimiento: string | null;
   genero: string | null;
   cinturon: string | null;
+  otros_cinturones: Record<string, string>;
   grupo_cinturon: string | null;
   club: string | null;
 }
@@ -1319,6 +1339,7 @@ export interface MiInscripcion {
   estado: EstadoInscripcion;
   motivo_rechazo: string | null;
   modalidades: string[];
+  arte: string | null;
   grupo_cinturon: string | null;
   peso: number | null;
   ficha: string | null;
@@ -1399,6 +1420,8 @@ export interface CampeonatoPublicoDetalle {
     lugar: string | null;
     ciudad: string | null;
     pais: string | null;
+    reglamento: string;
+    artes: ArtesQueAcepta;
   };
   competidores: CampeonatoPublicoCompetidor[];
   jueces: CampeonatoPublicoJuez[];

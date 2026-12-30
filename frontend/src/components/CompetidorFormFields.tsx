@@ -5,8 +5,7 @@
 //
 // Restricciones (espejo del backend): nombre y club con tope de caracteres,
 // documento solo números, fecha de nacimiento entre 3 y 100 años, peso entre
-// 10 y 200 kg. El cinturón se elige del catálogo y el grupo competitivo se
-// detecta automáticamente (no se escribe a mano).
+// 10 y 200 kg. El cinturón y el grupo, en `CamposArte`.
 
 import {
   COMPETIDOR_LIMITES,
@@ -14,19 +13,17 @@ import {
   type CompetidorInput,
 } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import type { Cinturones, ConQueCompite, ReglasDeInscripcion } from "@/lib/artes";
 import { enMayusculas } from "@/lib/texto";
-import { reglamento } from "@/reglamentos";
 import CampoFecha from "@/components/CampoFecha";
+import CamposArte from "@/components/CamposArte";
 import ClubCombobox from "@/components/ClubCombobox";
 
-const { cinturones } = reglamento();
-
-export interface CompetidorFormState {
+export interface CompetidorFormState extends ConQueCompite {
   nombre_completo: string;
   documento: string;
   fecha_nacimiento: string; // yyyy-mm-dd (input type=date)
   genero: string;
-  cinturon: string;
   peso: string;
   club: string;
   categoria_especial: boolean;
@@ -37,7 +34,9 @@ export const COMPETIDOR_FORM_VACIO: CompetidorFormState = {
   documento: "",
   fecha_nacimiento: "",
   genero: "",
+  arte: "",
   cinturon: "",
+  grupo_cinturon: "",
   peso: "",
   club: "",
   categoria_especial: false,
@@ -51,7 +50,9 @@ export function competidorToForm(c: CompetidorData): CompetidorFormState {
     documento: c.documento || "",
     fecha_nacimiento: c.fecha_nacimiento || "",
     genero: c.genero || "",
+    arte: "",
     cinturon: c.cinturon || "",
+    grupo_cinturon: "",
     peso: c.peso != null ? String(c.peso) : "",
     club: enMayusculas(c.club || ""),
     categoria_especial: Boolean(c.categoria_especial),
@@ -65,6 +66,7 @@ export function formToPayload(f: CompetidorFormState): CompetidorInput {
     fecha_nacimiento: f.fecha_nacimiento || null,
     genero: (f.genero || null) as CompetidorInput["genero"],
     cinturon: f.cinturon || null,
+    ...(f.arte ? { arte: f.arte, grupo_cinturon: f.grupo_cinturon } : {}),
     peso: f.peso.trim() ? Number(f.peso.replace(",", ".")) : null,
     club: f.club.trim() || null,
     categoria_especial: f.categoria_especial,
@@ -98,6 +100,8 @@ export default function CompetidorFormFields({
   onChange,
   clubes,
   clubesPropios = null,
+  reglas,
+  ficha,
 }: {
   value: CompetidorFormState;
   onChange: (next: CompetidorFormState) => void;
@@ -110,15 +114,16 @@ export default function CompetidorFormFields({
    * compitiendo a nombre del dojang equivocado.
    */
   clubesPropios?: string[] | null;
+  /** Al inscribir: el reglamento y las artes de ese campeonato. */
+  reglas?: ReglasDeInscripcion | null;
+  /** Al inscribir a quien ya tiene ficha: los cinturones que tiene. */
+  ficha?: Cinturones | null;
 }) {
   const { t } = useI18n();
   const set = (campo: keyof CompetidorFormState, v: string | boolean) =>
     onChange({ ...value, [campo]: v });
 
   const fechas = limitesFechaNacimiento();
-  const grupoDetectado = cinturones.find(
-    (c) => c.es.toLowerCase() === value.cinturon.toLowerCase()
-  )?.grupo;
 
   return (
     <div className="comp-form-grid">
@@ -179,28 +184,7 @@ export default function CompetidorFormFields({
           <option value="FEMENINO">{t("form.femenino")}</option>
         </select>
       </label>
-      <label className="comp-field">
-        <span className="comp-label">
-          {t("form.cinturon")}{" "}
-          {grupoDetectado ? (
-            <span className="comp-hint" style={{ color: "var(--gold)" }}>
-              {t("form.grupoFlecha", { grupo: grupoDetectado.charAt(0) + grupoDetectado.slice(1).toLowerCase() })}
-            </span>
-          ) : (
-            <span className="comp-hint">{t("form.grupoAuto")}</span>
-          )}
-        </span>
-        <select
-          className="input"
-          value={value.cinturon}
-          onChange={(e) => set("cinturon", e.target.value)}
-        >
-          <option value="">{t("form.sinDefinir")}</option>
-          {cinturones.map((c) => (
-            <option key={c.es} value={c.es}>{c.es}</option>
-          ))}
-        </select>
-      </label>
+      <CamposArte value={value} onChange={onChange} reglas={reglas} ficha={ficha} />
       <label className="comp-field">
         <span className="comp-label">
           {t("form.peso")} <span className="comp-hint">{t("form.rango", { min: COMPETIDOR_LIMITES.pesoMin, max: COMPETIDOR_LIMITES.pesoMax })}</span>
@@ -294,21 +278,6 @@ export default function CompetidorFormFields({
           grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
           gap: 10px;
         }
-        .comp-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-        /* ── Etiqueta de campo: minusculas ─────────────────────────────
-           «font-weight: 800» + MAYUSCULAS en la sans del cuerpo hace que el
-           NOMBRE del campo pese mas que lo que hay dentro. En un formulario de
-           doce campos eso es doce palabras gritando y ningun dato destacando.
-           En Membresias la misma etiqueta es «.muted» a 0.8 rem, en minusculas.
-           Ver «.microetiqueta» en «estilos-ecosistema.css» para la regla
-           entera: MAYUSCULAS solo en titular, antetitulo y nombre de dato. */
-        .comp-label {
-          font-size: 0.8rem; font-weight: 600;
-          color: var(--text-muted);
-        }
-        /* La aclaracion entre parentesis de una etiqueta. Ya no tiene que
-           deshacer las mayusculas ni el interletrado de su madre: no los hay. */
-        .comp-hint { font-weight: 400; color: var(--text-dim); }
         .comp-especial {
           display: flex; align-items: flex-start; gap: 8px;
           font-size: 0.9rem; cursor: pointer;

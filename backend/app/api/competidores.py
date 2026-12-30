@@ -17,6 +17,11 @@ from flask import Blueprint, request, jsonify, send_file
 from flask_jwt_extended import jwt_required
 from sqlalchemy import func
 
+from .. import reglamentos
+from ..artes import (
+    ARTES, OPEN, artes_que_acepta, con_que_compite, id_de_arte, nombre_arte,
+)
+from ..engine.secciones_engine import modalidades_activas
 from ..extensions import db
 from ..security import limitar
 from ..filei18n import trad, idioma_request
@@ -56,6 +61,7 @@ MAX_IMPORT_FILAS = 1000
 NOMBRE_MIN = 8
 NOMBRE_MAX = 80
 DOCUMENTO_MAX = 15
+CINTURON_MAX = 50
 CLUB_MAX = 80
 EDAD_MIN, EDAD_MAX = 3, 100
 PESO_MIN, PESO_MAX = 10.0, 200.0
@@ -184,13 +190,40 @@ def _club_del_maestro(maestro, pedido):
     return next(c for c in disponibles if c.casefold() == elegido.casefold()), None
 
 
-def _aplicar_datos(comp, data, parciales=False, actor=None):
+def _aplicar_cinturon(comp, data, campeonato=None, parciales=False):
+    """
+    Pone en la ficha el cinturón que tiene en `data["arte"]`; sin decirla, en la del
+    reglamento de ese campeonato. Si hay reglamento de esa arte sale de su lista, y
+    fija el grupo; si no, se guarda como lo escriban.
+    Retorna un mensaje de error o None.
+    """
+    reglamento = reglamentos.del_campeonato(campeonato)
+    arte = id_de_arte(data.get("arte")) or reglamento["arte"]
+    if arte != reglamento["arte"]:
+        reglamento = reglamentos.de_arte(arte)
+
+    crudo = " ".join(str(data.get("cinturon") or "").split())
+    nombre = crudo[:1].upper() + crudo[1:] or None
+    if crudo and reglamento:
+        nombre, _ = normalizar_cinturon(crudo, reglamento["id"])
+        if not nombre:
+            validos = ", ".join(cinturones_localizados(reglamento=reglamento["id"]))
+            return f"Cinturón '{crudo}' no reconocido. Válidos: {validos}."
+    elif len(crudo) > CINTURON_MAX:
+        return f"El cinturón no puede superar {CINTURON_MAX} caracteres."
+    if nombre or not parciales:
+        comp.poner_cinturon(arte, nombre)
+    return None
+
+
+def _aplicar_datos(comp, data, parciales=False, actor=None, campeonato=None):
     """
     Aplica los campos del body a un competidor validándolos. Con
     `parciales=True` (import) solo toca los campos que traen valor.
     El grupo de cinturón NO se recibe: se deriva del cinturón elegido.
     `actor` (admin actual) decide cuánto detalle mostrar si el documento
-    choca con un competidor de otro workspace.
+    choca con un competidor de otro workspace. `campeonato`, si se le está
+    inscribiendo, dice de qué arte es el cinturón (ver `_aplicar_cinturon`).
     Retorna un mensaje de error o None.
     """
     if "nombre_completo" in data or not parciales:
@@ -245,20 +278,10 @@ def _aplicar_datos(comp, data, parciales=False, actor=None):
         if genero or not parciales:
             comp.genero = genero
 
-    # El cinturón viene del catálogo y fija el grupo automáticamente.
     if "cinturon" in data:
-        crudo = str(data.get("cinturon") or "").strip()
-        if not crudo:
-            if not parciales:
-                comp.cinturon = None
-                comp.grupo_cinturon = None
-        else:
-            nombre_cint, grupo = normalizar_cinturon(crudo)
-            if not nombre_cint:
-                validos = ", ".join(cinturones_localizados())
-                return f"Cinturón '{crudo}' no reconocido. Válidos: {validos}."
-            comp.cinturon = nombre_cint
-            comp.grupo_cinturon = grupo
+        error = _aplicar_cinturon(comp, data, campeonato, parciales)
+        if error:
+            return error
 
     if "peso" in data:
         crudo = data.get("peso")
@@ -505,8 +528,8 @@ def desenlazar_cuenta(comp_id):
 #  Plantilla e importación desde Excel
 # ══════════════════════════════════════════════════════════════════
 
-# Encabezado normalizado → campo interno. El grupo de cinturón ya no se
-# importa: se deriva del cinturón.
+# Encabezado normalizado → campo interno. El grupo solo se lee de quien viene de
+# otra arte: a los demás les sale del cinturón.
 COLUMNAS_EXCEL = {
     # Español
     "nombre": "nombre_completo",
@@ -520,6 +543,9 @@ COLUMNAS_EXCEL = {
     "genero": "genero",
     "sexo": "genero",
     "cinturon": "cinturon",
+    "arte": "arte",
+    "arte marcial": "arte",
+    "grupo": "grupo_cinturon",
     "peso": "peso",
     "peso kg": "peso",
     "club": "club",
@@ -541,6 +567,9 @@ COLUMNAS_EXCEL = {
     "gender": "genero",
     "sex": "genero",
     "belt": "cinturon",
+    "art": "arte",
+    "martial art": "arte",
+    "group": "grupo_cinturon",
     "weight": "peso",
     "weight kg": "peso",
     "academy": "club",
@@ -555,19 +584,35 @@ COLUMNAS_EXCEL = {
 @competidores_bp.route("/plantilla", methods=["GET"])
 @jwt_required()
 def plantilla_excel():
-    """GET /api/competidores/plantilla?lang=en|es — Plantilla .xlsx para importar."""
+    """
+    GET /api/competidores/plantilla?lang=en|es&campeonato_id=
+    Plantilla .xlsx para importar. Con campeonato, los cinturones y las modalidades
+    son los de su reglamento, y si acepta varias artes trae las columnas Arte y Grupo.
+    """
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill
     from openpyxl.worksheet.datavalidation import DataValidation
 
+    campeonato = None
+    if request.args.get("campeonato_id"):
+        campeonato = Campeonato.query.get(request.args.get("campeonato_id", type=int))
+        if not campeonato or not es_dueno_campeonato(_require_admin(), campeonato):
+            return jsonify({"error": "Campeonato no encontrado"}), 404
+    reglamento = reglamentos.del_campeonato(campeonato)
+    acepta = artes_que_acepta(campeonato) if campeonato else [reglamento["arte"]]
+    varias_artes = acepta == OPEN or len(acepta) > 1
+
     lang = idioma_request()
     t = trad(lang)
-    cinturones = cinturones_localizados(lang)
+    cinturones = cinturones_localizados(lang, reglamento["id"])
     especial_si = "YES" if lang == "en" else "SI"
     especial_no = "NO"
     ejemplo_especial = especial_no
+    # La fila de ejemplo tiene que poder importarse en ese reglamento.
     ejemplo_cinturon = "Blue" if lang == "en" else "Azul"
-    ejemplo_modalidades = "COMBAT, OPEN-HAND FORM" if lang == "en" else "COMBATE, FIGURA A MANOS LIBRES"
+    if ejemplo_cinturon not in cinturones:
+        ejemplo_cinturon = cinturones[0] if cinturones else ""
+    ejemplo_modalidades = ", ".join(m["nombre"] for m in reglamento["modalidades"][:2])
 
     wb = Workbook()
     ws = wb.active
@@ -577,6 +622,8 @@ def plantilla_excel():
         t("tpl_h_cinturon"), t("tpl_h_peso"), t("tpl_h_club"), t("tpl_h_especial"),
         t("tpl_h_modalidades"),
     ]
+    if varias_artes:
+        headers += [t("tpl_h_arte"), t("tpl_h_grupo")]
     ws.append(headers)
     bold = Font(bold=True, color="FFFFFF")
     fill = PatternFill("solid", fgColor="1A1A2E")
@@ -587,7 +634,7 @@ def plantilla_excel():
         "Ana María Pérez", "1002003001", "15/04/2010", "F",
         ejemplo_cinturon, 48.5, "Club Dinamyt", ejemplo_especial, ejemplo_modalidades,
     ])
-    anchos = [28, 14, 16, 10, 16, 8, 20, 10, 34]
+    anchos = [28, 14, 16, 10, 16, 8, 20, 10, 34, 16, 16][:len(headers)]
     for i, ancho in enumerate(anchos, start=1):
         ws.column_dimensions[ws.cell(row=1, column=i).column_letter].width = ancho
 
@@ -607,6 +654,14 @@ def plantilla_excel():
     dv_genero.add(f"D2:D{filas_dv}")
     dv_cinturon.add(f"E2:E{filas_dv}")
     dv_especial.add(f"H2:H{filas_dv}")
+    if varias_artes:
+        otras = [nombre_arte(a) for a in (ARTES if acepta == OPEN else acepta)
+                 if a != reglamento["arte"]]
+        grupos = reglamentos.grupos_de(reglamento)
+        for columna, opciones in (("J", otras), ("K", grupos)):
+            dv = DataValidation(type="list", formula1=f'"{",".join(opciones)}"', allow_blank=True)
+            ws.add_data_validation(dv)
+            dv.add(f"{columna}2:{columna}{filas_dv}")
 
     notas = wb.create_sheet(t("tpl_hoja_notas"))
     notas["A1"] = t("tpl_notas_titulo")
@@ -621,8 +676,14 @@ def plantilla_excel():
         t("tpl_n_club", n=CLUB_MAX),
         t("tpl_n_especial"),
         t("tpl_n_modalidades"),
-        t("tpl_n_ejemplo"),
     ]
+    if varias_artes:
+        filas_notas += [
+            t("tpl_n_arte", propia=nombre_arte(reglamento["arte"]),
+              lista=", ".join(otras) + (t("tpl_n_arte_open") if acepta == OPEN else "")),
+            t("tpl_n_grupo", lista=", ".join(grupos)),
+        ]
+    filas_notas.append(t("tpl_n_ejemplo"))
     for i, texto in enumerate(filas_notas, start=3):
         notas[f"A{i}"] = texto
     notas.column_dimensions["A"].width = 100
@@ -746,6 +807,14 @@ def importar_excel():
         if not nombre:
             errores.append({"fila": numero, "error": "Falta el nombre."})
             continue
+        arte = grupo = None
+        if campeonato:
+            arte, grupo, error = con_que_compite(
+                campeonato, datos.get("arte"), datos.get("grupo_cinturon")
+            )
+            if error:
+                errores.append({"fila": numero, "error": error})
+                continue
 
         documento = str(datos.get("documento") or "").strip() or None
         # Workspace: el "match" de existentes se busca SOLO entre los
@@ -767,7 +836,9 @@ def importar_excel():
         if es_nuevo:
             comp = Competidor(nombre_completo=nombre, activo=True, created_by=admin.id)
             db.session.add(comp)
-        error = _aplicar_datos(comp, datos, parciales=True, actor=admin)
+        error = _aplicar_datos(
+            comp, datos, parciales=True, actor=admin, campeonato=campeonato
+        )
         if error:
             errores.append({"fila": numero, "error": error})
             if es_nuevo:
@@ -791,9 +862,10 @@ def importar_excel():
                 db.session.add(Inscripcion(
                     campeonato_id=campeonato.id,
                     competidor_id=comp.id,
+                    arte=arte,
                     modalidades=modalidades or None,
                     peso=comp.peso,
-                    grupo_cinturon=comp.grupo_cinturon,
+                    grupo_cinturon=grupo or comp.grupo_en(campeonato.reglamento),
                     estado="aceptada",
                     created_by=admin.id,
                 ))
@@ -857,6 +929,7 @@ def inscribir(camp_id):
     Body: {
       "competidor_id"?: int,        ← inscribir uno existente
       "competidor"?: { ... },       ← o crearlo en el sistema e inscribirlo
+      "arte"?, "cinturon"?, "grupo_cinturon"?   ← dentro de `competidor` si es nuevo
       "modalidades"?: ["COMBATE"], "peso"?: number
     }
     """
@@ -868,15 +941,27 @@ def inscribir(camp_id):
     if not es_dueno_campeonato(admin, campeonato):
         return jsonify({"error": "Campeonato no encontrado"}), 404
     data = request.get_json() or {}
+    nuevo = data["competidor"] if isinstance(data.get("competidor"), dict) else None
+
+    datos = nuevo or data
+    arte, grupo, error = con_que_compite(
+        campeonato, datos.get("arte"), datos.get("grupo_cinturon")
+    )
+    if error:
+        return jsonify({"error": error}), 400
 
     comp = None
     if data.get("competidor_id"):
         comp = Competidor.query.get(int(data["competidor_id"]))
         if not comp or not es_dueno_competidor(admin, comp):
             return jsonify({"error": "Competidor no encontrado"}), 404
-    elif isinstance(data.get("competidor"), dict):
+        if "cinturon" in data:
+            error = _aplicar_cinturon(comp, data, campeonato)
+            if error:
+                return jsonify({"error": error}), 400
+    elif nuevo is not None:
         comp = Competidor(nombre_completo="", activo=True, created_by=admin.id)
-        error = _aplicar_datos(comp, data["competidor"], actor=admin)
+        error = _aplicar_datos(comp, nuevo, actor=admin, campeonato=campeonato)
         if error:
             return jsonify({"error": error}), 400
         db.session.add(comp)
@@ -900,9 +985,10 @@ def inscribir(camp_id):
     inscripcion = Inscripcion(
         campeonato_id=campeonato.id,
         competidor_id=comp.id,
+        arte=arte,
         modalidades=_parse_modalidades(data.get("modalidades")) or None,
         peso=peso if peso is not None else comp.peso,
-        grupo_cinturon=comp.grupo_cinturon,
+        grupo_cinturon=grupo or comp.grupo_en(campeonato.reglamento),
         # Las inscripciones del admin pasan directo, sin importar el estado
         # del campeonato.
         estado="aceptada",
@@ -920,7 +1006,11 @@ def inscribir(camp_id):
 @jwt_required()
 @sede_aqui
 def editar_inscripcion(ins_id):
-    """PUT /api/inscripciones/:id — Modalidades / peso / cinturón de la inscripción."""
+    """
+    PUT /api/inscripciones/:id
+    Body: { "modalidades"?, "peso"?, "arte"?, "cinturon"?, "grupo_cinturon"? }
+    El cinturón y el grupo solo se miran si viene `arte` (vacía, la del reglamento).
+    """
     admin = _require_admin()
     if not admin:
         return jsonify({"error": "Solo administradores"}), 403
@@ -930,6 +1020,17 @@ def editar_inscripcion(ins_id):
         return jsonify({"error": "Inscripción no encontrada"}), 404
     data = request.get_json() or {}
 
+    comp, campeonato = inscripcion.competidor, inscripcion.campeonato
+    if "arte" in data and comp:
+        arte, grupo, error = con_que_compite(
+            campeonato, data["arte"], data.get("grupo_cinturon"), ya=inscripcion.arte
+        )
+        if not error and "cinturon" in data:
+            error = _aplicar_cinturon(comp, data, campeonato)
+        if error:
+            return jsonify({"error": error}), 400
+        inscripcion.arte = arte
+        inscripcion.grupo_cinturon = grupo or comp.grupo_en(campeonato.reglamento)
     if "modalidades" in data:
         inscripcion.modalidades = _parse_modalidades(data.get("modalidades")) or None
     if "peso" in data:
@@ -1177,6 +1278,9 @@ def maestro_campeonatos():
                 "lugar": c.lugar,
                 "ciudad": c.ciudad,
                 "pais": c.pais,
+                "reglamento": reglamentos.del_campeonato(c)["id"],
+                "artes": artes_que_acepta(c),
+                "modalidades": modalidades_activas(c.config_categorias, c.reglamento),
                 "puede_inscribir": (c.estado or "preparacion") == "preparacion",
                 "acceso": CASA if de_la_casa else INVITADO,
                 "invitacion": invitacion.estado if invitacion and not de_la_casa else None,
@@ -1389,6 +1493,11 @@ def _inscribir_como_maestro(maestro, campeonato, invitacion):
     if error:
         return jsonify({"error": error}), 400
     datos["club"] = club
+    arte, grupo, error = con_que_compite(
+        campeonato, datos.get("arte"), datos.get("grupo_cinturon")
+    )
+    if error:
+        return jsonify({"error": error}), 400
 
     # El peso se acepta en el cuerpo o dentro del competidor —el formulario lo
     # manda ahí— y en los dos casos acaba en la inscripción.
@@ -1450,7 +1559,9 @@ def _inscribir_como_maestro(maestro, campeonato, invitacion):
         # inscripción, y el del anterior sigue guardado en la suya.
         datos.pop("peso", None)
 
-    error = _aplicar_datos(comp, datos, parciales=reutilizada, actor=maestro)
+    error = _aplicar_datos(
+        comp, datos, parciales=reutilizada, actor=maestro, campeonato=campeonato
+    )
     if error:
         return jsonify({"error": error}), 400
     if reutilizada:
@@ -1470,9 +1581,10 @@ def _inscribir_como_maestro(maestro, campeonato, invitacion):
     inscripcion = Inscripcion(
         campeonato_id=campeonato.id,
         competidor_id=comp.id,
+        arte=arte,
         modalidades=_parse_modalidades(data.get("modalidades")) or None,
         peso=peso if peso is not None else comp.peso,
-        grupo_cinturon=comp.grupo_cinturon,
+        grupo_cinturon=grupo or comp.grupo_en(campeonato.reglamento),
         estado="pendiente",
         created_by=maestro.id,
     )
@@ -1580,9 +1692,14 @@ def _reenviar_como_maestro(maestro, inscripcion):
         return jsonify({"error": error}), 400
     datos["club"] = club
 
-    comp = inscripcion.competidor
+    comp, campeonato = inscripcion.competidor, inscripcion.campeonato
     if not comp:
         return jsonify({"error": "Competidor no encontrado"}), 404
+    arte, grupo, error = con_que_compite(
+        campeonato, datos.get("arte"), datos.get("grupo_cinturon")
+    )
+    if error:
+        return jsonify({"error": error}), 400
 
     # El peso corrige ESTA inscripción, no la ficha. Desde que la ficha se
     # reutiliza (ver `maestro_inscribir`) es la misma en todos sus campeonatos,
@@ -1599,7 +1716,7 @@ def _reenviar_como_maestro(maestro, inscripcion):
         if error:
             return jsonify({"error": error}), 400
 
-    error = _aplicar_datos(comp, datos, actor=maestro)
+    error = _aplicar_datos(comp, datos, actor=maestro, campeonato=campeonato)
     if error:
         return jsonify({"error": error}), 400
 
@@ -1609,7 +1726,8 @@ def _reenviar_como_maestro(maestro, inscripcion):
 
     # Actualizar snapshot de peso y cinturón
     inscripcion.peso = peso if peso is not None else comp.peso
-    inscripcion.grupo_cinturon = comp.grupo_cinturon
+    inscripcion.arte = arte
+    inscripcion.grupo_cinturon = grupo or comp.grupo_en(campeonato.reglamento)
 
     # Restablecer estado
     inscripcion.estado = "pendiente"
@@ -1674,6 +1792,8 @@ def publico_campeonato(camp_id):
         "campeonato": {
             "id": camp.id,
             "nombre": camp.nombre,
+            "reglamento": reglamentos.del_campeonato(camp)["id"],
+            "artes": artes_que_acepta(camp),
             "descripcion": camp.descripcion,
             "estado": camp.estado or "preparacion",
             "fecha_inicio": camp.fecha_inicio.isoformat() if camp.fecha_inicio else None,

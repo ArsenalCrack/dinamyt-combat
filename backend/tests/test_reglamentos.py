@@ -19,6 +19,7 @@ from test_tatami_en_vivo import _guardados, app, t  # noqa: E402, F401
 
 from app.engine.combate_engine import estado_inicial  # noqa: E402
 from app.engine.secciones_engine import config_categorias_default  # noqa: E402
+from app.artes import ARTES  # noqa: E402
 from app.reglamentos import REGLAMENTOS, cargar  # noqa: E402
 
 WEB = Path(__file__).resolve().parents[2] / "frontend" / "src" / "reglamentos"
@@ -38,6 +39,7 @@ def test_el_paquete_cuadra(nombre):
     r = REGLAMENTOS[nombre]
     c, f = r["combate"], r["figuras"]
     assert r["id"] == nombre and r["fuente"]["autor"] and r["fuente"]["edicion"]
+    assert r["arte"] in ARTES
 
     # Todo grupo de cinturón existe y, de partida, cae en una sola categoría.
     grupos = {x["grupo"] for x in r["cinturones"]}
@@ -137,10 +139,21 @@ def _sin_rastro_de_hapkido(cosa):
 
 @pytest.fixture()
 def inventado(monkeypatch):
+    """Los campeonatos que se creen sin decir cuál usan el reglamento inventado."""
+    from sqlalchemy import event
+
     from app.models.campeonato import Campeonato
 
     monkeypatch.setitem(REGLAMENTOS, "inventado", INVENTADO)
-    monkeypatch.setattr(Campeonato, "reglamento", "inventado")
+
+    # No vale cambiar el valor de partida de la columna: SQLAlchemy lo guarda la
+    # primera vez que inserta, y otra prueba pudo hacerlo antes.
+    def al_crearlo(_campeonato, _args, datos):
+        datos.setdefault("reglamento", "inventado")
+
+    event.listen(Campeonato, "init", al_crearlo)
+    yield
+    event.remove(Campeonato, "init", al_crearlo)
 
 
 def _apuntes(t):

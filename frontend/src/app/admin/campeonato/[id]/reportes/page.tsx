@@ -72,8 +72,6 @@ interface TatamiOption {
   numero: number;
 }
 
-const RONDAS = reglamento().combate.rondas;
-
 function slugArchivo(texto: string, fallback = "reporte") {
   const limpio = texto
     .normalize("NFD").replace(/[̀-ͯ]/g, "")
@@ -118,6 +116,8 @@ export default function ReportesCampeonatoPage() {
   const campId = String(params.id);
 
   const [campNombre, setCampNombre] = useState("");
+  const [idReglamento, setIdReglamento] = useState<string>();
+  const { rondas } = reglamento(idReglamento).combate;
   const [data, setData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState<string | null>(null);
@@ -153,6 +153,7 @@ export default function ReportesCampeonatoPage() {
         ]);
         if (cancelled) return;
         setCampNombre(c.nombre);
+        setIdReglamento(c.reglamento);
         setTatamis((t as TatamiOption[]).map((x) => ({ id: x.id, numero: x.numero })));
       } catch {
         if (!cancelled) router.replace("/admin");
@@ -758,7 +759,7 @@ export default function ReportesCampeonatoPage() {
                       ) : (
                         c.rondas_resumen && c.rondas_resumen !== "-"
                           ? c.rondas_resumen
-                          : (RONDAS.find((r) => r.id === c.ronda_final)?.reporte[idioma] ?? (c.ronda_final || "—"))
+                          : (rondas.find((r) => r.id === c.ronda_final)?.reporte[idioma] ?? (c.ronda_final || "—"))
                       )}
                     </td>
                     <td className="text-muted font-mono" style={{ fontSize: "0.85rem" }}>

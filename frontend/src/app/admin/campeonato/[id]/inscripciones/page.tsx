@@ -38,16 +38,23 @@ import CompetidorFormFields, {
   formToPayload,
   type CompetidorFormState,
 } from "@/components/CompetidorFormFields";
+import CamposArte from "@/components/CamposArte";
 import ImportarExcelPanel from "@/components/ImportarExcelPanel";
+import Opciones, { alternar } from "@/components/Opciones";
 import { useConfirmDialog } from "@/components/ConfirmDialog";
+import {
+  aceptaVarias,
+  cinturonEn,
+  conQueEsta,
+  deEntrada,
+  grupoEn,
+  nombreArte,
+  type ConQueCompite,
+  type ReglasDeInscripcion,
+} from "@/lib/artes";
 import { useI18n, type ClaveTexto } from "@/lib/i18n";
 import { aviso } from "@/lib/toast";
 import { reglamento } from "@/reglamentos";
-
-// Nombres CANÓNICOS de modalidad (viajan al servidor y a los reportes):
-// se muestran tal cual, sin traducir, para no fragmentar el registro.
-const MODALIDADES = reglamento().modalidades.map((m) => m.nombre);
-const MODALIDAD_DE_ENTRADA = MODALIDADES.slice(0, 1);
 
 type Panel = "ninguno" | "existente" | "nuevo" | "excel";
 
@@ -75,27 +82,32 @@ export default function InscripcionesPage() {
   const params = useParams();
   const campId = Number(params.id);
 
-  const [campNombre, setCampNombre] = useState("");
+  const [camp, setCamp] = useState<(ReglasDeInscripcion & { nombre: string }) | null>(null);
+  const variasArtes = camp !== null && aceptaVarias(camp.artes);
   const [inscripciones, setInscripciones] = useState<InscripcionData[]>([]);
   const [competidores, setCompetidores] = useState<CompetidorData[]>([]);
   const [clubes, setClubes] = useState<string[]>([]);
-  const [modalidadesDisponibles, setModalidadesDisponibles] = useState<string[]>(MODALIDADES);
+  // Nombres CANÓNICOS de modalidad (viajan al servidor y a los reportes): se
+  // muestran tal cual, sin traducir, para no fragmentar el registro.
+  const [modalidadesDisponibles, setModalidadesDisponibles] = useState<string[]>([]);
 
   const [pestana, setPestana] = useState<EstadoInscripcion>("aceptada");
   const [panel, setPanel] = useState<Panel>("ninguno");
   const [busquedaExistente, setBusquedaExistente] = useState("");
   const [seleccionado, setSeleccionado] = useState<CompetidorData | null>(null);
-  const [modalidadesSel, setModalidadesSel] = useState<string[]>(MODALIDAD_DE_ENTRADA);
+  const [modalidadesSel, setModalidadesSel] = useState<string[]>([]);
   const [pesoInscripcion, setPesoInscripcion] = useState("");
-  // Confirmación de datos viejos: peso y cinturón editables antes de inscribir
+  // Con datos viejos, el peso y el cinturón se confirman antes de inscribir. El
+  // arte y el grupo, siempre que el campeonato acepte varias artes.
   const [confPeso, setConfPeso] = useState("");
-  const [confCinturon, setConfCinturon] = useState("");
+  const [confArte, setConfArte] = useState<ConQueCompite>(COMPETIDOR_FORM_VACIO);
   const [formNuevo, setFormNuevo] = useState<CompetidorFormState>(COMPETIDOR_FORM_VACIO);
   const [guardando, setGuardando] = useState(false);
 
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [editModalidades, setEditModalidades] = useState<string[]>([]);
   const [editPeso, setEditPeso] = useState("");
+  const [editArte, setEditArte] = useState<ConQueCompite>(COMPETIDOR_FORM_VACIO);
   // Motivo de rechazo por solicitud (pestaña de pendientes)
   const [motivos, setMotivos] = useState<Record<number, string>>({});
 
@@ -135,7 +147,9 @@ export default function InscripcionesPage() {
       }
       try {
         const c = await getCampeonatoAPI(campId);
-        if (!cancelled) setCampNombre(c.nombre);
+        if (cancelled) return;
+        setCamp(c);
+        setModalidadesDisponibles(reglamento(c.reglamento).modalidades.map((m) => m.nombre));
       } catch {
         if (!cancelled) router.replace("/admin");
         return;
@@ -155,15 +169,11 @@ export default function InscripcionesPage() {
     aviso(texto, tipo);
   }
 
-  function toggleModalidad(lista: string[], setLista: (l: string[]) => void, m: string) {
-    setLista(lista.includes(m) ? lista.filter((x) => x !== m) : [...lista, m]);
-  }
-
   function abrirPanel(p: Panel) {
     setPanel(panel === p ? "ninguno" : p);
     setSeleccionado(null);
     setBusquedaExistente("");
-    setModalidadesSel(MODALIDAD_DE_ENTRADA);
+    setModalidadesSel(modalidadesDisponibles.slice(0, 1));
     setPesoInscripcion("");
     setFormNuevo(COMPETIDOR_FORM_VACIO);
   }
@@ -179,7 +189,7 @@ export default function InscripcionesPage() {
   function seleccionarCandidato(c: CompetidorData) {
     setSeleccionado(c);
     setConfPeso(c.peso != null ? String(c.peso) : "");
-    setConfCinturon(c.cinturon || "");
+    if (camp) setConfArte(deEntrada(c, camp));
   }
 
   // Días desde la última actualización de datos del seleccionado
@@ -194,14 +204,16 @@ export default function InscripcionesPage() {
    * inscripción toma el snapshot de esos datos frescos.
    */
   async function inscribirSeleccionado(actualizar: boolean) {
-    if (!seleccionado) return;
+    if (!seleccionado || !camp) return;
+    const arte = confArte.arte || reglamento(camp.reglamento).arte;
     setGuardando(true);
     try {
       if (actualizar) {
         await updateCompetidorAPI(seleccionado.id, {
           nombre_completo: seleccionado.nombre_completo,
           peso: confPeso.trim() ? Number(confPeso.replace(",", ".")) : null,
-          cinturon: confCinturon || null,
+          arte,
+          cinturon: confArte.cinturon || null,
         });
       }
       await inscribirAPI(campId, {
@@ -210,6 +222,12 @@ export default function InscripcionesPage() {
         peso: !actualizar && pesoInscripcion.trim()
           ? Number(pesoInscripcion.replace(",", "."))
           : undefined,
+        ...(variasArtes ? {
+          ...confArte,
+          // El cinturón va aquí solo si se cambió, y no si ya se confirmó arriba.
+          cinturon: datosViejos || confArte.cinturon === cinturonEn(seleccionado, arte)
+            ? undefined : confArte.cinturon,
+        } : {}),
       });
       flash(t("ins.inscrito", { nombre: seleccionado.nombre_completo }));
       abrirPanel("ninguno");
@@ -272,6 +290,7 @@ export default function InscripcionesPage() {
     setEditandoId(ins.id);
     setEditModalidades(ins.modalidades || []);
     setEditPeso(ins.peso != null ? String(ins.peso) : "");
+    setEditArte(conQueEsta(ins));
   }
 
   async function handleGuardarEdicion(ins: InscripcionData) {
@@ -279,6 +298,8 @@ export default function InscripcionesPage() {
       await updateInscripcionAPI(ins.id, {
         modalidades: editModalidades,
         peso: editPeso.trim() ? Number(editPeso.replace(",", ".")) : null,
+        // Solo si se tocó: si no, se queda en el grupo con el que se inscribió.
+        ...(JSON.stringify(editArte) === JSON.stringify(conQueEsta(ins)) ? {} : editArte),
       });
       setEditandoId(null);
       await cargar();
@@ -344,34 +365,15 @@ export default function InscripcionesPage() {
   }, [listaActiva, busquedaLista]);
 
   const selectorModalidades = (lista: string[], setLista: (l: string[]) => void) => (
-    <div>
-      <div className="microetiqueta" style={{ marginBottom: 6 }}>
-        {t("ins.modalidades")}
-      </div>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {modalidadesDisponibles.map((m) => {
-          const activa = lista.includes(m);
-          return (
-            <button
-              key={m}
-              type="button"
-              className="btn btn-sm"
-              onClick={() => toggleModalidad(lista, setLista, m)}
-              style={{
-                background: activa ? "var(--gold-bg)" : undefined,
-                borderColor: activa ? "var(--gold-border)" : undefined,
-                color: activa ? "var(--gold)" : undefined,
-                fontSize: "0.8rem",
-              }}
-              aria-pressed={activa}
-            >
-              {activa ? "✓ " : ""}{m}
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    <Opciones
+      titulo={t("ins.modalidades")}
+      opciones={modalidadesDisponibles.map((valor) => ({ valor }))}
+      elegidas={lista}
+      onToggle={(m) => setLista(alternar(lista, m))}
+    />
   );
+
+  const grupoDe = (c: CompetidorData) => camp && grupoEn(c, camp.reglamento);
 
   /** Ficha del atleta: idéntica en las tres pestañas. */
   const fichaAtleta = (ins: InscripcionData) => {
@@ -399,6 +401,7 @@ export default function InscripcionesPage() {
           color: "var(--text-muted)", fontSize: "0.85rem", marginTop: 4,
           display: "flex", gap: 12, flexWrap: "wrap",
         }}>
+          {ins.arte && <span>{[nombreArte(ins.arte), ins.cinturon].filter(Boolean).join(" · ")}</span>}
           {edad != null && <span>{edad} {t("comp.anios")}</span>}
           {c?.genero && <span>{c.genero === "MASCULINO" ? t("comp.masc") : t("comp.fem")}</span>}
           {ins.peso_efectivo != null && <span>{ins.peso_efectivo} kg</span>}
@@ -439,7 +442,7 @@ export default function InscripcionesPage() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
           <div>
             <h1 className="display" style={{ fontSize: "1.5rem", overflowWrap: "anywhere" }}>
-              {t("camp.inscripciones.boton")} — {campNombre || "..."}
+              {t("camp.inscripciones.boton")} — {camp?.nombre || "..."}
             </h1>
             <p className="text-muted" style={{ fontSize: "0.92rem" }}>
               {t("ins.desc", { n: porEstado.aceptada.length })}
@@ -545,7 +548,7 @@ export default function InscripcionesPage() {
                     <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
                       {[
                         seleccionado.club,
-                        seleccionado.grupo_cinturon,
+                        grupoDe(seleccionado),
                         edadDesde(seleccionado.fecha_nacimiento) != null
                           ? `${edadDesde(seleccionado.fecha_nacimiento)} ${t("comp.anios")}` : null,
                         seleccionado.peso != null ? `${seleccionado.peso} kg` : null,
@@ -568,7 +571,7 @@ export default function InscripcionesPage() {
                     >
                       <span style={{ fontWeight: 700 }}>{c.nombre_completo}</span>
                       <span style={{ color: "var(--text-muted)", marginLeft: 8, fontSize: "0.85rem" }}>
-                        {[c.club, c.grupo_cinturon].filter(Boolean).join(" · ")}
+                        {[c.club, grupoDe(c)].filter(Boolean).join(" · ")}
                       </span>
                     </button>
                   ))}
@@ -599,8 +602,8 @@ export default function InscripcionesPage() {
                     })}
                   </p>
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                    <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: 700 }}>
-                      {t("form.peso")}
+                    <label className="comp-field">
+                      <span className="comp-label">{t("form.peso")}</span>
                       <input
                         className="input" type="number" min={10} max={200} step="0.1"
                         value={confPeso}
@@ -608,20 +611,7 @@ export default function InscripcionesPage() {
                         style={{ width: 130 }}
                       />
                     </label>
-                    <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: 700 }}>
-                      {t("form.cinturon")}
-                      <select
-                        className="input"
-                        value={confCinturon}
-                        onChange={(e) => setConfCinturon(e.target.value)}
-                        style={{ minWidth: 160 }}
-                      >
-                        <option value="">{t("form.sinDefinir")}</option>
-                        {reglamento().cinturones.map((c) => (
-                          <option key={c.es} value={c.es}>{c.es}</option>
-                        ))}
-                      </select>
-                    </label>
+                    <CamposArte value={confArte} onChange={setConfArte} reglas={camp} ficha={seleccionado} />
                   </div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button type="button" className="btn btn-primary"
@@ -643,6 +633,11 @@ export default function InscripcionesPage() {
                     <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--green)" }}>
                       {t("ins.datosAlDia", { n: diasDatos })}
                     </p>
+                  )}
+                  {seleccionado && variasArtes && (
+                    <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                      <CamposArte value={confArte} onChange={setConfArte} reglas={camp} ficha={seleccionado} />
+                    </div>
                   )}
                   <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.88rem", color: "var(--text-muted)", flexWrap: "wrap" }}>
                     {t("ins.pesoInscribir")}
@@ -675,7 +670,7 @@ export default function InscripcionesPage() {
             <form onSubmit={handleInscribirNuevo} className="card animate-slide"
               style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 14 }}>
               <div className="card-title" style={{ marginBottom: 0 }}>{t("ins.panelNuevo")}</div>
-              <CompetidorFormFields value={formNuevo} onChange={setFormNuevo} clubes={clubes} />
+              <CompetidorFormFields value={formNuevo} onChange={setFormNuevo} clubes={clubes} reglas={camp} />
               {selectorModalidades(modalidadesSel, setModalidadesSel)}
               <div style={{ display: "flex", gap: 8 }}>
                 <button type="submit" className="btn btn-primary"
@@ -692,7 +687,7 @@ export default function InscripcionesPage() {
             <div style={{ marginBottom: 14 }}>
               <ImportarExcelPanel
                 campeonatoId={campId}
-                modalidadesDefault={modalidadesSel.length ? modalidadesSel : MODALIDAD_DE_ENTRADA}
+                modalidadesDefault={modalidadesDisponibles.slice(0, 1)}
                 onImportado={cargar}
                 onMensaje={flash}
               />
@@ -732,14 +727,16 @@ export default function InscripcionesPage() {
                   {fichaAtleta(ins)}
 
                   {/* Acciones según la pestaña */}
-                  {pestana === "aceptada" && (
+                  {(pestana === "aceptada" || (pestana === "pendiente" && variasArtes)) && (
                     <div style={{ display: "flex", gap: 6, flexShrink: 0, flexWrap: "wrap" }}>
                       <button className="btn btn-sm" onClick={() => (editando ? setEditandoId(null) : abrirEdicion(ins))}>
                         {editando ? t("comun.cerrar") : t("comun.editar")}
                       </button>
-                      <button className="btn btn-danger btn-sm" onClick={() => handleQuitar(ins)}>
-                        {t("comun.quitar")}
-                      </button>
+                      {pestana === "aceptada" && (
+                        <button className="btn btn-danger btn-sm" onClick={() => handleQuitar(ins)}>
+                          {t("comun.quitar")}
+                        </button>
+                      )}
                     </div>
                   )}
                   {pestana === "rechazada" && (
@@ -783,10 +780,15 @@ export default function InscripcionesPage() {
                   </p>
                 )}
 
-                {/* Aceptada: edición de modalidades y peso */}
+                {/* Modalidades, peso y, si se aceptan varias artes, con cuál compite */}
                 {editando && (
                   <div className="animate-fade" style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 10 }}>
                     {selectorModalidades(editModalidades, setEditModalidades)}
+                    {(variasArtes || ins.arte) && (
+                      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                        <CamposArte value={editArte} onChange={setEditArte} reglas={camp} ficha={ins.competidor} />
+                      </div>
+                    )}
                     <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.88rem", color: "var(--text-muted)", flexWrap: "wrap" }}>
                       {t("ins.pesoInscripcion")}
                       <input

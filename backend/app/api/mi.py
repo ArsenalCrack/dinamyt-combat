@@ -147,6 +147,7 @@ def _ficha(c):
         "fecha_nacimiento": c.fecha_nacimiento.isoformat() if c.fecha_nacimiento else None,
         "genero": c.genero,
         "cinturon": c.cinturon,
+        "otros_cinturones": c.otros_cinturones or {},
         "grupo_cinturon": c.grupo_cinturon,
         "club": c.club,
     }
@@ -182,6 +183,7 @@ def _inscripcion(ins, camp):
         "estado": ins.estado or "aceptada",
         "motivo_rechazo": ins.motivo_rechazo,
         "modalidades": ins.modalidades or [],
+        "arte": ins.arte,
         "grupo_cinturon": ins.grupo_cinturon_efectivo,
         "peso": ins.peso_efectivo,
         "ficha": ins.competidor.nombre_completo if ins.competidor else None,

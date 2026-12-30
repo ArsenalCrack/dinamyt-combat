@@ -25,9 +25,8 @@ GENEROS = ("MASCULINO", "FEMENINO")
 # - rechazada: solicitud denegada por el admin (guarda motivo_rechazo).
 ESTADOS_INSCRIPCION = ("aceptada", "pendiente", "rechazada")
 
-# Los cinturones y el grupo competitivo de cada uno los pone el reglamento. El
-# admin elige el cinturón; el grupo se deriva SOLO, nunca se escribe a mano.
-_CINTURONES = reglamentos.cargar()["cinturones"]
+# De qué arte es `competidores.cinturon`: de cuando solo había una.
+ARTE_DE_LA_FICHA = reglamentos.cargar()["arte"]
 
 
 def _clave_cinturon(nombre):
@@ -40,26 +39,26 @@ def _clave_cinturon(nombre):
     return re.sub(r"[\s\-/]+", "/", plano.strip().lower())
 
 
-# Se reconocen en los dos idiomas (listas importadas en inglés), pero el nombre
-# que se guarda es siempre el español.
-_CINTURON_POR_CLAVE = {
-    _clave_cinturon(c[lang]): (c["es"], c["grupo"]) for c in _CINTURONES for lang in ("es", "en")
-}
-
-
-def cinturones_localizados(lang="es"):
+def cinturones_localizados(lang="es", reglamento=None):
     """Nombres de cinturón para la plantilla, en el idioma pedido."""
-    return [c["en" if lang == "en" else "es"] for c in _CINTURONES]
+    return [c["en" if lang == "en" else "es"] for c in reglamentos.cargar(reglamento)["cinturones"]]
 
 
-def normalizar_cinturon(nombre):
+def normalizar_cinturon(nombre, reglamento=None):
     """
-    Devuelve (nombre_canonico, grupo) si el cinturón está en el catálogo,
-    o (None, None) si no se reconoce. Acepta variantes de mayúsculas,
-    acentos y separadores ("marron negro", "Naranja-Verde"...) y los nombres
-    en inglés (White, Yellow, Brown/Black...).
+    Devuelve (nombre_canonico, grupo) si el cinturón está en la lista de ese
+    reglamento (su id), o (None, None) si no se reconoce. El admin elige el
+    cinturón; el grupo se deriva SOLO.
+
+    Acepta variantes de mayúsculas, acentos y separadores ("marron negro",
+    "Naranja-Verde"...) y los nombres en inglés (White, Yellow, Brown/Black...),
+    pero el que se guarda es siempre el español.
     """
-    return _CINTURON_POR_CLAVE.get(_clave_cinturon(nombre), (None, None))
+    clave = _clave_cinturon(nombre)
+    for c in reglamentos.cargar(reglamento)["cinturones"]:
+        if clave in (_clave_cinturon(c["es"]), _clave_cinturon(c["en"])):
+            return c["es"], c["grupo"]
+    return None, None
 
 
 class Competidor(db.Model):
@@ -100,6 +99,9 @@ class Competidor(db.Model):
     # (catálogo del reglamento), no se escribe a mano.
     grupo_cinturon = db.Column(db.String(20), nullable=True)
     cinturon = db.Column(db.String(50), nullable=True)
+    # Los que tiene en otras artes: {"taekwondo": "Azul"}. Aparte, porque un azul
+    # de taekwondo no es uno de hapkido y no dice en qué grupo compite.
+    otros_cinturones = db.Column(db.JSON, nullable=True)
     peso = db.Column(db.Float, nullable=True)  # kg
     club = db.Column(db.String(200), nullable=True)
     # ── De quién es esta ficha (F3 de PLAN-CAMPEONATOS, parte 3) ────────────
@@ -147,6 +149,28 @@ class Competidor(db.Model):
         cascade="all, delete-orphan",
     )
 
+    def cinturon_en(self, arte):
+        """Su cinturón en esa arte, o None."""
+        if arte == ARTE_DE_LA_FICHA:
+            return self.cinturon
+        return (self.otros_cinturones or {}).get(arte)
+
+    def poner_cinturon(self, arte, nombre):
+        """Le pone (o le quita, con None) el cinturón de esa arte."""
+        if arte == ARTE_DE_LA_FICHA:
+            self.cinturon = nombre
+            self.grupo_cinturon = normalizar_cinturon(nombre)[1]
+            return
+        otros = {**(self.otros_cinturones or {}), arte: nombre}
+        self.otros_cinturones = {a: c for a, c in otros.items() if c} or None
+
+    def grupo_en(self, id_reglamento):
+        """El grupo que le da su cinturón en ese reglamento, o None."""
+        reglamento = reglamentos.cargar(id_reglamento)
+        if reglamento["id"] == reglamentos.POR_DEFECTO:
+            return self.grupo_cinturon
+        return normalizar_cinturon(self.cinturon_en(reglamento["arte"]), id_reglamento)[1]
+
     def to_dict(self, num_inscripciones=None):
         data = {
             "id": self.id,
@@ -158,6 +182,7 @@ class Competidor(db.Model):
             "genero": self.genero,
             "grupo_cinturon": self.grupo_cinturon,
             "cinturon": self.cinturon,
+            "otros_cinturones": self.otros_cinturones or {},
             "peso": self.peso,
             "club": self.club,
             "categoria_especial": bool(self.categoria_especial),
@@ -219,6 +244,9 @@ class Inscripcion(db.Model):
     competidor_id = db.Column(
         db.Integer, db.ForeignKey("competidores.id"), nullable=False, index=True
     )
+    # Con qué arte compite, si no es la del reglamento (NULL). Entonces el grupo
+    # no sale de su cinturón: lo eligió quien lo inscribió (app/artes.py).
+    arte = db.Column(db.String(60), nullable=True)
     # Modalidades en las que participa (lista de nombres, ej. ["COMBATE"]).
     modalidades = db.Column(db.JSON, nullable=True)
     # Snapshots al inscribir: si son NULL se usa el dato actual del competidor.
@@ -248,13 +276,26 @@ class Inscripcion(db.Model):
         """Grupo de cinturón para categorizar (snapshot o el actual)."""
         if self.grupo_cinturon:
             return self.grupo_cinturon
-        return self.competidor.grupo_cinturon if self.competidor else None
+        if self.arte or not self.competidor:
+            return None  # de otra arte no hay de dónde sacarlo
+        return self.competidor.grupo_en(self.campeonato.reglamento if self.campeonato else None)
+
+    @property
+    def cinturon(self):
+        """El cinturón de su ficha en el arte con el que compite."""
+        if not self.competidor:
+            return None
+        return self.competidor.cinturon_en(
+            self.arte or reglamentos.del_campeonato(self.campeonato)["arte"]
+        )
 
     def to_dict(self, include_competidor=True):
         data = {
             "id": self.id,
             "campeonato_id": self.campeonato_id,
             "competidor_id": self.competidor_id,
+            "arte": self.arte,
+            "cinturon": self.cinturon,
             "modalidades": self.modalidades or [],
             "peso": self.peso,
             "grupo_cinturon": self.grupo_cinturon,

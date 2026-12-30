@@ -10,7 +10,9 @@ import {
 import Logo from "@/components/Logo";
 import PublicControls from "@/components/PublicControls";
 import { Cargando } from "@/components/Cargando";
+import { aceptaVarias, textoDeArtes } from "@/lib/artes";
 import { useI18n, type ClaveTexto, type Idioma } from "@/lib/i18n";
+import { reglamento } from "@/reglamentos";
 
 type Apartado = "info" | "inscritos" | "jueces";
 
@@ -241,6 +243,10 @@ export default function CampeonatoPublicoFichaPage() {
                 [t("pub.camp.ciudad"), c.ciudad || t("pub.camp.sinDato")],
                 [t("pub.camp.pais"), c.pais || t("pub.camp.sinDato")],
                 [t("pub.camp.estado"), t(`camp.estado.${c.estado}` as ClaveTexto)],
+                [t("camp.campos.reglamento"), reglamento(c.reglamento).nombre],
+                ...(aceptaVarias(c.artes)
+                  ? [[t("camp.campos.artes"), textoDeArtes(c.artes, t("camp.artes.open"))]]
+                  : []),
               ] as [string, string][]).map(([etiqueta, valor]) => (
                 <div key={etiqueta} className="ficha-dato">
                   <dt className="microetiqueta">{etiqueta}</dt>
