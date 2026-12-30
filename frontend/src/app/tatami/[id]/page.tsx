@@ -369,6 +369,7 @@ function FigurasArbitro({
   const nombreCategoriaValido = categoriaNombreValido(categoriaDraft);
   const [descDraft, setDescDraft] = useState(state.descripcion ?? "");
   const [descFocused, setDescFocused] = useState(false);
+  const offline = useLibretaFiguras(tatamiDbId, "arbitro");
 
   // La descripción del servidor se adopta cuando el JC no la está editando.
   useEffect(() => {
@@ -458,6 +459,15 @@ function FigurasArbitro({
 
   return (
     <div className="tatami-fig-root" style={{ maxWidth: 800, margin: "0 auto" }}>
+      {/* Lo que el JC apuntó sin conexión, hasta que lo borre */}
+      <PanelRegistroOffline
+        conectado
+        entradas={offline.entradas}
+        onDeshacer={offline.deshacer}
+        onLimpiar={offline.limpiar}
+        descripcion={t("tat.fig.jcReconectadoDesc")}
+      />
+
       {/* Grupos de figuras encolados para este tatami (activación rápida) */}
       <GrupoFigurasPanel
         tatamiDbId={tatamiDbId}
@@ -960,6 +970,87 @@ function FigurasScoreCard({
   );
 }
 
+// La libreta vive en el dispositivo, una por tatami y papel.
+function useLibretaFiguras(tatamiDbId: string, rol: string) {
+  return useRegistroOffline(`dinamyt_offline_figuras_${tatamiDbId}_${rol}`);
+}
+
+// Sin conexión: se apunta competidor y nota para ingresarlas o dictarlas después.
+function LibretaFiguras({
+  registro, criterio, descripcion,
+}: {
+  registro: ReturnType<typeof useLibretaFiguras>;
+  /** Lo que califica quien apunta. El Juez Central no tiene uno propio. */
+  criterio?: string;
+  descripcion: string;
+}) {
+  const { t } = useI18n();
+  const [nombre, setNombre] = useState("");
+  const [nota, setNota] = useState("");
+
+  return (
+    <div style={{ maxWidth: 520, margin: "0 auto", padding: "12px 14px" }}>
+      <PanelRegistroOffline
+        modo="resumen"
+        conectado={false}
+        entradas={registro.entradas}
+        onDeshacer={registro.deshacer}
+        onLimpiar={registro.limpiar}
+        descripcion={descripcion}
+      />
+      <div className="card" style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 10 }}>
+        <div className="card-title">{t("tat.fig.anotarLocal")}{criterio ? ` — ${criterio}` : ""}</div>
+        <input
+          className="input"
+          placeholder={t("tat.fig.nombreComp")}
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+        />
+        <input
+          className="input"
+          inputMode="numeric"
+          placeholder={t("tat.fig.notaEj")}
+          value={nota}
+          onChange={(e) => {
+            // Igual que el input online: solo números, máximo 3 dígitos y
+            // el punto decimal se inserta solo (875 → 8.75, 90 → 9.0)
+            const digitos = e.target.value.replace(/\D/g, "").slice(0, 3);
+            setNota(digitos.length <= 1 ? digitos : `${digitos[0]}.${digitos.slice(1)}`);
+          }}
+          style={{ fontFamily: "var(--font-mono)", textAlign: "center" }}
+        />
+        <button
+          className="btn btn-primary"
+          disabled={!nombre.trim() || !nota.trim()}
+          onClick={() => {
+            registro.agregar({ etiqueta: `${nombre.trim()}: ${nota.trim()}` });
+            setNombre("");
+            setNota("");
+          }}
+        >
+          {t("tat.fig.guardarNota")}
+        </button>
+      </div>
+      <PanelRegistroOffline
+        modo="detalle"
+        conectado={false}
+        entradas={registro.entradas}
+        onDeshacer={registro.deshacer}
+        onLimpiar={registro.limpiar}
+        descripcion=""
+      />
+    </div>
+  );
+}
+
+// El panel de la mesa necesita servidor: sin él, el Juez Central apunta aquí lo
+// que le dictan los jueces. Al volver la conexión lo sigue viendo en su panel.
+function LibretaFigurasArbitro({ tatamiDbId }: { tatamiDbId: string }) {
+  const { t } = useI18n();
+  const registro = useLibretaFiguras(tatamiDbId, "arbitro");
+  return <LibretaFiguras registro={registro} descripcion={t("tat.fig.jcOffDesc")} />;
+}
+
 function FigurasJuez({
   state, enviarEvento, juezId, connected,
 }: {
@@ -970,9 +1061,7 @@ function FigurasJuez({
 }) {
   const { t } = useI18n();
   const params = useParams();
-  const offline = useRegistroOffline(`dinamyt_offline_figuras_${params.id}_${juezId}`);
-  const [nombreOff, setNombreOff] = useState("");
-  const [notaOff, setNotaOff] = useState("");
+  const offline = useLibretaFiguras(String(params.id), juezId);
   // Sin conexión este componente puede montarse con el estado de un combate (el
   // juez cambió a "Figuras" con el selector local): ni jueces ni criterios.
   const numJueces = state.num_jueces || reglamento(state.reglamento).figuras.jueces.defecto;
@@ -998,57 +1087,11 @@ function FigurasJuez({
   // sus notas en una libreta local y las reingresa (o dicta a la mesa) después.
   if (!connected) {
     return (
-      <div style={{ maxWidth: 520, margin: "0 auto", padding: "12px 14px" }}>
-        <PanelRegistroOffline
-          modo="resumen"
-          conectado={false}
-          entradas={offline.entradas}
-          onDeshacer={offline.deshacer}
-          onLimpiar={offline.limpiar}
-          descripcion={t("tat.fig.offDesc")}
-        />
-        <div className="card" style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 10 }}>
-          <div className="card-title">{t("tat.fig.anotarLocal")}{miCriterio ? ` — ${miCriterio.nombre}` : ""}</div>
-          <input
-            className="input"
-            placeholder={t("tat.fig.nombreComp")}
-            value={nombreOff}
-            onChange={(e) => setNombreOff(e.target.value)}
-          />
-          <input
-            className="input"
-            inputMode="numeric"
-            placeholder={t("tat.fig.notaEj")}
-            value={notaOff}
-            onChange={(e) => {
-              // Igual que el input online: solo números, máximo 3 dígitos y
-              // el punto decimal se inserta solo (875 → 8.75, 90 → 9.0)
-              const digitos = e.target.value.replace(/\D/g, "").slice(0, 3);
-              setNotaOff(digitos.length <= 1 ? digitos : `${digitos[0]}.${digitos.slice(1)}`);
-            }}
-            style={{ fontFamily: "var(--font-mono)", textAlign: "center" }}
-          />
-          <button
-            className="btn btn-primary"
-            disabled={!nombreOff.trim() || !notaOff.trim()}
-            onClick={() => {
-              offline.agregar({ etiqueta: `${nombreOff.trim()}: ${notaOff.trim()}` });
-              setNombreOff("");
-              setNotaOff("");
-            }}
-          >
-            {t("tat.fig.guardarNota")}
-          </button>
-        </div>
-        <PanelRegistroOffline
-          modo="detalle"
-          conectado={false}
-          entradas={offline.entradas}
-          onDeshacer={offline.deshacer}
-          onLimpiar={offline.limpiar}
-          descripcion=""
-        />
-      </div>
+      <LibretaFiguras
+        registro={offline}
+        criterio={miCriterio?.nombre}
+        descripcion={t("tat.fig.offDesc")}
+      />
     );
   }
 
@@ -3428,17 +3471,17 @@ function TatamiContent() {
         )}
 
         {esFiguras ? (
-          // En offline el JC también usa la libreta local de figuras
-          // (el panel de gestión necesita servidor)
-          isArbitro && !offline
-            ? <FigurasArbitro
-                state={anyState as FigurasState}
-                enviarEvento={enviarEvento}
-                tatamiId={tatamiLabel}
-                tatamiDbId={tatamiId}
-                onShowConfirm={alertSystem.showConfirm}
-              />
-            : <FigurasJuez state={anyState as FigurasState} enviarEvento={enviarEvento} juezId={rol} connected={connected} />
+          !isArbitro
+            ? <FigurasJuez state={anyState as FigurasState} enviarEvento={enviarEvento} juezId={rol} connected={connected} />
+            : offline
+              ? <LibretaFigurasArbitro tatamiDbId={tatamiId} />
+              : <FigurasArbitro
+                  state={anyState as FigurasState}
+                  enviarEvento={enviarEvento}
+                  tatamiId={tatamiLabel}
+                  tatamiDbId={tatamiId}
+                  onShowConfirm={alertSystem.showConfirm}
+                />
         ) : (
           isArbitro
             ? <CombateArbitro
