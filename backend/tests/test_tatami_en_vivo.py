@@ -95,19 +95,24 @@ class Tatami:
         rechazos = self.visto(quien, "accion_rechazada")[antes[1]:]
         return rechazos[0]["message"] if rechazos else None
 
-    def segundos(self, n):
-        """Deja correr `n` segundos el reloj del servidor."""
+    def segundos(self, n, reloj=-1, entretanto=lambda: None):
+        """Deja correr `n` segundos el reloj del servidor.
+
+        `entretanto` es lo que alguien toca mientras el reloj duerme el primero.
+        """
         quedan = [n]
 
         def dormir(s):
             assert s == 1
             if not quedan[0]:
                 raise _SeAcabaElRato
+            if quedan[0] == n:
+                entretanto()
             quedan[0] -= 1
 
         self.mp.setattr(socketio, "sleep", dormir)
         try:
-            self.relojes[-1]()
+            self.relojes[reloj]()
         except _SeAcabaElRato:
             pass
 
@@ -604,6 +609,38 @@ def test_el_reloj_corre_hasta_el_final(t):
     t.toca("jc", "crono_start")
     t.segundos(1)
     assert t.e["activo"] is False and t.ts["crono_activo"] is False
+
+
+def test_pausar_y_reanudar_enseguida_no_pone_dos_relojes(t):
+    t.combate(segundos=10)
+    t.toca("jc", "crono_start")
+
+    def pausar_y_reanudar():
+        t.toca("jc", "crono_pause")
+        t.toca("jc", "crono_start")
+
+    # El primer reloj aún dormía su segundo: al despertar ya lo relevaron.
+    t.segundos(3, reloj=0, entretanto=pausar_y_reanudar)
+    assert t.e["segundos"] == 10, "el relevado no descuenta"
+    assert t.e["activo"] is True and t.ts["crono_activo"] is True, "ni para al que lo relevó"
+    t.segundos(4, reloj=1)
+    assert t.e["segundos"] == 6
+
+
+def test_el_reloj_relevado_no_para_al_nuevo(t):
+    t.combate(segundos=10)
+    t.toca("jc", "crono_start")
+
+    def reiniciar_y_empezar():
+        t.toca("jc", "crono_reset", segundosMax=30)
+        t.toca("jc", "crono_start")
+        t.e["activo"] = False  # justo lo que hacía al viejo apagar el reloj
+
+    t.segundos(1, reloj=0, entretanto=reiniciar_y_empezar)
+    assert t.ts["crono_activo"] is True
+    t.e["activo"] = True
+    t.segundos(2, reloj=1)
+    assert t.e["segundos"] == 28
 
 
 @pytest.mark.parametrize("accion, datos", [

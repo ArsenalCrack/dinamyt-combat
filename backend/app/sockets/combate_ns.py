@@ -116,6 +116,7 @@ def _cargar_estados():
                 "secuencia": guardado.get("secuencia", 0),
                 "crono_thread": None,
                 "crono_activo": False,
+                "crono_turno": 0,
                 "sesion_id": guardado.get("sesion_id"),
                 "jueces_meta": guardado.get("jueces_meta", {}),
                 "roles_activos": {},
@@ -406,6 +407,7 @@ def _get_tatami_state(tatami_id):
             "secuencia": 0,
             "crono_thread": None,
             "crono_activo": False,
+            "crono_turno": 0,
             "sesion_id": None,
             "jueces_meta": {},
             "roles_activos": {},
@@ -1786,19 +1788,27 @@ class CombateNamespace(Namespace):
         if ts["crono_activo"]:
             return
         ts["crono_activo"] = True
+        # Cada arranque lleva su turno. Si se pausa y se reanuda antes de que
+        # pase un segundo, el reloj anterior todavía duerme: al despertar ve que
+        # ya lo relevaron y se va. Sin esto descontaban los dos a la vez.
+        ts["crono_turno"] += 1
+        turno = ts["crono_turno"]
         room = _room_name(tatami_id)
 
+        def le_toca():
+            return ts["crono_activo"] and ts["crono_turno"] == turno
+
         def tick():
-            while ts["crono_activo"]:
+            while le_toca():
                 socketio.sleep(1)
-                if not ts["crono_activo"]:
-                    break
                 estado_full = None
                 crono_ligero = None
                 # El snapshot se construye DENTRO del lock: copiar el estado
                 # mientras otro hilo lo muta puede reventar este hilo (y el
                 # cronómetro moriría en silencio para todos los dispositivos).
                 with _lock:
+                    if not le_toca():
+                        break
                     estado = ts["estado"]
                     if not estado.get("activo"):
                         ts["crono_activo"] = False
