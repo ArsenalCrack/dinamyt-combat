@@ -186,7 +186,8 @@ export async function logoutAPI(): Promise<Salida> {
 
 /** Token corto para abrir el Socket.IO (ver hooks/useSocketTicket). */
 export async function obtenerSocketTicketAPI(): Promise<string> {
-  const res = await api.post("/auth/socket-ticket");
+  // El mismo plazo que tiene el socket para conectar; si vence, se pide otra vez.
+  const res = await api.post("/auth/socket-ticket", null, { timeout: 8000 });
   return (res.data as { ticket: string }).ticket;
 }
 

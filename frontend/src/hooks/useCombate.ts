@@ -226,28 +226,12 @@ export function useCombate(
   // Conectar al tatami
   useEffect(() => {
     if (!tatamiId) return;
-    // Quien puntúa espera a saber con qué credencial entra: el servidor ya no
-    // deja tomar un papel de juez sin ella (25 sep 2026). La pantalla, no.
-    if (token === undefined && rol !== "pantalla") return;
-
-    const sock = getSocket(tatamiId, rol, token ?? null);
-    socketRef.current = sock;
 
     const clearOfflineTimer = () => {
       if (offlineTimerRef.current) {
         clearTimeout(offlineTimerRef.current);
         offlineTimerRef.current = null;
       }
-    };
-    const marcarConectado = () => {
-      huboConexionRef.current = true;
-      clearOfflineTimer();
-      setConnected(true);
-      setOffline(false);
-      setSocketError("");
-      // Tras cualquier reconexión, pedir el estado completo del tatami
-      // (el servidor también lo envía en connect; esto es doble seguro).
-      sock.emit("pedir");
     };
     const marcarDesconectado = () => {
       setConnected(false);
@@ -262,6 +246,29 @@ export function useCombate(
         setOffline(true);
         offlineTimerRef.current = null;
       }, espera);
+    };
+
+    // Quien puntúa espera a saber con qué credencial entra: el servidor ya no
+    // deja tomar un papel de juez sin ella (25 sep 2026). La pantalla, no.
+    // Mientras tanto corre el plazo del corte: si la credencial no llega es que
+    // el servidor no contesta, y hay que poder apuntar sin conexión.
+    if (token === undefined && rol !== "pantalla") {
+      marcarDesconectado();
+      return clearOfflineTimer;
+    }
+
+    const sock = getSocket(tatamiId, rol, token ?? null);
+    socketRef.current = sock;
+
+    const marcarConectado = () => {
+      huboConexionRef.current = true;
+      clearOfflineTimer();
+      setConnected(true);
+      setOffline(false);
+      setSocketError("");
+      // Tras cualquier reconexión, pedir el estado completo del tatami
+      // (el servidor también lo envía en connect; esto es doble seguro).
+      sock.emit("pedir");
     };
 
     sock.on("connect", marcarConectado);
