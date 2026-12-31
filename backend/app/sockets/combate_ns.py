@@ -166,7 +166,7 @@ ACCIONES_SIN_ACTIVACION = {
     "resolver_registro_local",
 }
 
-ACCIONES_DURANTE_GANADOR_PENDIENTE = {"cerrar_ganador", "cerrar_alerta12"}
+ACCIONES_DURANTE_GANADOR_PENDIENTE = {"cerrar_ganador", "cerrar_derrota", "cerrar_alerta12"}
 
 # Acciones que SÍ requieren los nombres de ambos competidores: puntuar, iniciar
 # el cronómetro y decidir el resultado. La configuración (jueces, ronda,
@@ -1048,8 +1048,8 @@ class CombateNamespace(Namespace):
                 self._detener_crono(tatami_id)
 
             def derrota_cb(perdedor, razon):
-                # Descalificación automática: modal de derrota en todos los
-                # dispositivos del tatami (el ganador sale por ganador_cb).
+                # El aviso que ven los dispositivos sale del estado
+                # (derrotaData), no de este mensaje.
                 socketio.emit(
                     "derrota",
                     {"perdedor": perdedor, "razon": razon},

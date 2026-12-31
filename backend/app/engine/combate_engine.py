@@ -114,6 +114,8 @@ def estado_inicial(reglamento=None):
         # Alerta de superioridad visible en todos los dispositivos hasta que
         # el Juez Central la cierre (accion cerrar_alerta12).
         "alerta12Data": None,
+        # Igual con el aviso de descalificado (accion cerrar_derrota).
+        "derrotaData": None,
         "ronda": reglas["rondas"][0]["id"],
         "oroResuelto": False,
         "oroPendienteAprobacion": False,
@@ -217,6 +219,7 @@ def _descalificar(estado, color_infractor, razon, ev,
     estado["ganadorPendienteNombre"] = winner
     estado["ganadorPendienteColor"] = rival_color
     estado["ganadorPendienteMotivo"] = motivo
+    estado["derrotaData"] = {"perdedor": perdedor, "razon": razon}
     estado["historial"].append({
         "juez": "arbitro",
         "color": rival_color,
@@ -626,8 +629,13 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
             _descalificar(estado, color, razon, ev,
                           broadcast_ganador_cb, broadcast_derrota_cb)
 
+    elif accion == "cerrar_derrota":
+        # Deja a la vista el aviso del ganador, que se cierra aparte.
+        estado["derrotaData"] = None
+
     elif accion == "cerrar_ganador":
         if estado.get("ganadorPendienteCierre"):
+            estado["derrotaData"] = None
             estado["ganadorPendienteCierre"] = False
             estado["ganadorPendienteNombre"] = ""
             estado["ganadorPendienteColor"] = ""

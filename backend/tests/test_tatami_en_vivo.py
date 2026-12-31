@@ -364,7 +364,7 @@ SOLO_EL_JUEZ_CENTRAL = """
     cambiar_descripcion nuevo_combate reset reset_figuras crono_start crono_pause
     crono_reset ronda set_num_jueces especial deshacer_arbitro kyonggo gamjeum
     aprobar_oro rechazar_oro declarar_ganador descalificar cerrar_ganador
-    cerrar_alerta12 anular_entrada agregar_competidor eliminar_competidor
+    cerrar_derrota cerrar_alerta12 anular_entrada agregar_competidor eliminar_competidor
     activar_competidor cerrar_puntuacion reevaluar_empate finalizar mostrar_arbol
     activar_combate_llave soltar_combate_llave activar_grupo_figuras
     soltar_grupo_figuras resolver_registro_local nombres set_nombre_juez crono_seg
@@ -554,6 +554,17 @@ def test_la_descalificacion_la_ven_todos(t):
             "motivo": "Descalificación del oponente — 3 GamJeum",
         }]
     assert t.ts["crono_activo"] is False
+    # El aviso va en el marcador: lo ve también quien llega tarde, y se quita en
+    # todas partes cuando la mesa lo cierra. El del ganador sigue.
+    t.conectar("tarde", "pantalla")
+    for quien in ("j1", "publico", "tarde"):
+        assert t.visto(quien, "estado")[-1]["datos"]["derrotaData"] == {
+            "perdedor": "Ana", "razon": "3 GamJeum",
+        }
+    t.toca("jc", "cerrar_derrota")
+    for quien in ("j1", "publico", "tarde"):
+        ve = t.visto(quien, "estado")[-1]["datos"]
+        assert ve["derrotaData"] is None and ve["ganadorPendienteNombre"] == "Luis"
 
 
 def test_el_punto_de_oro(t):

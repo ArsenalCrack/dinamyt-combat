@@ -29,9 +29,7 @@ import {
 import AlertSystem, {
   useAlertSystem,
   type FaltaFlashData,
-  type GanadorData,
   type Alerta12Data,
-  type DerrotaData,
 } from "@/components/AlertSystem";
 import LlavePanel from "@/components/LlavePanel";
 import GrupoFigurasPanel from "@/components/GrupoFigurasPanel";
@@ -2987,13 +2985,6 @@ function TatamiContent() {
     }
   }, [socketAlerts.faltaFlash]);
 
-  useEffect(() => {
-    if (socketAlerts.ganador) {
-      alertSystem.showGanador(socketAlerts.ganador as GanadorData);
-      clearAlert("ganador");
-    }
-  }, [socketAlerts.ganador]);
-
   // Superioridad técnica: la alerta vive en el ESTADO del servidor
   // (alerta12Data) — visible para todos hasta que el Juez Central decida
   // (reanudar o declarar ganador). No se usa el evento transitorio del socket.
@@ -3007,12 +2998,13 @@ function TatamiContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.alerta12Data]);
 
+  // Descalificación: también vive en el ESTADO. La ven todos hasta que el Juez
+  // Central la cierra, y entonces queda a la vista el ganador.
   useEffect(() => {
-    if (socketAlerts.derrota) {
-      alertSystem.showDerrota(socketAlerts.derrota as DerrotaData);
-      clearAlert("derrota");
-    }
-  }, [socketAlerts.derrota]);
+    if (state.derrotaData) alertSystem.showDerrota(state.derrotaData);
+    else alertSystem.clearDerrota();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.derrotaData]);
 
   useEffect(() => {
     if (socketAlerts.rechazo) {
@@ -3138,6 +3130,11 @@ function TatamiContent() {
     alertSystem.clearGanador();
   }
 
+  function handleClearDerrota() {
+    if (isArbitro && state.derrotaData) enviarEvento("cerrar_derrota");
+    alertSystem.clearDerrota();
+  }
+
   // Este rol se abrió en otro dispositivo/pestaña: el servidor reemplazó esta
   // sesión (así una recarga en otro equipo nunca queda bloqueada afuera).
   // No pelear la conexión: el juez decide si retoma aquí.
@@ -3242,10 +3239,11 @@ function TatamiContent() {
         <AlertSystem
           alerts={alertSystem.alerts}
           onClearGanador={handleClearGanador}
-          onClearDerrota={alertSystem.clearDerrota}
+          onClearDerrota={handleClearDerrota}
           onClearConfirm={alertSystem.clearConfirm}
           isPantalla
           canCloseGanador={false}
+          canCloseDerrota={false}
           canCloseAlerta12={false}
         />
         {esFiguras
@@ -3269,9 +3267,10 @@ function TatamiContent() {
       <AlertSystem
         alerts={alertSystem.alerts}
         onClearGanador={handleClearGanador}
-        onClearDerrota={alertSystem.clearDerrota}
+        onClearDerrota={handleClearDerrota}
         onClearConfirm={alertSystem.clearConfirm}
         canCloseGanador={isArbitro}
+        canCloseDerrota={isArbitro}
         canCloseAlerta12={isArbitro}
         onAlerta12Reanudar={() => {
           if (isArbitro) enviarEvento("cerrar_alerta12", { reanudar: true });

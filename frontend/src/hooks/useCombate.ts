@@ -28,6 +28,8 @@ export interface CombateState {
   alerta12Lanzada: boolean;
   /** Alerta de superioridad visible hasta que el JC la cierre (cerrar_alerta12) */
   alerta12Data?: { hong: string; chung: string; lider: string; diferencia?: string; motivo?: string } | null;
+  /** Aviso de descalificado, visible hasta que el JC lo cierre (cerrar_derrota) */
+  derrotaData?: { perdedor: string; razon: string } | null;
   ronda: string;
   oroResuelto: boolean;
   oroPendienteAprobacion: boolean;
@@ -202,9 +204,6 @@ export function useCombate(
   const [pendingEvents, setPendingEvents] = useState(0);
   const [socketError, setSocketError] = useState("");
   const [alerts, setAlerts] = useState<{
-    alerta12?: { hong: string; chung: string; lider: string; diferencia?: string; motivo?: string };
-    ganador?: { nombre: string; color: string; motivo?: string };
-    derrota?: { perdedor: string; razon: string };
     faltaFlash?: { ico: string; titulo: string; sub: string; tipoFalta: string };
     rechazo?: { message: string };
   }>({});
@@ -332,6 +331,21 @@ export function useCombate(
       }));
     });
 
+    // Aviso breve de falta o de punto especial, que la mesa manda a todos. Se
+    // escucha aquí, en la conexión recién abierta: en un efecto aparte no
+    // llegaba a nadie, porque la conexión se abre después, con la credencial.
+    sock.on("falta-flash", (data: { ico?: string; titulo?: string; sub?: string; tipoFalta?: string }) => {
+      setAlerts((prev) => ({
+        ...prev,
+        faltaFlash: {
+          ico: data.ico || "",
+          titulo: data.titulo || "",
+          sub: data.sub || "",
+          tipoFalta: data.tipoFalta || "adv",
+        },
+      }));
+    });
+
     sock.on("ack", (data: { evId: string }) => {
       const timer = pendingMap.current.get(data.evId);
       if (timer) {
@@ -356,55 +370,6 @@ export function useCombate(
       setSocketError("");
     };
   }, [tatamiId, rol, token]);
-
-  // Event-specific listeners (separate effect to avoid re-binding on state change)
-  useEffect(() => {
-    const sock = socketRef.current;
-    if (!sock) return;
-
-    const onAlerta12 = (data: { hong: string; chung: string; lider: string; diferencia?: string; motivo?: string }) => {
-      setAlerts((prev) => ({ ...prev, alerta12: data }));
-    };
-    const onGanador = (data: { nombre: string; color: string; motivo?: string }) => {
-      setAlerts((prev) => ({ ...prev, ganador: data }));
-    };
-    const onDerrota = (data: { perdedor: string; razon: string }) => {
-      setAlerts((prev) => ({ ...prev, derrota: data }));
-    };
-    const onFaltaFlash = (data: {
-      data?: { ico: string; titulo: string; sub: string; tipo?: string; tipoFalta?: string };
-      ico?: string;
-      titulo?: string;
-      sub?: string;
-      tipo?: string;
-      tipoFalta?: string;
-    }) => {
-      const payload = data.data || data;
-      setAlerts((prev) => ({
-        ...prev,
-        faltaFlash: {
-          ico: payload.ico || "",
-          titulo: payload.titulo || "",
-          sub: payload.sub || "",
-          tipoFalta: payload.tipoFalta || payload.tipo || "adv",
-        },
-      }));
-      // Auto-clear after 3s
-      setTimeout(() => setAlerts((prev) => ({ ...prev, faltaFlash: undefined })), 3000);
-    };
-
-    sock.on("alerta12", onAlerta12);
-    sock.on("ganador-flash", onGanador);
-    sock.on("derrota", onDerrota);
-    sock.on("falta-flash", onFaltaFlash);
-
-    return () => {
-      sock.off("alerta12", onAlerta12);
-      sock.off("ganador-flash", onGanador);
-      sock.off("derrota", onDerrota);
-      sock.off("falta-flash", onFaltaFlash);
-    };
-  }, [tatamiId]);
 
   // ── Send Event ──
   const enviarEvento = useCallback(

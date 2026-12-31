@@ -466,6 +466,19 @@ class TestCierre:
         assert avisos[0] == ("derrota", NOMBRE[lado], "Decisión del Juez Central")
         assert e["ganadorManualColor"] == rival
 
+    @por_los_dos_lados
+    def test_el_aviso_de_descalificado_se_cierra_antes_que_el_del_ganador(self, e, lado, rival):
+        hacer(e, "descalificar", color=lado, razon="No presentación")
+        assert e["derrotaData"] == {"perdedor": NOMBRE[lado], "razon": "No presentación"}
+        hacer(e, "cerrar_derrota")
+        assert e["derrotaData"] is None
+        assert e["ganadorPendienteCierre"] is True and e["ganadorPendienteNombre"] == NOMBRE[rival]
+
+    def test_al_cerrar_el_ganador_no_queda_el_de_descalificado(self, e):
+        hacer(e, "descalificar", color="hong")
+        hacer(e, "cerrar_ganador")
+        assert e["derrotaData"] is None
+
     @pytest.mark.parametrize("accion", ["declarar_ganador", "descalificar"])
     def test_sin_un_lado_valido_no_se_decide_nada(self, e, accion):
         hacer(e, accion, color="verde")

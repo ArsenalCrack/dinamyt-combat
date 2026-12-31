@@ -207,10 +207,12 @@ def _lado(valor, yo):
 def _sin_horas(e):
     """El estado entero menos las horas, que son otras en cada corrida.
 
-    Y menos con qué reglamento se juega, que lo grabado no llevaba.
+    Y menos lo que lo grabado no llevaba: con qué reglamento se juega y el
+    aviso de descalificado.
     """
     e = copy.deepcopy(e)
     assert e.pop("reglamento") == "hapkido-gha"
+    e.pop("derrotaData", None)
     for x in e["log"]:
         x.pop("ts")
     for h in e.get("historial", []):
