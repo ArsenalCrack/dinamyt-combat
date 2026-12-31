@@ -152,6 +152,15 @@ Usa correos a los que tengas acceso: varias pruebas llegan por correo.
       actualiza con cada punto.
 - [ ] FEDE (dueño) entra como Juez Central de su tatami sin asignación: puede.
 - [ ] Un juez que abre el tatami de OTRO campeonato: no entra.
+- [ ] FEDE en la mesa, JUEZ en **su celular** y la pantalla pública en otro
+      aparato. Marca un KyongGo. **Debe pasar:** el aviso sale en los tres y se
+      va solo. Luego, tres GamJeum al mismo competidor: «DESCALIFICADO» sale en
+      los tres y solo la mesa puede cerrarlo. JUEZ bloquea el celular y lo
+      desbloquea: sigue ahí. Al cerrarlo, los tres enseñan al ganador.
+- [ ] Con los mismos aparatos y el reloj en marcha, FEDE apaga el tatami
+      (**ACTIVO** → **Desactivar**). **Debe pasar:** el celular y la pantalla
+      dicen que está desactivado. Al encenderlo, el reloj sigue donde iba, el
+      botón dice **INICIAR** y arranca con un solo toque.
 
 ## 9 · El PC del evento (F6-bis, F7, F8)
 
