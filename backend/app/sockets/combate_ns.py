@@ -880,7 +880,7 @@ class CombateNamespace(Namespace):
 
             if accion == "desactivar_tatami":
                 ts["tatami_activo"] = False
-                ts["crono_activo"] = False  # Detener crono también
+                self._detener_crono(tatami_id)
                 _agregar_log(ts["estado"], "[OFF] Tatami desactivado", "arb")
                 if ev_id:
                     emit("ack", {"evId": ev_id})
@@ -1809,3 +1809,7 @@ class CombateNamespace(Namespace):
         """Detiene el cronómetro del servidor."""
         ts = _get_tatami_state(tatami_id)
         ts["crono_activo"] = False
+        # Es lo que miran las pantallas: si se queda puesto, el botón dice
+        # «PAUSA» con el reloj parado. Figuras no tiene reloj.
+        if "activo" in ts["estado"]:
+            ts["estado"]["activo"] = False

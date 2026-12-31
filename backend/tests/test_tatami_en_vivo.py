@@ -437,12 +437,19 @@ def test_con_el_tatami_apagado_se_prepara_pero_no_se_puntua(t):
 
 
 def test_apagar_el_tatami_para_el_reloj(t):
-    t.combate()
+    t.combate(segundos=60)
     t.toca("jc", "crono_start")
+    t.segundos(20)
     t.toca("jc", "desactivar_tatami")
     assert (t.ts["tatami_activo"], t.ts["crono_activo"]) == (False, False)
     assert t.e["log"][0]["txt"] == "[OFF] Tatami desactivado"
-    assert t.visto("publico", "estado")[-1]["datos"]["_tatami_activo"] is False
+    assert t.publico_ve()["_tatami_activo"] is False
+    # Al encenderlo sigue parado donde iba, y se reanuda con un solo toque.
+    t.toca("jc", "activar_tatami")
+    assert (t.publico_ve()["segundos"], t.publico_ve()["activo"]) == (40, False)
+    t.toca("jc", "crono_start")
+    t.segundos(5)
+    assert (t.e["segundos"], t.e["activo"]) == (35, True)
 
 
 @pytest.mark.parametrize("nombres", [
@@ -574,6 +581,8 @@ def test_el_punto_de_oro(t):
     t.punto("j2", "chung", 2)
     # Con el punto en espera, el reloj está parado y nadie ha ganado.
     assert t.ts["crono_activo"] is False and t.visto("publico", "ganador-flash") == []
+    t.toca("jc", "crono_start")
+    assert (t.ts["crono_activo"], t.publico_ve()["activo"]) == (False, False)
     t.toca("jc", "rechazar_oro")
     t.toca("jc", "crono_start")
     assert t.ts["crono_activo"] is True
@@ -665,6 +674,7 @@ def test_el_reloj_relevado_no_para_al_nuevo(t):
     ("crono_pause", {}), ("crono_reset", {"segundosMax": 60}), ("reset", {}),
     ("declarar_ganador", {"color": "hong"}), ("descalificar", {"color": "hong"}),
     ("cambiar_categoria", {"categoria": "figuras"}), ("nuevo_combate", {}),
+    ("desactivar_tatami", {}),
 ])
 def test_que_para_el_reloj(t, accion, datos):
     t.combate()
@@ -672,6 +682,7 @@ def test_que_para_el_reloj(t, accion, datos):
     assert t.ts["crono_activo"] is True
     t.toca("jc", accion, **datos)
     assert t.ts["crono_activo"] is False
+    assert not t.publico_ve().get("activo"), "las pantallas también lo ven parado"
 
 
 def test_el_reloj_se_para_si_el_combate_ya_no_corre(t):
