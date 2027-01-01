@@ -35,6 +35,14 @@ import { Version } from './Version';
 /** Primer año publicado de la obra. No se toca: fija la antigüedad. */
 const AÑO_INICIAL = 2026;
 
+/**
+ * Hasta el año de la versión, no hasta el del reloj. Con el reloj, una página
+ * compilada en diciembre y abierta en enero no coincide con lo que calcula el
+ * navegador, y React la rehace entera: se pierde el tema claro.
+ */
+const AÑO = Number(process.env.NEXT_PUBLIC_VERSION_FECHA?.slice(0, 4));
+const AÑOS = AÑO > AÑO_INICIAL ? `${AÑO_INICIAL}–${AÑO}` : AÑO_INICIAL;
+
 /** Titular de los derechos. */
 const AUTOR = 'Amir Sarmiento';
 
@@ -53,9 +61,6 @@ export default function PieDePagina() {
   if (pathname.startsWith('/tatami') || pathname.startsWith('/pantalla')) {
     return null;
   }
-
-  const ahora = new Date().getFullYear();
-  const años = ahora > AÑO_INICIAL ? `${AÑO_INICIAL}–${ahora}` : String(AÑO_INICIAL);
 
   return (
     <footer className="pie">
@@ -95,7 +100,7 @@ export default function PieDePagina() {
 
       <div className="pie-legal">
         <p>
-          © {años} <strong>{AUTOR}</strong> · {t('pie.derechos')}
+          © {AÑOS} <strong>{AUTOR}</strong> · {t('pie.derechos')}
         </p>
         <p className="pie-legal-nota">{t('pie.nota')}</p>
         {/* Lleva a la sección de la política que dice qué hace la IA aquí y
