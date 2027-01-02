@@ -15,7 +15,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Logo from "@/components/Logo";
 import { Cargando } from "@/components/Cargando";
 import { useI18n } from "@/lib/i18n";
-import { idsJueces, recordado, reglamento, TODOS, type Reglamento } from "@/reglamentos";
+import { idsJueces, recordado, recordar, reglamento, TODOS, type Reglamento } from "@/reglamentos";
 
 interface EntradaLocal {
   ts: number;
@@ -278,7 +278,10 @@ function LocalContent() {
           className="input"
           aria-label={t("camp.campos.reglamento")}
           value={reglas.id}
-          onChange={(e) => setReglas(reglamento(e.target.value))}
+          onChange={(e) => {
+            recordar(e.target.value);
+            setReglas(reglamento(e.target.value));
+          }}
         >
           {TODOS.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}
         </select>

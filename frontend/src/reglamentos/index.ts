@@ -83,10 +83,10 @@ export const TODOS = Object.values(REGLAMENTOS);
 const RECORDADO = "dinamyt_reglamento";
 
 /** Apunta en este aparato con qué reglamento se puntúa, para cuando no haya servidor que lo diga. */
-export function recordar(id: string, tatamiId: string) {
+export function recordar(id: string, tatamiId?: string) {
   try {
     localStorage.setItem(RECORDADO, id);
-    localStorage.setItem(`${RECORDADO}_${tatamiId}`, id);
+    if (tatamiId) localStorage.setItem(`${RECORDADO}_${tatamiId}`, id);
   } catch { /* sin almacenamiento, sin recuerdo */ }
 }
 
