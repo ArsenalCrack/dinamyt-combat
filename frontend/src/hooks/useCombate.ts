@@ -6,37 +6,22 @@ import { idsJueces, reglamento } from "../reglamentos";
 import type { Socket } from "socket.io-client";
 
 // ── Combat State Type ──
-export interface CombateState {
+/** Lo que trae un combate en vivo, se gane como se gane. */
+export interface CombateComun {
   /** Con qué reglamento se juega. Falta hasta que el servidor manda el estado. */
   reglamento?: string;
   nombreHong: string;
   nombreChung: string;
-  jueces: Record<string, { hong: number; chung: number }>;
   nombresJueces: Record<string, string>;
   numJueces: number;
-  arbHong: number;
-  arbChung: number;
   historial: HistorialEntry[];
-  kyongHong: number;
-  kyongChung: number;
-  faltasHong: number;
-  faltasChung: number;
   segundos: number;
   segundosMax: number;
   activo: boolean;
   log: LogEntry[];
-  alerta12Lanzada: boolean;
-  /** Alerta de superioridad visible hasta que el JC la cierre (cerrar_alerta12) */
-  alerta12Data?: { hong: string; chung: string; lider: string; diferencia?: string; motivo?: string } | null;
   /** Aviso de descalificado, visible hasta que el JC lo cierre (cerrar_derrota) */
   derrotaData?: { perdedor: string; razon: string } | null;
   ronda: string;
-  oroResuelto: boolean;
-  oroPendienteAprobacion: boolean;
-  oroGanadorNombre?: string;
-  oroGanadorColor?: "hong" | "chung" | "";
-  /** Descripción del punto de oro en espera (técnica, puntos y juez) */
-  oroPuntoDetalle?: string;
   ganadorManualColor?: "hong" | "chung" | "";
   ganadorManualMotivo?: string;
   ganadorPendienteCierre?: boolean;
@@ -77,6 +62,26 @@ export interface CombateState {
   _proximos_llave?: { ronda_nombre: string; comp1: string; comp2: string }[];
   /** Registros locales de jueces esperando resolución de la mesa */
   _propuestas_local?: Record<string, PropuestaLocal>;
+}
+
+/** El combate por puntos (`combate_engine`). El de por rondas, en `components/tatami/rondas`. */
+export interface CombateState extends CombateComun {
+  jueces: Record<string, { hong: number; chung: number }>;
+  arbHong: number;
+  arbChung: number;
+  kyongHong: number;
+  kyongChung: number;
+  faltasHong: number;
+  faltasChung: number;
+  alerta12Lanzada: boolean;
+  /** Alerta de superioridad visible hasta que el JC la cierre (cerrar_alerta12) */
+  alerta12Data?: { hong: string; chung: string; lider: string; diferencia?: string; motivo?: string } | null;
+  oroResuelto: boolean;
+  oroPendienteAprobacion: boolean;
+  oroGanadorNombre?: string;
+  oroGanadorColor?: "hong" | "chung" | "";
+  /** Descripción del punto de oro en espera (técnica, puntos y juez) */
+  oroPuntoDetalle?: string;
 }
 
 export interface PropuestaLocal {
@@ -221,6 +226,8 @@ export function useCombate(
   >(null);
   const registroResueltoSeq = useRef(0);
   const huboConexionRef = useRef(false);
+  // Cuánto adelanta el reloj del servidor al de este aparato (ms). `null`, sin medir.
+  const desfaseRef = useRef<number | null>(null);
 
   // Conectar al tatami
   useEffect(() => {
@@ -259,6 +266,18 @@ export function useCombate(
     const sock = getSocket(tatamiId, rol, token ?? null);
     socketRef.current = sock;
 
+    // Solo vale la medida que va y vuelve deprisa: se equivoca, como mucho, en la
+    // mitad de lo que tarda. Se repite por si alguien cambia la hora del aparato.
+    const medirReloj = () => {
+      if (rol === "pantalla") return;
+      const enviado = Date.now();
+      sock.emit("hora", (servidor: number) => {
+        const recibido = Date.now();
+        if (recibido - enviado < 500) desfaseRef.current = servidor - (enviado + recibido) / 2;
+      });
+    };
+    const reloj = setInterval(() => { if (sock.connected) medirReloj(); }, 20000);
+
     const marcarConectado = () => {
       huboConexionRef.current = true;
       clearOfflineTimer();
@@ -268,6 +287,7 @@ export function useCombate(
       // Tras cualquier reconexión, pedir el estado completo del tatami
       // (el servidor también lo envía en connect; esto es doble seguro).
       sock.emit("pedir");
+      medirReloj();
     };
 
     sock.on("connect", marcarConectado);
@@ -360,6 +380,7 @@ export function useCombate(
 
     const pending = pendingMap.current;
     return () => {
+      clearInterval(reloj);
       clearOfflineTimer();
       pending.forEach((timer) => clearTimeout(timer));
       pending.clear();
@@ -378,7 +399,9 @@ export function useCombate(
       if (!sock) return;
 
       const evId = `${rol}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      const evento = { accion, ...datos };
+      // A qué hora se pulsó, en el reloj del servidor: la red puede tardar.
+      const pulsado = desfaseRef.current === null ? undefined : Math.round(Date.now() + desfaseRef.current);
+      const evento = { accion, pulsado, ...datos };
 
       // Reintentos limitados: si nunca llega el ACK, soltar el evento para
       // no bloquear indefinidamente las actualizaciones de estado del servidor.

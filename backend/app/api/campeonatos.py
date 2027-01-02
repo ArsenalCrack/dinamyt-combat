@@ -495,10 +495,12 @@ def _secciones_con_inscritos(camp):
     )
     from ..models.competidor import Inscripcion
 
+    reglamento = del_campeonato(camp)
     config = camp.config_categorias or config_categorias_default(camp.reglamento)
-    secciones = generar_secciones(config.get("modalidades"))
+    secciones = generar_secciones(config.get("modalidades"), reglamento.get("pesos"))
     for s in secciones:
         s["competidores"] = []
+    con_peso = {s["modalidad"] for s in secciones if s["peso"]}
 
     fecha_ref = camp.fecha_inicio or None
     avisos = []
@@ -515,7 +517,9 @@ def _secciones_con_inscritos(camp):
                 f"{comp.nombre_completo}: sin modalidades en la inscripción."
             )
             continue
-        edad = calcular_edad(comp.fecha_nacimiento, fecha_ref)
+        edad = calcular_edad(
+            comp.fecha_nacimiento, fecha_ref, bool(reglamento.get("edad_del_anio"))
+        )
         for modalidad in modalidades:
             seccion = emparejar_seccion(secciones, {
                 "modalidad": modalidad,
@@ -532,6 +536,8 @@ def _secciones_con_inscritos(camp):
                     faltantes.append("género")
                 if not ins.grupo_cinturon_efectivo:
                     faltantes.append("grupo de cinturón")
+                if modalidad in con_peso and ins.peso_efectivo is None:
+                    faltantes.append("peso")
                 detalle = (
                     f" (faltan datos: {', '.join(faltantes)})" if faltantes
                     else " (sus datos no encajan en ninguna categoría configurada)"

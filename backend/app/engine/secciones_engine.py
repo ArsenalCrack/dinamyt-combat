@@ -19,6 +19,7 @@ la sección cuya categoría de cinturón incluye su grupo (ver
 
 import re
 from datetime import date
+from math import inf, nextafter
 
 from .. import reglamentos
 
@@ -26,8 +27,8 @@ from .. import reglamentos
 def config_categorias_default(reglamento=None):
     """
     Config inicial editable por el admin: las modalidades, los cinturones y las
-    edades de partida de ese reglamento (su id), sin división de peso (el admin
-    agrega los cortes que use su torneo, normalmente solo en combate).
+    edades de partida de ese reglamento (su id). En combate, con sus pesos si los
+    trae; si no, sin división de peso (el admin agrega los cortes de su torneo).
 
     `tipo_llave` decide qué clase de llave se genera: "combate" (eliminación
     directa) o "figuras" (grupo puntuado).
@@ -48,6 +49,8 @@ def config_categorias_default(reglamento=None):
                     {"activa": True, "tipo": "individual", "valor": e} for e in reg["edades"]
                 ],
                 "peso": [],
+                **({"pesos_oficiales": True}
+                   if reg.get("pesos") and m["tipo_llave"] == "combate" else {}),
             },
         }
         for m in reg["modalidades"]
@@ -60,38 +63,51 @@ def modalidades_activas(config, reglamento=None):
     return [m["nombre"] for m in config.get("modalidades") or [] if m.get("activa", True)]
 
 
-def calcular_edad(fecha_nacimiento, ref=None):
-    """Edad cumplida (años) a una fecha de referencia (la del campeonato)."""
+def calcular_edad(fecha_nacimiento, ref=None, del_anio=False):
+    """
+    Edad (años) a una fecha de referencia, la del campeonato: la cumplida ese día
+    o, con `del_anio`, la que cumple ese año.
+    """
     if fecha_nacimiento is None:
         return None
     ref = ref or date.today()
     edad = ref.year - fecha_nacimiento.year
-    if (ref.month, ref.day) < (fecha_nacimiento.month, fecha_nacimiento.day):
+    if not del_anio and (ref.month, ref.day) < (fecha_nacimiento.month, fecha_nacimiento.day):
         edad -= 1
     return edad
 
 
-def en_rango(valor, etiqueta):
+def _limites(etiqueta):
     """
-    ¿Un valor cae dentro de una etiqueta de rango?
-    Formatos: "-50" (≤50), "50-60" (50..60 inclusive), "70+" (≥70). Ignora
-    sufijos como "kg". Espejo de enRango() del core turbo.
+    (desde, hasta) de una etiqueta de rango, o None si no se entiende.
+    Formatos: "-50" (≤50), "50-60" (50..60 inclusive), "70+" (≥70), "+70" (>70) y
+    "18" (justo 18). Ignora sufijos como "kg".
     """
     s = re.sub(r"[^0-9.+-]", "", str(etiqueta))
-    if not s:
-        return False
     try:
         if s.endswith("+"):
-            return valor >= float(s[:-1])
+            return float(s[:-1]), inf
+        if s.startswith("+"):
+            return nextafter(float(s[1:]), inf), inf
         if s.startswith("-"):
-            return valor <= float(s[1:])
+            return -inf, float(s[1:])
         partes = s.split("-")
-        a = float(partes[0])
-        if len(partes) < 2 or partes[1] == "":
-            return valor == a
-        return a <= valor <= float(partes[1])
+        desde = float(partes[0])
+        return desde, float(partes[1]) if partes[1:] and partes[1] else desde
     except ValueError:
-        return False
+        return None
+
+
+def en_rango(valor, etiqueta):
+    """¿Un valor cae dentro de una etiqueta de rango? (formatos, en `_limites`)"""
+    limites = _limites(etiqueta)
+    return limites is not None and limites[0] <= valor <= limites[1]
+
+
+def _dentro(etiqueta, otra):
+    """¿Todo lo que abarca una etiqueta de rango cabe en la otra?"""
+    una, otra = _limites(etiqueta), _limites(otra)
+    return bool(una and otra) and otra[0] <= una[0] and una[1] <= otra[1]
 
 
 def _expandir(lista):
@@ -120,6 +136,18 @@ def _expandir_cinturon(lista):
     return out
 
 
+def _pesos_de(categorias, genero, edad, oficiales):
+    """
+    Los cortes de peso de ese género y esa edad. Con `pesos_oficiales`, los del
+    reglamento; donde no dice nada (otra edad, o mixto), los que escribió el admin.
+    """
+    if categorias.get("pesos_oficiales"):
+        for tabla in oficiales or []:
+            if _dentro(edad, tabla["edad"]) and tabla.get(genero.lower()):
+                return tabla[genero.lower()]
+    return _expandir(categorias.get("peso")) or [None]
+
+
 def _clave_seccion(modalidad, genero, cinturon, edad, peso):
     """Clave canónica única de una sección (para deduplicar y regenerar)."""
     partes = [
@@ -145,9 +173,10 @@ def nombre_seccion(s):
     return " · ".join(str(p) for p in partes)
 
 
-def generar_secciones(modalidades):
+def generar_secciones(modalidades, pesos_oficiales=None):
     """
     Genera las secciones (hojas del árbol) desde la config de modalidades.
+    `pesos_oficiales`: los `pesos` del reglamento, si los trae.
 
     `modalidades`: [{
         "nombre": "COMBATE", "tipo_llave": "combate", "activa": True,
@@ -156,6 +185,7 @@ def generar_secciones(modalidades):
             "cinturon": [{"activa", "valor"?, "grupos"?: [..]}],
             "edad":     [{"activa", "tipo": "individual"|"rango", ...}],
             "peso":     [{"activa", "tipo": ..., ...}],
+            "pesos_oficiales"?: bool,
         },
     }, ...]
     """
@@ -169,12 +199,11 @@ def generar_secciones(modalidades):
 
         cinturones = _expandir_cinturon(cat.get("cinturon"))
         edades = _expandir(cat.get("edad")) or [None]
-        pesos = _expandir(cat.get("peso")) or [None]
 
         for g in generos:
             for c in cinturones:
                 for e in edades:
-                    for p in pesos:
+                    for p in _pesos_de(cat, g, e, pesos_oficiales):
                         seccion = {
                             "clave": _clave_seccion(m["nombre"], g, c["label"], e, p),
                             "modalidad": m["nombre"],

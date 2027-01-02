@@ -7,6 +7,7 @@
 import {
   ARTES,
   OPEN,
+  SIN_CAMPEONATO,
   aceptaVarias,
   cinturonEn,
   nombreArte,
@@ -26,15 +27,16 @@ const legible = (grupo: string) => grupo.charAt(0) + grupo.slice(1).toLowerCase(
 export default function CamposArte<T extends ConQueCompite>({ value, onChange, reglas, ficha }: {
   value: T;
   onChange: (next: T) => void;
-  /** Sin campeonato no se pregunta el arte: el cinturón es el de la ficha. */
+  /** Sin campeonato, el cinturón es para la ficha, y no se pregunta en qué grupo compite. */
   reglas?: ReglasDeInscripcion | null;
   /** Su ficha, si ya tiene: al cambiar de arte se pone el cinturón que tenga en ella. */
   ficha?: Cinturones | null;
 }) {
   const { t } = useI18n();
-  const suyo = reglamento(reglas?.reglamento);
-  const artes = reglas?.artes ?? [];
+  const { reglamento: id, artes } = reglas ?? SIN_CAMPEONATO;
+  const suyo = reglamento(id);
   const deOtraArte = value.arte !== "";
+  const eligeGrupo = deOtraArte && Boolean(reglas);
   const escrita = artes === OPEN && deOtraArte && !ARTES.includes(value.arte);
 
   // La que ya tiene sigue en la lista aunque el campeonato haya dejado de aceptarla.
@@ -43,9 +45,8 @@ export default function CamposArte<T extends ConQueCompite>({ value, onChange, r
 
   // Sin una lista de cinturones de su arte, el suyo se escribe.
   const cinturones = (deOtraArte ? reglamentoDeArte(value.arte) : suyo)?.cinturones;
-  const grupo = deOtraArte ? undefined : cinturones?.find(
-    (c) => c.es.toLowerCase() === value.cinturon.toLowerCase()
-  )?.grupo;
+  const elSuyo = cinturones?.find((c) => c.es.toLowerCase() === value.cinturon.toLowerCase());
+  const grupo = eligeGrupo ? undefined : elSuyo?.grupo;
 
   return (
     <>
@@ -87,7 +88,7 @@ export default function CamposArte<T extends ConQueCompite>({ value, onChange, r
             <span className="comp-hint" style={{ color: "var(--gold)" }}>
               {t("form.grupoFlecha", { grupo: legible(grupo) })}
             </span>
-          ) : !deOtraArte && (
+          ) : !eligeGrupo && (
             <span className="comp-hint">{t("form.grupoAuto")}</span>
           )}
         </span>
@@ -98,6 +99,8 @@ export default function CamposArte<T extends ConQueCompite>({ value, onChange, r
             onChange={(e) => onChange({ ...value, cinturon: e.target.value })}
           >
             <option value="">{t("form.sinDefinir")}</option>
+            {/* Escrito a mano, de cuando su arte no tenía lista: se ve, y al guardar hay que cambiarlo. */}
+            {value.cinturon && !elSuyo && <option value={value.cinturon}>{value.cinturon}</option>}
             {cinturones.map((c) => (
               <option key={c.es} value={c.es}>{c.es}</option>
             ))}
@@ -112,7 +115,7 @@ export default function CamposArte<T extends ConQueCompite>({ value, onChange, r
           />
         )}
       </label>
-      {deOtraArte && (
+      {eligeGrupo && (
         <label className="comp-field">
           <span className="comp-label">
             {t("form.grupo")} <span className="comp-hint">{t("form.grupoElige")}</span>

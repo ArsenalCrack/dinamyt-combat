@@ -10,11 +10,11 @@ import {
   promedioEsquinas,
   puntosJuezCentral,
   fmtSigno,
+  type CombateComun,
   type CombateState,
 } from "@/hooks/useCombate";
 import { useSocketTicket } from "@/hooks/useSocketTicket";
 import {
-  activarAudio,
   sfxAviso10s,
   sfxFalta,
   sfxGanador,
@@ -34,13 +34,36 @@ import AlertSystem, {
 import LlavePanel from "@/components/LlavePanel";
 import GrupoFigurasPanel from "@/components/GrupoFigurasPanel";
 import PanelColapsable from "@/components/PanelColapsable";
-import BracketTree from "@/components/BracketTree";
-import PodioLlave from "@/components/PodioLlave";
+import {
+  CabeceraPantalla,
+  competidoresConNombre,
+  CronoDisplay,
+  HistorialAnulable,
+  JuezSinSitio,
+  NombresCombate,
+  PanelRegistroOffline,
+  PantallaLlave,
+  PiePantalla,
+  ProximosLlave,
+  RegistroCombate,
+  RegistrosPorResolver,
+  useCierre,
+  useLibretaDeJuez,
+  useRegistroOffline,
+  useSonido,
+} from "@/components/tatami/comun";
+import RondasArbitro from "@/components/tatami/RondasArbitro";
+import RondasJuez from "@/components/tatami/RondasJuez";
+import RondasPantalla from "@/components/tatami/RondasPantalla";
+import { decisionDe, sinServidor, type RondasState } from "@/components/tatami/rondas";
 import Logo from "@/components/Logo";
 import PublicControls from "@/components/PublicControls";
 import SelectMenu from "@/components/SelectMenu";
 import { useI18n } from "@/lib/i18n";
-import { idsJueces, opcionesJueces, reglamento } from "@/reglamentos";
+import {
+  idsJueces, opcionesJueces, recordado, recordar, reglamento,
+  type CombatePorPuntos, type Reglamento,
+} from "@/reglamentos";
 
 // ─── Figuras Types ───────────────────────────────────────────────────────────
 interface Criterio { id: string; nombre: string; max_pts: number; }
@@ -81,6 +104,9 @@ interface FigurasState {
 
 type AnyState = (CombateState & { _categoria?: string }) | (FigurasState & { _categoria?: string });
 
+/** Cómo se puntúan las figuras en el reglamento del campeonato. */
+type ReglasFiguras = NonNullable<Reglamento["figuras"]>;
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 function isFiguras(state: AnyState): state is FigurasState {
   return (state as FigurasState).tipo === "figuras" || state._categoria === "figuras";
@@ -92,12 +118,6 @@ function combateActivo(state: CombateState): boolean {
   const hayPuntos = state.historial.length > 0;
   const cronoMovio = state.segundos < state.segundosMax;
   return hayPuntos || cronoMovio;
-}
-
-function competidoresConNombre(state: CombateState): boolean {
-  const hong = state.nombreHong?.trim();
-  const chung = state.nombreChung?.trim();
-  return Boolean(hong && chung && hong !== "Hong" && chung !== "Chung");
 }
 
 function formatScoreValue(value: number | string, max: number) {
@@ -252,24 +272,6 @@ function CatSelector({
   );
 }
 
-// ─── Crono Display ────────────────────────────────────────────────────────────
-function CronoDisplay({ segundos, activo, big = false }: {
-  segundos: number; activo: boolean; segundosMax?: number; big?: boolean;
-}) {
-  const cls = !activo ? "pause"
-    : segundos <= 5 ? "urgente-5"
-    : segundos <= 10 ? "urgente"
-    : "activo";
-  return (
-    <div
-      className={`crono-display ${cls}`}
-      style={{ fontSize: big ? "clamp(3rem,7vw,6rem)" : "2rem" }}
-    >
-      {formatTime(segundos)}
-    </div>
-  );
-}
-
 // ─── Desglose del marcador ───────────────────────────────────────────────────
 // Promedio de esquinas y puntos del Juez Central SIEMPRE por separado. El
 // valor del JC no depende de la cantidad de jueces promediados: una falta de
@@ -350,9 +352,10 @@ function ConexionJueces({ conectados, numJueces }: {
 // FIGURAS — Juez Central (Arbitro)
 // ══════════════════════════════════════════════════════════════════════════════
 function FigurasArbitro({
-  state, enviarEvento, tatamiId, tatamiDbId, onShowConfirm,
+  state, figuras, enviarEvento, tatamiId, tatamiDbId, onShowConfirm,
 }: {
   state: FigurasState;
+  figuras: ReglasFiguras;
   enviarEvento: (accion: string, datos?: Record<string, unknown>) => void;
   tatamiId: string;
   tatamiDbId: string;
@@ -444,7 +447,6 @@ function FigurasArbitro({
 
   // No se puede pasar el turno a otro competidor si al activo
   // le falta alguna puntuación por confirmar.
-  const { figuras } = reglamento(state.reglamento);
   const juecesActivos = juecesActivosFiguras(state);
   const activoId = state.competidor_activo_id;
   const activoIncompleto = Boolean(
@@ -1050,9 +1052,10 @@ function LibretaFigurasArbitro({ tatamiDbId }: { tatamiDbId: string }) {
 }
 
 function FigurasJuez({
-  state, enviarEvento, juezId, connected,
+  state, figuras, enviarEvento, juezId, connected,
 }: {
   state: FigurasState;
+  figuras: ReglasFiguras;
   enviarEvento: (accion: string, datos?: Record<string, unknown>) => void;
   juezId: string;
   connected: boolean;
@@ -1062,7 +1065,7 @@ function FigurasJuez({
   const offline = useLibretaFiguras(String(params.id), juezId);
   // Sin conexión este componente puede montarse con el estado de un combate (el
   // juez cambió a "Figuras" con el selector local): ni jueces ni criterios.
-  const numJueces = state.num_jueces || reglamento(state.reglamento).figuras.jueces.defecto;
+  const numJueces = state.num_jueces || figuras.jueces.defecto;
   const idxCriterio = idsJueces(numJueces).indexOf(juezId);
   const miCriterio = state.criterios?.[idxCriterio];
 
@@ -1183,11 +1186,7 @@ function FigurasPantalla({ state, tatamiId }: { state: FigurasState; tatamiId: s
   // ── Sonidos (ver lib/sfx.ts): nuevo turno, nota registrada y podio final.
   // El toggle 🔊 desbloquea el audio (política de autoplay). Se comparan
   // VALORES prev/actual: un resync tras reconectar no repite sonidos. ──
-  const [soundOn, setSoundOn] = useState(false);
-  function toggleSound() {
-    if (!soundOn) activarAudio();
-    setSoundOn(!soundOn);
-  }
+  const [soundOn, toggleSound] = useSonido();
   const notasConfirmadas = Object.values(state.puntuaciones_confirmadas || {})
     .reduce((n, porJuez) => n + Object.values(porJuez || {}).filter(Boolean).length, 0);
   const sfxFigPrevRef = useRef({
@@ -1461,12 +1460,12 @@ function FigurasPantalla({ state, tatamiId }: { state: FigurasState; tatamiId: s
 // COMBATE — Pantalla Pública
 // ══════════════════════════════════════════════════════════════════════════════
 function CombatePantalla({
-  state, tatamiId, connected,
+  state, reglas, tatamiId, connected,
 }: {
-  state: CombateState; tatamiId: string; connected: boolean;
+  state: CombateState; reglas: CombatePorPuntos; tatamiId: string; connected: boolean;
 }) {
-  const { t, idioma } = useI18n();
-  const { rondas, faltas } = reglamento(state.reglamento).combate;
+  const { idioma } = useI18n();
+  const { rondas, faltas } = reglas;
   const ronda = rondas.find((r) => r.id === state.ronda);
   const totalHong = marcadorDisplay(state, "hong");
   const totalChung = marcadorDisplay(state, "chung");
@@ -1479,12 +1478,7 @@ function CombatePantalla({
   // ── Sonidos de la pantalla pública (sintetizados, ver lib/sfx.ts). El
   // toggle 🔊 crea/reanuda el AudioContext (política de autoplay de los
   // navegadores: se necesita un toque del usuario antes de sonar) ──
-  const [soundOn, setSoundOn] = useState(false);
-
-  function toggleSound() {
-    if (!soundOn) activarAudio();
-    setSoundOn(!soundOn);
-  }
+  const [soundOn, toggleSound] = useSonido();
 
   // Un solo efecto compara el estado previo con el nuevo y dispara el sonido
   // que corresponda. Se comparan VALORES (no eventos): así un resync completo
@@ -1534,65 +1528,7 @@ function CombatePantalla({
 
   // ── Árbol de la llave en pantalla pública (antes/entre combates) ──
   if (state._mostrar_arbol && state._llave_arbol) {
-    return (
-      <div style={{ height: "100dvh", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        <div style={{
-          textAlign: "center", padding: "12px 20px",
-          borderBottom: "1px solid var(--border)", background: "var(--bg-card)",
-        }}>
-          <Logo fontSize="clamp(1.4rem, 3.5vw, 1.8rem)" />
-          {state._campeonato_nombre && (
-            <div style={{
-              fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: 700,
-              textTransform: "uppercase", letterSpacing: "0.12em", marginTop: 2,
-            }}>{state._campeonato_nombre} · {t("camp.tatami")} {tatamiId}</div>
-          )}
-          <div style={{
-            fontFamily: "var(--font-display)", fontSize: "clamp(1.6rem,3.5vw,3rem)",
-            color: "var(--gold)", letterSpacing: "0.1em", lineHeight: 1.05, marginTop: 6,
-          }}>
-            {state._llave_arbol.nombre}
-          </div>
-          {state._combate_llave && (
-            <div style={{
-              fontSize: "clamp(0.82rem,1.4vw,1rem)", color: "var(--text)",
-              fontWeight: 700, marginTop: 4,
-            }}>
-              {t("tat.pant.proximo")} ({state._combate_llave.ronda_nombre}):{" "}
-              <span style={{ color: "var(--hong-light)" }}>{state._combate_llave.comp1.nombre}</span>
-              {" vs "}
-              <span style={{ color: "var(--chung-light)" }}>{state._combate_llave.comp2.nombre}</span>
-            </div>
-          )}
-        </div>
-        <div style={{ flex: 1, overflowY: "auto", padding: "clamp(10px,2vh,24px) clamp(12px,2vw,28px)" }}>
-          {state._llave_arbol.estructura.campeon && (
-            <div style={{ marginBottom: "clamp(14px,3vh,28px)" }}>
-              <PodioLlave estructura={state._llave_arbol.estructura} grande titulo={t("tat.pant.podioFinal")} />
-            </div>
-          )}
-          <BracketTree
-            estructura={state._llave_arbol.estructura}
-            variant="pantalla"
-            destacar={state._combate_llave
-              ? { ronda: state._combate_llave.ronda, partido: state._combate_llave.partido }
-              : null}
-          />
-        </div>
-        <div style={{
-          display: "flex", justifyContent: "space-between", alignItems: "center",
-          padding: "8px 24px", borderTop: "1px solid var(--border)",
-          fontSize: "0.85rem", color: "var(--text-dim)",
-        }}>
-          <Logo fontSize="1.1rem" />
-          <span>{t("camp.tatami")} {tatamiId}</span>
-          <span>
-            <span className={`status-dot ${connected ? "online" : "offline"}`} />
-            {connected ? t("tat.envivo") : t("tat.desconectado")}
-          </span>
-        </div>
-      </div>
-    );
+    return <PantallaLlave state={state} tatamiId={tatamiId} connected={connected} />;
   }
 
   return (
@@ -1625,37 +1561,7 @@ function CombatePantalla({
 
         {/* CENTER */}
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "0 20px" }}>
-          {/* Logo encima del nombre del campeonato — protagonista del centro */}
-          <Logo
-            soloImagen
-            fontSize="clamp(3.2rem, 16vh, 10.5rem)"
-            style={{ marginBottom: 8 }}
-          />
-          {state._campeonato_nombre && (
-            <div style={{
-              fontSize: "clamp(0.75rem,1.2vw,0.9rem)", color: "var(--text-muted)",
-              fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.14em",
-              marginBottom: 4,
-            }}>
-              {state._campeonato_nombre}
-            </div>
-          )}
-          <div style={{
-            fontSize: "clamp(2rem,4vw,3.5rem)", fontFamily: "var(--font-display)",
-            color: "var(--gold)", letterSpacing: "0.15em", marginBottom: 4,
-            lineHeight: 1
-          }}>
-            {t("tat.tatamiMayus")} {tatamiId}
-          </div>
-          {typeof state._num_combate === "number" && state._num_combate > 0 && (
-            <div style={{
-              fontSize: "clamp(0.78rem,1.4vw,1rem)", fontWeight: 800,
-              color: "var(--text-muted)", textTransform: "uppercase",
-              letterSpacing: "0.18em", marginBottom: 10,
-            }}>
-              {t("tat.combateNumPant", { n: state._num_combate })}
-            </div>
-          )}
+          <CabeceraPantalla state={state} tatamiId={tatamiId} />
           <div className={`crono-display ${cronoClass}`} style={{ fontSize: "clamp(2.5rem,7vw,6rem)" }}>
             {formatTime(state.segundos)}
           </div>
@@ -1703,57 +1609,9 @@ function CombatePantalla({
         </div>
       </div>
 
-      {/* Próximos combates de la llave (para que se vayan preparando) */}
-      {(state._proximos_llave?.length ?? 0) > 0 && (
-        <div style={{
-          display: "flex", gap: "clamp(10px,2vw,24px)", alignItems: "center",
-          justifyContent: "center", flexWrap: "wrap", padding: "7px 16px",
-          borderTop: "1px solid var(--border)",
-          fontSize: "clamp(0.8rem,1.4vw,1rem)",
-        }}>
-          <span style={{ color: "var(--gold)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.12em" }}>
-            {t("tat.pant.proximos")}
-          </span>
-          {state._proximos_llave!.map((p, i) => (
-            <span key={`${p.comp1}-${p.comp2}-${i}`} style={{ color: "var(--text-muted)", whiteSpace: "nowrap" }}>
-              <span style={{ color: "var(--hong-light)", fontWeight: 700 }}>{p.comp1}</span>
-              {" vs "}
-              <span style={{ color: "var(--chung-light)", fontWeight: 700 }}>{p.comp2}</span>
-              <span style={{ color: "var(--text-dim)" }}> ({p.ronda_nombre})</span>
-            </span>
-          ))}
-        </div>
-      )}
+      <ProximosLlave proximos={state._proximos_llave} />
 
-      {/* Footer */}
-      <div style={{
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        padding: "8px 24px", borderTop: "1px solid var(--border)",
-        fontSize: "0.85rem", color: "var(--text-dim)",
-      }}>
-        <Logo fontSize="1.1rem" />
-        <span>{t("camp.tatami")} {tatamiId}</span>
-        <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <button
-            type="button"
-            onClick={toggleSound}
-            title={soundOn ? t("tat.pant.sonidoOnTitle") : t("tat.pant.sonidoOffTitle")}
-            style={{
-              background: "none", border: "1px solid var(--border)",
-              borderRadius: "var(--radius-sm)", padding: "3px 10px",
-              color: soundOn ? "var(--gold)" : "var(--text-dim)",
-              cursor: "pointer", fontSize: "0.82rem", fontFamily: "var(--font-body)",
-              fontWeight: 700,
-            }}
-          >
-            {soundOn ? t("tat.pant.sonidoOn") : t("tat.pant.sonidoOff")}
-          </button>
-          <span>
-            <span className={`status-dot ${connected ? "online" : "offline"}`} />
-            {connected ? t("tat.envivo") : t("tat.desconectado")}
-          </span>
-        </span>
-      </div>
+      <PiePantalla tatamiId={tatamiId} connected={connected} sonido={[soundOn, toggleSound]} />
     </div>
   );
 }
@@ -1762,47 +1620,18 @@ function CombatePantalla({
 // COMBATE — Juez Esquina (botones VERTICALES, solo sus puntos)
 // ══════════════════════════════════════════════════════════════════════════════
 function CombateJuez({
-  state, rol, enviarEvento, pendingEvents, connected, onFlash, registroResuelto,
+  state, reglas, rol, enviarEvento, pendingEvents, connected, onFlash, registroResuelto,
 }: {
-  state: CombateState; rol: string;
+  state: CombateState; reglas: CombatePorPuntos; rol: string;
   enviarEvento: (accion: string, datos?: Record<string, unknown>) => void;
   pendingEvents: number; connected: boolean;
   onFlash: (ico: string, txt: string) => void;
   registroResuelto?: { rol: string; aplicado: boolean; n: number } | null;
 }) {
   const { t, idioma } = useI18n();
-  const { jueces, puntos_esquina: puntos } = reglamento(state.reglamento).combate;
+  const { jueces, puntos_esquina: puntos } = reglas;
   const miPuntaje = state.jueces?.[rol] || { hong: 0, chung: 0 };
-  const params = useParams();
-  const offline = useRegistroOffline(`dinamyt_offline_${params.id}_${rol}`);
-
-  // Al RECONECTAR, el registro local se envía SOLO a la mesa como propuesta:
-  // el Juez Central lo aplica o lo descarta (adiós al reingreso manual).
-  const propuestoRef = useRef(false);
-  useEffect(() => {
-    if (!connected) { propuestoRef.current = false; return; }
-    if (propuestoRef.current) return;
-    const puntos = offline.entradas.filter((e) => e.color && (e.pts || 0) > 0);
-    if (puntos.length === 0) return;
-    propuestoRef.current = true;
-    enviarEvento("proponer_registro_local", { entradas: puntos });
-    onFlash("📤", t("tat.flash.registroEnviado"));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connected, offline.entradas.length]);
-
-  // La mesa resolvió mi registro: limpiar la libreta local y avisar
-  const ultimoResueltoRef = useRef(0);
-  useEffect(() => {
-    if (!registroResuelto || registroResuelto.rol !== rol) return;
-    if (registroResuelto.n === ultimoResueltoRef.current) return;
-    ultimoResueltoRef.current = registroResuelto.n;
-    offline.limpiar();
-    onFlash(
-      registroResuelto.aplicado ? "✅" : "🗑",
-      registroResuelto.aplicado ? t("tat.flash.mesaAplico") : t("tat.flash.mesaDescarto"),
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [registroResuelto]);
+  const offline = useLibretaDeJuez({ rol, connected, enviarEvento, onFlash, registroResuelto });
   const nombresListos = competidoresConNombre(state);
   // Bloqueado con ganador declarado, punto de oro en espera o alerta de
   // superioridad abierta (el combate queda en pausa hasta que el JC la cierre).
@@ -1834,18 +1663,7 @@ function CombateJuez({
     enviarEvento("punto_juez", { juez: rol, color, pts, nombre: label });
   }
 
-  if (rolInactivo) {
-    return (
-      <div style={{ padding: 40, textAlign: "center", color: "var(--text-dim)" }}>
-        <p style={{ fontSize: "1.4rem", marginBottom: 8 }}>
-          {t("tat.juez.noParticipa", { rol: rol.toUpperCase() })}
-        </p>
-        <p style={{ fontSize: "0.9rem" }}>
-          {t("tat.juez.noParticipaDesc", { n: state.numJueces })}
-        </p>
-      </div>
-    );
-  }
+  if (rolInactivo) return <JuezSinSitio rol={rol} jueces={state.numJueces} />;
 
   return (
     <div style={{ maxWidth: 520, margin: "0 auto", padding: "12px 14px", minHeight: "calc(100dvh - 48px)", display: "flex", flexDirection: "column" }}>
@@ -2002,245 +1820,14 @@ function CombateJuez({
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// ══════════════════════════════════════════════════════════════════════════════
-// REGISTRO LOCAL SIN CONEXIÓN
-// Si se va el internet, cada juez sigue puntuando en su dispositivo: las
-// anotaciones se guardan en localStorage (sobreviven recargas) y al final se
-// muestran a la mesa de control, que suma manualmente y el JC da el ganador.
-// ══════════════════════════════════════════════════════════════════════════════
-interface EntradaOffline {
-  ts: number;
-  etiqueta: string;
-  color?: "hong" | "chung";
-  pts?: number;
-}
-
-function useRegistroOffline(clave: string) {
-  const [entradas, setEntradas] = useState<EntradaOffline[]>([]);
-
-  // Carga al montar (en efecto y no en el inicializador para no romper la
-  // hidratación de SSR, donde localStorage no existe).
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(clave);
-      if (raw) setEntradas(JSON.parse(raw));
-    } catch { /* almacenamiento no disponible: el registro vive solo en memoria */ }
-  }, [clave]);
-
-  // Actualización funcional + escritura inmediata: sin closures viejos, cada
-  // cambio queda en localStorage al instante (sobrevive recargas y salidas).
-  function persistir(transformar: (prev: EntradaOffline[]) => EntradaOffline[]) {
-    setEntradas((prev) => {
-      const siguientes = transformar(prev);
-      try { localStorage.setItem(clave, JSON.stringify(siguientes)); } catch { /* */ }
-      return siguientes;
-    });
-  }
-
-  return {
-    entradas,
-    agregar: (e: Omit<EntradaOffline, "ts">) =>
-      persistir((prev) => [...prev, { ...e, ts: Date.now() }]),
-    deshacer: () => persistir((prev) => prev.slice(0, -1)),
-    limpiar: () => persistir(() => []),
-  };
-}
-
-function PanelRegistroOffline({
-  conectado, entradas, onDeshacer, onLimpiar, descripcion, modo = "completo",
-}: {
-  conectado: boolean;
-  entradas: EntradaOffline[];
-  onDeshacer: () => void;
-  onLimpiar: () => void;
-  descripcion: string;
-  /**
-   * "resumen": solo aviso + marcador local (va arriba, no estorba).
-   * "detalle": lista de anotaciones + deshacer/borrar (va abajo).
-   * "completo": ambos.
-   */
-  modo?: "completo" | "resumen" | "detalle";
-}) {
-  const { t } = useI18n();
-  const [confirmandoBorrado, setConfirmandoBorrado] = useState(false);
-  // Visible mientras no haya conexión, o mientras quede un registro pendiente
-  // de conciliar con la mesa después de reconectar.
-  if (conectado && entradas.length === 0) return null;
-  if (modo === "detalle" && entradas.length === 0) return null;
-
-  const verResumen = modo !== "detalle";
-  const verDetalle = modo !== "resumen";
-  const totalHong = entradas.filter((e) => e.color === "hong").reduce((s, e) => s + (e.pts || 0), 0);
-  const totalChung = entradas.filter((e) => e.color === "chung").reduce((s, e) => s + (e.pts || 0), 0);
-  const hayPuntos = entradas.some((e) => e.color);
-  const hora = (ts: number) =>
-    new Date(ts).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
-  return (
-    <div style={{
-      marginBottom: 10, padding: "12px 14px", borderRadius: "var(--radius)",
-      border: `2px solid ${conectado ? "var(--gold)" : "var(--red-alert)"}`,
-      background: conectado ? "rgba(212,175,55,0.08)" : "rgba(232,0,42,0.08)",
-    }}>
-      {verResumen ? (
-        <>
-          <div style={{
-            fontWeight: 800, fontSize: "0.9rem", letterSpacing: "0.06em", textTransform: "uppercase",
-            color: conectado ? "var(--gold)" : "var(--red-alert)", marginBottom: 6,
-          }}>
-            {conectado ? t("tat.off.pendiente") : t("tat.off.sinConexion")}
-          </div>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.875rem", marginBottom: hayPuntos ? 10 : 0 }}>
-            {descripcion}
-          </p>
-          {hayPuntos && (
-            <div style={{ display: "flex", gap: 16, justifyContent: "center" }}>
-              <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: "0.75rem", color: "var(--hong-light)", fontWeight: 800 }}>HONG</div>
-                <div style={{ fontFamily: "var(--font-display)", fontSize: "2rem", color: "var(--hong-vivid)" }}>
-                  {totalHong}
-                </div>
-              </div>
-              <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: "0.75rem", color: "var(--chung-light)", fontWeight: 800 }}>CHUNG</div>
-                <div style={{ fontFamily: "var(--font-display)", fontSize: "2rem", color: "var(--chung-vivid)" }}>
-                  {totalChung}
-                </div>
-              </div>
-            </div>
-          )}
-        </>
-      ) : (
-        <div style={{
-          fontWeight: 800, fontSize: "0.88rem", letterSpacing: "0.06em", textTransform: "uppercase",
-          color: conectado ? "var(--gold)" : "var(--red-alert)", marginBottom: 8,
-        }}>
-          {t("tat.off.registro", { n: entradas.length })}
-        </div>
-      )}
-
-      {verDetalle && entradas.length > 0 && (
-        <>
-          <div style={{ maxHeight: 160, overflowY: "auto", margin: "10px 0", display: "flex", flexDirection: "column", gap: 2 }}>
-            {[...entradas].reverse().map((e) => (
-              <div key={e.ts} style={{ fontSize: "0.85rem", color: "var(--text-muted)", display: "flex", gap: 8 }}>
-                <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-dim)" }}>{hora(e.ts)}</span>
-                {e.color && (
-                  <span style={{ color: e.color === "hong" ? "var(--hong-light)" : "var(--chung-light)", fontWeight: 700 }}>
-                    {e.color === "hong" ? "HONG" : "CHUNG"}
-                  </span>
-                )}
-                <span>{e.etiqueta}</span>
-              </div>
-            ))}
-          </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button className="btn btn-sm" onClick={onDeshacer}>{t("tat.off.deshacerUltimo")}</button>
-            {confirmandoBorrado ? (
-              <>
-                <button className="btn btn-sm btn-danger" onClick={() => { onLimpiar(); setConfirmandoBorrado(false); }}>
-                  {t("tat.off.siBorrar")}
-                </button>
-                <button className="btn btn-sm" onClick={() => setConfirmandoBorrado(false)}>{t("comun.cancelar")}</button>
-              </>
-            ) : (
-              <button className="btn btn-sm btn-danger" onClick={() => setConfirmandoBorrado(true)}>
-                {t("tat.off.borrar")}
-              </button>
-            )}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-// Inputs de nombres con estado local + debounce. El estado del combate vive en
-// el servidor, pero atar el value del input al eco del socket hace que cada
-// tecla espere el viaje de ida y vuelta: con latencia real se traga letras.
-// Aquí la letra aparece al instante y el envío se agrupa (pausa de 500 ms o blur).
-function NombresCombate({ nombreHong, nombreChung, enviarEvento, disabled }: {
-  nombreHong: string;
-  nombreChung: string;
-  enviarEvento: (accion: string, datos?: Record<string, unknown>) => void;
-  disabled?: boolean;
-}) {
-  const { t } = useI18n();
-  const aDraft = (v: string, def: string) => (v === def ? "" : v);
-  const [hong, setHong] = useState(() => aDraft(nombreHong, "Hong"));
-  const [chung, setChung] = useState(() => aDraft(nombreChung, "Chung"));
-  const editandoRef = useRef(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const draftsRef = useRef({ hong, chung });
-  draftsRef.current = { hong, chung };
-  const serverRef = useRef({ nombreHong, nombreChung });
-  serverRef.current = { nombreHong, nombreChung };
-
-  // Adoptar cambios del servidor solo cuando no se está escribiendo
-  // (ej. otra pantalla activa una llave y los nombres llegan solos)
-  useEffect(() => {
-    if (!editandoRef.current) {
-      setHong(aDraft(nombreHong, "Hong"));
-      setChung(aDraft(nombreChung, "Chung"));
-    }
-  }, [nombreHong, nombreChung]);
-
-  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
-
-  const commit = () => {
-    const payload = {
-      nombreHong: draftsRef.current.hong || "Hong",
-      nombreChung: draftsRef.current.chung || "Chung",
-    };
-    if (payload.nombreHong === serverRef.current.nombreHong &&
-        payload.nombreChung === serverRef.current.nombreChung) return;
-    enviarEvento("nombres", payload);
-  };
-
-  const programarCommit = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(commit, 500);
-  };
-
-  const onBlur = () => {
-    editandoRef.current = false;
-    if (timerRef.current) clearTimeout(timerRef.current);
-    commit();
-  };
-
-  return (
-    <div className="grid-2" style={{ marginBottom: 10 }}>
-      <input className="input" placeholder={t("tat.jc.nombreHong")} value={hong}
-        disabled={disabled}
-        onFocus={() => { editandoRef.current = true; }}
-        onBlur={onBlur}
-        onChange={(e) => { setHong(e.target.value); programarCommit(); }}
-        style={{
-          borderColor: !hong ? "var(--hong-border)" : "var(--green-border)",
-          textAlign: "center", fontWeight: 700, color: "var(--hong-light)",
-          opacity: disabled ? 0.6 : 1,
-        }} />
-      <input className="input" placeholder={t("tat.jc.nombreChung")} value={chung}
-        disabled={disabled}
-        onFocus={() => { editandoRef.current = true; }}
-        onBlur={onBlur}
-        onChange={(e) => { setChung(e.target.value); programarCommit(); }}
-        style={{
-          borderColor: !chung ? "var(--chung-border)" : "var(--green-border)",
-          textAlign: "center", fontWeight: 700, color: "var(--chung-light)",
-          opacity: disabled ? 0.6 : 1,
-        }} />
-    </div>
-  );
-}
-
 // COMBATE — Juez Central (Arbitro)
 // ══════════════════════════════════════════════════════════════════════════════
 function CombateArbitro({
-  state, enviarEvento, tatamiDbId, connected,
+  state, reglas, enviarEvento, tatamiDbId, connected,
   onFlash, onFaltaFlash, onShowConfirm, broadcast
 }: {
   state: CombateState;
+  reglas: CombatePorPuntos;
   enviarEvento: (accion: string, datos?: Record<string, unknown>) => void;
   tatamiId: string;
   tatamiDbId: string;
@@ -2251,13 +1838,14 @@ function CombateArbitro({
   broadcast: (data: Record<string, unknown>) => void;
 }) {
   const { t, idioma } = useI18n();
-  const { jueces, duraciones, rondas, puntos_central: puntos, faltas } = reglamento(state.reglamento).combate;
+  const { jueces, duraciones, rondas, puntos_central: puntos, faltas } = reglas;
   const totalHong = marcadorDisplay(state, "hong");
   const totalChung = marcadorDisplay(state, "chung");
   // El VALOR del motivo es canónico (en español): viaja al servidor y queda
   // en reportes. Solo la etiqueta visible del <option> se traduce.
   const [motivoDq, setMotivoDq] = useState("No presentación");
   const offline = useRegistroOffline(`dinamyt_offline_${tatamiDbId}_arbitro`);
+  const cierre = useCierre({ enviarEvento, onFlash, onShowConfirm });
   const nombresListos = competidoresConNombre(state);
   // Con ganador declarado el combate está cerrado: se bloquea todo lo que
   // altere marcador o cronómetro. Solo quedan NUEVO COMBATE (guardar) y REINICIO TOTAL.
@@ -2415,30 +2003,6 @@ function CombateArbitro({
     });
   }
 
-  function handleNuevoCombate() {
-    onShowConfirm({
-      titulo: t("tat.jc.guardarNuevo.titulo"),
-      mensaje: t("tat.jc.guardarNuevo.mensaje"),
-      tipo: "advertencia",
-      confirmLabel: t("tat.guardarNuevoLabel"),
-      cancelLabel: t("comun.cancelar"),
-      onConfirm: () => {
-        onFlash("📁", t("tat.flash.combateGuardado"));
-        enviarEvento("nuevo_combate");
-      },
-    });
-  }
-
-  function handleReset() {
-    onShowConfirm({
-      titulo: t("tat.jc.reiniciarMarcador.titulo"),
-      mensaje: t("tat.jc.reiniciarMarcador.mensaje"),
-      tipo: "peligro",
-      confirmLabel: t("tat.reiniciarLabel"),
-      onConfirm: () => enviarEvento("reset"),
-    });
-  }
-
   return (
     <div style={{ maxWidth: 780, margin: "0 auto", padding: "10px 14px", position: "relative" }}>
       {state.oroPendienteAprobacion && (
@@ -2502,68 +2066,7 @@ function CombateArbitro({
           : t("tat.jc.offDesc")}
       />
 
-      {/* Registros locales de jueces de esquina esperando resolución */}
-      {state._propuestas_local && Object.keys(state._propuestas_local).length > 0 && (
-        <div className="card" style={{ marginBottom: 10, borderColor: "var(--orange)", padding: "10px 14px" }}>
-          <div className="card-title" style={{ color: "var(--orange)" }}>
-            {t("tat.jc.propuestas.titulo")}
-          </div>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.82rem", marginBottom: 8 }}>
-            {t("tat.jc.propuestas.desc")}
-          </p>
-          {Object.entries(state._propuestas_local).map(([rolJuez, prop]) => (
-            <div key={rolJuez} style={{ marginBottom: 8, paddingBottom: 8, borderBottom: "1px solid var(--border)" }}>
-              <div style={{ fontWeight: 800, fontSize: "0.9rem", marginBottom: 4 }}>
-                {rolJuez.toUpperCase()}{prop.nombre ? ` · ${prop.nombre}` : ""} — {prop.entradas.length} {t("tat.jc.propuestas.anotaciones")}
-              </div>
-              <div style={{ maxHeight: 96, overflowY: "auto", fontSize: "0.82rem", color: "var(--text-muted)", marginBottom: 6 }}>
-                {prop.entradas.map((e, i) => (
-                  <div key={`${e.ts}-${i}`}>
-                    <span style={{ color: e.color === "hong" ? "var(--hong-light)" : "var(--chung-light)", fontWeight: 700 }}>
-                      {e.color === "hong" ? "HONG" : "CHUNG"}
-                    </span>
-                    {" "}{e.etiqueta}
-                    {e.ts ? (
-                      <span style={{ color: "var(--text-dim)" }}>
-                        {" · "}
-                        {new Date(e.ts).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}
-                      </span>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button
-                  className="btn btn-sm btn-primary"
-                  onClick={() => onShowConfirm({
-                    titulo: t("tat.jc.aplicarReg.titulo"),
-                    mensaje: t("tat.jc.aplicarReg.mensaje", { n: prop.entradas.length, rol: rolJuez.toUpperCase() }),
-                    tipo: "advertencia",
-                    confirmLabel: t("tat.jc.aplicarReg.confirmar"),
-                    cancelLabel: t("comun.cancelar"),
-                    onConfirm: () => enviarEvento("resolver_registro_local", { rol: rolJuez, aplicar: true }),
-                  })}
-                >
-                  {t("tat.jc.aplicarBtn")}
-                </button>
-                <button
-                  className="btn btn-sm btn-danger"
-                  onClick={() => onShowConfirm({
-                    titulo: t("tat.jc.descartarReg.titulo"),
-                    mensaje: t("tat.jc.descartarReg.mensaje", { rol: rolJuez.toUpperCase() }),
-                    tipo: "peligro",
-                    confirmLabel: t("tat.jc.descartarReg.confirmar"),
-                    cancelLabel: t("comun.cancelar"),
-                    onConfirm: () => enviarEvento("resolver_registro_local", { rol: rolJuez, aplicar: false }),
-                  })}
-                >
-                  {t("tat.jc.descartarBtn")}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <RegistrosPorResolver state={state} enviarEvento={enviarEvento} onShowConfirm={onShowConfirm} />
 
       {/* Combate cerrado: solo guardar o descartar */}
       {combateCerrado && !state.ganadorPendienteCierre && (
@@ -2756,7 +2259,7 @@ function CombateArbitro({
           disabled={accionesBloqueadas}
           style={{ opacity: accionesBloqueadas ? 0.5 : 1 }}
         >
-          <span className="pts">SUNG</span><span className="label">{t("tat.jc.ganadorHong")}</span>
+          <span className="pts">{reglas.voz_ganador}</span><span className="label">{t("tat.jc.ganadorHong")}</span>
         </button>
         <button
           className="combat-btn chung"
@@ -2764,7 +2267,7 @@ function CombateArbitro({
           disabled={accionesBloqueadas}
           style={{ opacity: accionesBloqueadas ? 0.5 : 1 }}
         >
-          <span className="pts">SUNG</span><span className="label">{t("tat.jc.ganadorChung")}</span>
+          <span className="pts">{reglas.voz_ganador}</span><span className="label">{t("tat.jc.ganadorChung")}</span>
         </button>
       </div>
 
@@ -2818,121 +2321,25 @@ function CombateArbitro({
       </div>
 
       <div className="grid-2" style={{ marginBottom: 10 }}>
-        <button className="btn btn-primary" onClick={handleNuevoCombate} disabled={cierreBloqueado} style={{ opacity: cierreBloqueado ? 0.5 : 1 }}>
+        <button className="btn btn-primary" onClick={cierre.guardar} disabled={cierreBloqueado} style={{ opacity: cierreBloqueado ? 0.5 : 1 }}>
           {t("tat.guardarNuevoBtn")}
         </button>
-        <button className="btn btn-danger" onClick={handleReset} disabled={cierreBloqueado} style={{ opacity: cierreBloqueado ? 0.5 : 1 }}>
+        <button className="btn btn-danger" onClick={cierre.reiniciar} disabled={cierreBloqueado} style={{ opacity: cierreBloqueado ? 0.5 : 1 }}>
           {t("tat.jc.reinicioTotal")}
         </button>
       </div>
 
-      {/* Historial de puntos: anular una entrada ESPECÍFICA (no solo la última) */}
-      {state.historial && state.historial.filter((h) => !h.esDecision).length > 0 && (
-        <PanelColapsable
-          titulo={t("tat.jc.historial.titulo")}
-          icono="⛔"
-          acento="rojo"
-          badge={String(state.historial.filter((h) => !h.esDecision).length)}
-        >
-          <div style={{ maxHeight: 240, overflowY: "auto", marginTop: 6, display: "flex", flexDirection: "column", gap: 2 }}>
-            {[...state.historial].reverse().filter((h) => !h.esDecision).map((h) => {
-              const idx = state.historial.indexOf(h);
-              const hora = h.momento
-                ? new Date(h.momento).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })
-                : "—";
-              return (
-                <div
-                  key={`${h.momento || "h"}-${idx}`}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem",
-                    padding: "3px 0", borderBottom: "1px solid var(--border)",
-                  }}
-                >
-                  <span style={{ fontFamily: "var(--font-mono)", color: "var(--text-dim)", flexShrink: 0, fontSize: "0.78rem" }}>
-                    {hora}
-                  </span>
-                  <span style={{ color: h.color === "hong" ? "var(--hong-light)" : "var(--chung-light)", fontWeight: 700, flexShrink: 0 }}>
-                    {h.color === "hong" ? "HONG" : "CHUNG"}
-                  </span>
-                  <span style={{ flex: 1, minWidth: 0, color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {h.pts > 0 ? `+${h.pts}` : h.pts} {h.nombre} · {h.juez_asignacion || h.juez.toUpperCase()}
-                  </span>
-                  <button
-                    className="btn btn-sm btn-danger"
-                    style={{ padding: "2px 8px", minHeight: 26, fontSize: "0.78rem", flexShrink: 0, opacity: accionesBloqueadas ? 0.5 : 1 }}
-                    disabled={accionesBloqueadas}
-                    onClick={() => onShowConfirm({
-                      titulo: t("tat.jc.anular.titulo"),
-                      mensaje: t("tat.jc.anular.mensaje", {
-                        punto: h.nombre,
-                        pts: h.pts > 0 ? `+${h.pts}` : h.pts,
-                        juez: (h.juez_asignacion || h.juez).toString().toUpperCase(),
-                        nombre: h.color === "hong" ? state.nombreHong : state.nombreChung,
-                      }),
-                      tipo: "peligro",
-                      confirmLabel: t("tat.jc.anular.confirmar"),
-                      cancelLabel: t("comun.cancelar"),
-                      onConfirm: () => enviarEvento("anular_entrada", {
-                        idx,
-                        firma: { juez: h.juez, color: h.color, pts: h.pts, momento: h.momento },
-                      }),
-                    })}
-                  >
-                    {t("tat.jc.anularBtn")}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-          <p style={{ color: "var(--text-dim)", fontSize: "0.78rem", marginTop: 6 }}>
-            {t("tat.jc.historial.nota")}
-          </p>
-        </PanelColapsable>
-      )}
+      <HistorialAnulable
+        state={state}
+        entradas={state.historial}
+        titulo={t("tat.jc.historial.titulo")}
+        nota={t("tat.jc.historial.nota")}
+        bloqueado={accionesBloqueadas}
+        enviarEvento={enviarEvento}
+        onShowConfirm={onShowConfirm}
+      />
 
-      {/* Log completo del combate (de inicio a fin): hora real de cada
-          acción + tiempo del cronómetro en ese momento (⏱ corriendo,
-          ⏸ en pausa) para que los jueces ubiquen la acción en el reloj. */}
-      {state.log && state.log.length > 0 && (
-        <PanelColapsable titulo={t("tat.jc.log.titulo")} icono="📜" badge={String(state.log.length)}>
-          <div style={{ maxHeight: 280, overflowY: "auto", fontSize: "0.84rem", marginTop: 6 }}>
-            {state.log.map((l, i) => (
-              <div
-                key={`${l.ts}-${i}`}
-                style={{
-                  padding: "3px 0", borderBottom: "1px solid var(--border)",
-                  display: "flex", gap: 8, alignItems: "baseline",
-                  color: l.color === "hong" ? "var(--hong-light)"
-                    : l.color === "chung" ? "var(--chung-light)"
-                    : "var(--text-muted)",
-                }}
-              >
-                <span style={{
-                  fontFamily: "var(--font-mono)", color: "var(--text-dim)",
-                  flexShrink: 0, fontSize: "0.78rem",
-                }}>
-                  {new Date(l.ts).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}
-                </span>
-                {typeof l.crono === "number" && (
-                  <span
-                    title={l.cronoActivo ? t("tat.jc.cronoCorriendo") : t("tat.jc.cronoPausa")}
-                    style={{
-                      fontFamily: "var(--font-mono)", flexShrink: 0, fontSize: "0.78rem",
-                      color: l.cronoActivo ? "var(--green)" : "var(--text-dim)",
-                    }}
-                  >
-                    {l.cronoActivo ? "⏱" : "⏸"} {formatTime(l.crono)}
-                  </span>
-                )}
-                <span>{l.txt}</span>
-              </div>
-            ))}
-          </div>
-          <p style={{ color: "var(--text-dim)", fontSize: "0.78rem", marginTop: 6 }}>
-            {t("tat.jc.log.nota")}
-          </p>
-        </PanelColapsable>
-      )}
+      <RegistroCombate log={state.log} />
 
       {/* Detalle del registro local del JC: al final para no estorbar */}
       <div style={{ marginTop: 10 }}>
@@ -2953,7 +2360,7 @@ function CombateArbitro({
 // MAIN PAGE
 // ══════════════════════════════════════════════════════════════════════════════
 function TatamiContent() {
-  const { t } = useI18n();
+  const { t, idioma } = useI18n();
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
@@ -3001,10 +2408,12 @@ function TatamiContent() {
   // Descalificación: también vive en el ESTADO. La ven todos hasta que el Juez
   // Central la cierra, y entonces queda a la vista el ganador.
   useEffect(() => {
-    if (state.derrotaData) alertSystem.showDerrota(state.derrotaData);
-    else alertSystem.clearDerrota();
+    if (state.derrotaData) {
+      const { perdedor, razon } = state.derrotaData;
+      alertSystem.showDerrota({ perdedor, razon: decisionDe(state, idioma) ?? razon });
+    } else alertSystem.clearDerrota();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.derrotaData]);
+  }, [state.derrotaData, idioma]);
 
   useEffect(() => {
     if (socketAlerts.rechazo) {
@@ -3030,7 +2439,15 @@ function TatamiContent() {
     ? (isFiguras(anyState) ? "figuras" : "combate")
     : (categoriaGuardada === "figuras" ? "figuras" : "combate");
   const catActiva = offline && catOffline ? catOffline : catServidor;
-  const esFiguras = catActiva === "figuras";
+  // Con qué se compite. Si el servidor no ha llegado a decirlo, lo último de este tatami.
+  const { id: idReglamento, combate: reglas, figuras } =
+    hasServerState ? reglamento(state.reglamento) : recordado(tatamiId);
+  const esFiguras = Boolean(figuras) && catActiva === "figuras";
+  // El estado de un combate por rondas tiene otra forma.
+  const porRondas = "sistema" in reglas;
+  const rondas = porRondas && !hasServerState
+    ? sinServidor(idReglamento, reglas)
+    : state as CombateComun as RondasState;
   const nombreCategoria = anyState._nombre_categoria || (isFiguras(anyState) ? anyState.nombre_categoria : "") || t("tat.figuras");
   // Número visible del tatami dentro de su campeonato (no el ID interno)
   const tatamiLabel = String(anyState._tatami_numero ?? tatamiId);
@@ -3041,9 +2458,10 @@ function TatamiContent() {
       try {
         localStorage.setItem(`dinamyt_categoria_${tatamiId}`, isFiguras(anyState) ? "figuras" : "combate");
       } catch { /* */ }
+      recordar(idReglamento, tatamiId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasServerState, categoria, tatamiId]);
+  }, [hasServerState, categoria, tatamiId, idReglamento]);
 
   const isArbitro = rol === "arbitro";
   const isPantalla = rol === "pantalla";
@@ -3057,7 +2475,8 @@ function TatamiContent() {
       alertSystem.showGanador({
         nombre: state.ganadorPendienteNombre,
         color: state.ganadorPendienteColor,
-        motivo: state.ganadorPendienteMotivo,
+        voz: reglas.voz_ganador,
+        motivo: decisionDe(state, idioma) ?? state.ganadorPendienteMotivo,
       });
     } else if (!state.ganadorPendienteCierre) {
       alertSystem.clearGanador();
@@ -3067,6 +2486,7 @@ function TatamiContent() {
     state.ganadorPendienteNombre,
     state.ganadorPendienteColor,
     state.ganadorPendienteMotivo,
+    idioma,
   ]);
 
   // Auth check
@@ -3248,11 +2668,14 @@ function TatamiContent() {
         />
         {esFiguras
           ? <FigurasPantalla state={anyState as FigurasState} tatamiId={tatamiLabel} />
-          : <CombatePantalla
-              state={state}
-              tatamiId={tatamiLabel}
-              connected={connected}
-            />
+          : porRondas
+            ? <RondasPantalla state={rondas} reglas={reglas} tatamiId={tatamiLabel} connected={connected} />
+            : <CombatePantalla
+                state={state}
+                reglas={reglas}
+                tatamiId={tatamiLabel}
+                connected={connected}
+              />
         }
         {/* Sin sesión no hay menú global: controles propios de tema e idioma */}
         <PublicControls />
@@ -3310,7 +2733,7 @@ function TatamiContent() {
           )}
           {/* El selector online de categoría se oculta sin conexión:
               en offline manda el selector local de la barra roja */}
-          {isArbitro && !offline && <CatSelector current={categoria} onSelect={handleChangeCategoria} figurasLabel={nombreCategoria} />}
+          {isArbitro && !offline && figuras && <CatSelector current={categoria} onSelect={handleChangeCategoria} figurasLabel={nombreCategoria} />}
           {!isArbitro && (
             <span style={{ fontSize: "0.8rem", color: "var(--text-dim)", textTransform: "uppercase", letterSpacing: "0.1em" }}>
               {categoria === "figuras" ? t("tat.figuras") : t("tat.combate")} · {rol.toUpperCase()}
@@ -3447,44 +2870,71 @@ function TatamiContent() {
             background: "rgba(232,0,42,0.08)", borderBottom: "1px solid var(--red-alert)",
           }}>
             <span style={{ color: "var(--red-alert)", fontWeight: 800, fontSize: "0.85rem", letterSpacing: "0.06em", textAlign: "center" }}>
-              {t("tat.offSelector")}
+              {t(figuras ? "tat.offSelector" : "tat.off.sinConexion")}
             </span>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button
-                className={`btn btn-sm ${!esFiguras ? "btn-primary" : ""}`}
-                onClick={() => setCatOffline("combate")}
-              >
-                {t("tat.combate")}
-              </button>
-              <button
-                className={`btn btn-sm ${esFiguras ? "btn-primary" : ""}`}
-                onClick={() => setCatOffline("figuras")}
-              >
-                {t("tat.figuras")}
-              </button>
-            </div>
+            {figuras && (
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  className={`btn btn-sm ${!esFiguras ? "btn-primary" : ""}`}
+                  onClick={() => setCatOffline("combate")}
+                >
+                  {t("tat.combate")}
+                </button>
+                <button
+                  className={`btn btn-sm ${esFiguras ? "btn-primary" : ""}`}
+                  onClick={() => setCatOffline("figuras")}
+                >
+                  {t("tat.figuras")}
+                </button>
+              </div>
+            )}
             <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", textAlign: "center", margin: 0, maxWidth: 420 }}>
               {t("tat.offSelectorNota")}
             </p>
           </div>
         )}
 
-        {esFiguras ? (
+        {figuras && esFiguras ? (
           !isArbitro
-            ? <FigurasJuez state={anyState as FigurasState} enviarEvento={enviarEvento} juezId={rol} connected={connected} />
+            ? <FigurasJuez state={anyState as FigurasState} figuras={figuras} enviarEvento={enviarEvento} juezId={rol} connected={connected} />
             : offline
               ? <LibretaFigurasArbitro tatamiDbId={tatamiId} />
               : <FigurasArbitro
                   state={anyState as FigurasState}
+                  figuras={figuras}
                   enviarEvento={enviarEvento}
                   tatamiId={tatamiLabel}
                   tatamiDbId={tatamiId}
                   onShowConfirm={alertSystem.showConfirm}
                 />
+        ) : porRondas ? (
+          isArbitro
+            ? <RondasArbitro
+                state={rondas}
+                reglas={reglas}
+                enviarEvento={enviarEvento}
+                tatamiDbId={tatamiId}
+                connected={connected}
+                onFlash={alertSystem.showFlash}
+                onFaltaFlash={alertSystem.showFaltaFlash}
+                onShowConfirm={alertSystem.showConfirm}
+                broadcast={broadcast}
+              />
+            : <RondasJuez
+                state={rondas}
+                reglas={reglas}
+                rol={rol}
+                enviarEvento={enviarEvento}
+                pendingEvents={pendingEvents}
+                connected={connected}
+                onFlash={alertSystem.showFlash}
+                registroResuelto={registroResuelto}
+              />
         ) : (
           isArbitro
             ? <CombateArbitro
                 state={state}
+                reglas={reglas}
                 enviarEvento={enviarEvento}
                 tatamiId={tatamiLabel}
                 tatamiDbId={tatamiId}
@@ -3496,6 +2946,7 @@ function TatamiContent() {
               />
             : <CombateJuez
                 state={state}
+                reglas={reglas}
                 rol={rol}
                 enviarEvento={enviarEvento}
                 pendingEvents={pendingEvents}

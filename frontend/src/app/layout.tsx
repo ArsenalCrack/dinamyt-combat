@@ -55,7 +55,7 @@ export const metadata: Metadata = {
    * Esta forma ya era la de Membresías; ahora es la de las cuatro.
    */
   title: "Campeonatos · DINAMYT",
-  description: "Sistema profesional de gestion y puntuacion de competencias de Hapkido en tiempo real. Combate, Figuras y mas.",
+  description: "Gestión y puntuación en vivo de campeonatos de artes marciales.",
 };
 
 export default function RootLayout({

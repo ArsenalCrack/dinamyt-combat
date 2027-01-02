@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Logo from "@/components/Logo";
 import { useI18n } from "@/lib/i18n";
 
@@ -20,6 +20,8 @@ export interface FaltaFlashData {
 export interface GanadorData {
   nombre: string;
   color: "hong" | "chung";
+  /** Lo que se dice al proclamarlo, según el reglamento. */
+  voz: string;
   motivo?: string;
 }
 
@@ -338,6 +340,8 @@ function GanadorOverlay({
   canClose: boolean;
 }) {
   const { t } = useI18n();
+  const fondo = useRef<HTMLDivElement>(null);
+  const cartel = useRef<HTMLDivElement>(null);
   const colorMap = {
     hong: "var(--hong-vivid)",
     chung: "var(--chung-vivid)",
@@ -347,8 +351,26 @@ function GanadorOverlay({
     chung: "rgba(0, 85, 255, 0.5)",
   };
 
+  // Un nombre de tres o cuatro palabras sacaba de la pantalla el trofeo y el
+  // motivo. La letra se achica solo entonces: si cabe, es la de siempre.
+  useLayoutEffect(() => {
+    const ajustar = () => {
+      const f = fondo.current;
+      const c = cartel.current;
+      if (!f || !c) return;
+      for (let letra = 1; letra > 0.3; letra -= 0.05) {
+        c.style.setProperty("--letra", String(letra));
+        if (c.offsetHeight <= f.clientHeight && c.offsetWidth <= f.clientWidth) return;
+      }
+    };
+    ajustar();
+    window.addEventListener("resize", ajustar);
+    return () => window.removeEventListener("resize", ajustar);
+  }, [data.nombre, data.motivo, isPantalla]);
+
   return (
     <div
+      ref={fondo}
       style={{
         position: "fixed",
         inset: 0,
@@ -363,6 +385,7 @@ function GanadorOverlay({
       }}
     >
       <div
+        ref={cartel}
         style={{
           textAlign: "center",
           animation: "ganador-entrada 0.5s cubic-bezier(.17,.67,.35,1.4)",
@@ -384,12 +407,12 @@ function GanadorOverlay({
             margin: "8px 0",
           }}
         >
-          SUNG
+          {data.voz}
         </div>
         <div
           style={{
             fontFamily: "var(--font-display)",
-            fontSize: isPantalla ? "clamp(5rem,18vw,16rem)" : "clamp(3.5rem,10vw,8rem)",
+            fontSize: `calc(${isPantalla ? "clamp(5rem,18vw,16rem)" : "clamp(3.5rem,10vw,8rem)"} * var(--letra, 1))`,
             lineHeight: 0.9,
             color: colorMap[data.color],
             textShadow: `0 0 80px ${glowMap[data.color]}`,

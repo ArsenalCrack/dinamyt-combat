@@ -117,7 +117,9 @@ export default function ReportesCampeonatoPage() {
 
   const [campNombre, setCampNombre] = useState("");
   const [idReglamento, setIdReglamento] = useState<string>();
-  const { rondas } = reglamento(idReglamento).combate;
+  const { combate, figuras } = reglamento(idReglamento);
+  // Por rondas, el marcador son las ganadas: un número entero.
+  const decimales = "sistema" in combate ? 0 : 1;
   const [data, setData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState<string | null>(null);
@@ -506,19 +508,21 @@ export default function ReportesCampeonatoPage() {
               ))}
             </select>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: "1 1 170px" }}>
-            <label className="login-label" style={{ fontSize: "0.8rem" }}>{t("rep.puntuacion")}</label>
-            <select
-              className="input"
-              value={filters.tipo}
-              onChange={(e) => setFilters(f => ({ ...f, tipo: e.target.value, page: 1 }))}
-              style={{ padding: "8px 12px", minHeight: 36 }}
-            >
-              <option value="">{t("rep.todas")}</option>
-              <option value="combate">{t("rep.puntCombate")}</option>
-              <option value="figuras">{t("rep.puntIndividual")}</option>
-            </select>
-          </div>
+          {figuras && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: "1 1 170px" }}>
+              <label className="login-label" style={{ fontSize: "0.8rem" }}>{t("rep.puntuacion")}</label>
+              <select
+                className="input"
+                value={filters.tipo}
+                onChange={(e) => setFilters(f => ({ ...f, tipo: e.target.value, page: 1 }))}
+                style={{ padding: "8px 12px", minHeight: 36 }}
+              >
+                <option value="">{t("rep.todas")}</option>
+                <option value="combate">{t("rep.puntCombate")}</option>
+                <option value="figuras">{t("rep.puntIndividual")}</option>
+              </select>
+            </div>
+          )}
           <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: "1 1 170px" }}>
             <label className="login-label" style={{ fontSize: "0.8rem" }}>{t("rep.categoria")}</label>
             <select
@@ -679,11 +683,11 @@ export default function ReportesCampeonatoPage() {
                       ) : (
                         <>
                           <span style={{ color: c.ganador === "hong" ? "var(--hong-light)" : "var(--text-muted)" }}>
-                            {c.marcador_hong.toFixed(1)}
+                            {c.marcador_hong.toFixed(decimales)}
                           </span>
                           {" — "}
                           <span style={{ color: c.ganador === "chung" ? "var(--chung-light)" : "var(--text-muted)" }}>
-                            {c.marcador_chung.toFixed(1)}
+                            {c.marcador_chung.toFixed(decimales)}
                           </span>
                         </>
                       )}
@@ -759,7 +763,7 @@ export default function ReportesCampeonatoPage() {
                       ) : (
                         c.rondas_resumen && c.rondas_resumen !== "-"
                           ? c.rondas_resumen
-                          : (rondas.find((r) => r.id === c.ronda_final)?.reporte[idioma] ?? (c.ronda_final || "—"))
+                          : (combate.rondas.find((r) => r.id === c.ronda_final)?.reporte[idioma] ?? (c.ronda_final || "—"))
                       )}
                     </td>
                     <td className="text-muted font-mono" style={{ fontSize: "0.85rem" }}>

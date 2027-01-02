@@ -15,7 +15,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Logo from "@/components/Logo";
 import { Cargando } from "@/components/Cargando";
 import { useI18n } from "@/lib/i18n";
-import { idsJueces, reglamento } from "@/reglamentos";
+import { idsJueces, recordado, reglamento, TODOS, type Reglamento } from "@/reglamentos";
 
 interface EntradaLocal {
   ts: number;
@@ -23,9 +23,6 @@ interface EntradaLocal {
   color?: "hong" | "chung";
   pts?: number;
 }
-
-// Aquí no hay servidor que diga con qué reglamento se compite.
-const REGLAMENTO = reglamento();
 
 function useRegistroLocal(clave: string) {
   const [entradas, setEntradas] = useState<EntradaLocal[]>([]);
@@ -116,7 +113,7 @@ function ListaRegistro({ registro }: { registro: ReturnType<typeof useRegistroLo
 }
 
 // ─── COMBATE LOCAL ────────────────────────────────────────────────────────────
-function CombateLocal({ rol }: { rol: string }) {
+function CombateLocal({ rol, puntos }: { rol: string; puntos: Reglamento["combate"]["puntos_esquina"] }) {
   const { t, idioma } = useI18n();
   const registro = useRegistroLocal(`dinamyt_local_combate_${rol}`);
   const totalHong = registro.entradas.filter((e) => e.color === "hong").reduce((s, e) => s + (e.pts || 0), 0);
@@ -143,7 +140,7 @@ function CombateLocal({ rol }: { rol: string }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div className="card-title" style={{ color: "var(--hong-light)", textAlign: "center" }}>HONG</div>
-          {REGLAMENTO.combate.puntos_esquina.map((p) => (
+          {puntos.map((p) => (
             <button
               key={p.es}
               className="combat-btn hong"
@@ -157,7 +154,7 @@ function CombateLocal({ rol }: { rol: string }) {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div className="card-title" style={{ color: "var(--chung-light)", textAlign: "center" }}>CHUNG</div>
-          {REGLAMENTO.combate.puntos_esquina.map((p) => (
+          {puntos.map((p) => (
             <button
               key={p.es}
               className="combat-btn chung"
@@ -236,9 +233,17 @@ function LocalContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const modoInicial = searchParams.get("modo") === "figuras" ? "figuras" : "combate";
-  const [modo, setModo] = useState<"combate" | "figuras">(modoInicial);
-  const [rol, setRol] = useState<string>("j1");
-  const roles = idsJueces(REGLAMENTO[modo].jueces.maximo);
+  const [modoElegido, setModo] = useState<"combate" | "figuras">(modoInicial);
+  const [rolElegido, setRol] = useState<string>("j1");
+  // No hay servidor que diga con qué reglamento se compite: el último de este
+  // aparato, y se puede cambiar.
+  const [reglas, setReglas] = useState(() => reglamento());
+  useEffect(() => { queueMicrotask(() => setReglas(recordado())); }, []);
+
+  const figuras = modoElegido === "figuras" ? reglas.figuras : undefined;
+  const modo = figuras ? "figuras" : "combate";
+  const roles = idsJueces((figuras ?? reglas.combate).jueces.maximo);
+  const rol = roles.includes(rolElegido) ? rolElegido : roles[0];
 
   return (
     <div style={{ maxWidth: 560, margin: "0 auto", padding: "12px 14px", minHeight: "100dvh" }}>
@@ -269,7 +274,15 @@ function LocalContent() {
 
       {/* Selección de modo y rol */}
       <div className="card" style={{ marginBottom: 12, display: "flex", flexDirection: "column", gap: 10, padding: "12px 14px" }}>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <select
+          className="input"
+          aria-label={t("camp.campos.reglamento")}
+          value={reglas.id}
+          onChange={(e) => setReglas(reglamento(e.target.value))}
+        >
+          {TODOS.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+        </select>
+        {reglas.figuras && <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ color: "var(--text-muted)", fontSize: "0.85rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em" }}>{t("local.modo")}</span>
           <button
             className={`btn btn-sm ${modo === "combate" ? "btn-primary" : ""}`}
@@ -283,7 +296,7 @@ function LocalContent() {
           >
             🥇 {t("res.modFiguras")}
           </button>
-        </div>
+        </div>}
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ color: "var(--text-muted)", fontSize: "0.85rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em" }}>{t("local.soy")}</span>
           {roles.map((r) => (
@@ -301,7 +314,9 @@ function LocalContent() {
         </p>
       </div>
 
-      {modo === "combate" ? <CombateLocal rol={rol} /> : <FigurasLocal rol={rol} />}
+      {modo === "combate"
+        ? <CombateLocal rol={rol} puntos={reglas.combate.puntos_esquina} />
+        : <FigurasLocal rol={rol} />}
     </div>
   );
 }

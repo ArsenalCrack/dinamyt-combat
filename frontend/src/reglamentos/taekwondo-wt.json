@@ -1,0 +1,121 @@
+{
+  "id": "taekwondo-wt",
+  "arte": "taekwondo",
+  "nombre": "Taekwondo WT",
+  "organismo": "WT Competition Rules",
+  "fuente": {
+    "autor": "World Taekwondo (WT)",
+    "edicion": "WT Competition Rules & Interpretation, en vigor desde el 1 de noviembre de 2026",
+    "nota": "Combate (kyorugi) puntuado por los jueces, sin petos electrónicos, en el formato al mejor de tres. No salen de ahí: el margen para que coincidan dos jueces, los grupos de cinturón y que a los 17 años se vaya de partida en júnior. Los cinturones siguen la lista de grados de la Deutsche Taekwondo Union (DTU) del 12 de septiembre de 2026."
+  },
+  "modalidades": [
+    { "nombre": "COMBATE", "tipo_llave": "combate", "genero": "separado" }
+  ],
+  "edades": ["12-14", "15-17", "18+"],
+  "edad_del_anio": true,
+  "pesos": [
+    {
+      "edad": "12-14",
+      "masculino": ["-33", "-37", "-41", "-45", "-49", "-53", "-57", "-61", "-65", "+65"],
+      "femenino": ["-29", "-33", "-37", "-41", "-44", "-47", "-51", "-55", "-59", "+59"]
+    },
+    {
+      "edad": "15-17",
+      "masculino": ["-45", "-48", "-51", "-55", "-59", "-63", "-68", "-73", "-78", "+78"],
+      "femenino": ["-42", "-44", "-46", "-49", "-52", "-55", "-59", "-63", "-68", "+68"]
+    },
+    {
+      "edad": "17+",
+      "masculino": ["-54", "-58", "-63", "-68", "-74", "-80", "-87", "+87"],
+      "femenino": ["-46", "-49", "-53", "-57", "-62", "-67", "-73", "+73"]
+    }
+  ],
+  "cinturones": [
+    { "es": "Blanco", "en": "White", "grupo": "BLANCO" },
+    { "es": "Blanco/Amarillo", "en": "White/Yellow", "grupo": "BLANCO" },
+    { "es": "Amarillo", "en": "Yellow", "grupo": "AMARILLO" },
+    { "es": "Amarillo/Verde", "en": "Yellow/Green", "grupo": "AMARILLO" },
+    { "es": "Verde", "en": "Green", "grupo": "VERDE" },
+    { "es": "Verde/Azul", "en": "Green/Blue", "grupo": "VERDE" },
+    { "es": "Azul", "en": "Blue", "grupo": "AZUL" },
+    { "es": "Azul/Rojo", "en": "Blue/Red", "grupo": "AZUL" },
+    { "es": "Rojo", "en": "Red", "grupo": "ROJO" },
+    { "es": "Rojo/Negro", "en": "Red/Black", "grupo": "ROJO" },
+    { "es": "Poom", "en": "Poom", "grupo": "NEGRO" },
+    { "es": "Negro", "en": "Black", "grupo": "NEGRO" }
+  ],
+  "rangos_cinturon": [
+    { "nombre": "Color", "grupos": ["BLANCO", "AMARILLO", "VERDE", "AZUL", "ROJO"], "de_partida": true },
+    { "nombre": "Negros", "grupos": ["NEGRO"], "de_partida": true },
+    { "nombre": "Blancos", "grupos": ["BLANCO"] },
+    { "nombre": "Amarillos", "grupos": ["AMARILLO"] },
+    { "nombre": "Verdes", "grupos": ["VERDE"] },
+    { "nombre": "Azules", "grupos": ["AZUL"] },
+    { "nombre": "Rojos", "grupos": ["ROJO"] },
+    { "nombre": "Blancos y Amarillos", "grupos": ["BLANCO", "AMARILLO"] },
+    { "nombre": "Amarillos y Verdes", "grupos": ["AMARILLO", "VERDE"] },
+    { "nombre": "Verdes y Azules", "grupos": ["VERDE", "AZUL"] },
+    { "nombre": "Azules y Rojos", "grupos": ["AZUL", "ROJO"] },
+    { "nombre": "Rojos y Negros", "grupos": ["ROJO", "NEGRO"] },
+    { "nombre": "Todos juntos", "grupos": ["BLANCO", "AMARILLO", "VERDE", "AZUL", "ROJO", "NEGRO"] }
+  ],
+  "combate": {
+    "sistema": "rondas",
+    "jueces": { "minimo": 2, "maximo": 3, "defecto": 3 },
+    "coinciden": { "jueces": 2, "margen_ms": 1500 },
+    "duraciones": [60, 90, 120],
+    "duracion": 120,
+    "descanso": 60,
+    "gana_con": 2,
+    "rondas": [
+      {
+        "id": "r1",
+        "es": "Ronda 1",
+        "en": "Round 1",
+        "pantalla": { "es": "RONDA 1", "en": "ROUND 1" },
+        "boton": { "es": "Ronda 1", "en": "Round 1" },
+        "reporte": { "es": "Ronda 1", "en": "Round 1" }
+      },
+      {
+        "id": "r2",
+        "es": "Ronda 2",
+        "en": "Round 2",
+        "pantalla": { "es": "RONDA 2", "en": "ROUND 2" },
+        "boton": { "es": "Ronda 2", "en": "Round 2" },
+        "reporte": { "es": "Ronda 2", "en": "Round 2" }
+      },
+      {
+        "id": "r3",
+        "es": "Ronda 3",
+        "en": "Round 3",
+        "pantalla": { "es": "RONDA 3", "en": "ROUND 3" },
+        "boton": { "es": "Ronda 3", "en": "Round 3" },
+        "reporte": { "es": "Ronda 3", "en": "Round 3" }
+      }
+    ],
+    "puntos_esquina": [
+      { "pts": 1, "es": "PUÑO AL PETO", "en": "PUNCH TO THE BODY" },
+      { "pts": 2, "es": "PATADA AL PETO", "en": "KICK TO THE BODY" },
+      { "pts": 3, "es": "PATADA A LA CABEZA", "en": "KICK TO THE HEAD" },
+      { "pts": 4, "es": "GIRO AL PETO", "en": "TURNING KICK TO THE BODY", "giro": true },
+      { "pts": 6, "es": "GIRO A LA CABEZA", "en": "TURNING KICK TO THE HEAD", "giro": true }
+    ],
+    "faltas": {
+      "gamjeum": { "nombre": "Gam-jeom", "al_rival": 1, "al_rival_final": 2, "final_segundos": 10, "maximo": 5 }
+    },
+    "superioridad": 15,
+    "voz_ganador": "SEUNG",
+    "decisiones": [
+      { "id": "PTF", "es": "Por rondas (PTF)", "en": "On rounds (PTF)", "por_rondas": true },
+      { "id": "RSC", "es": "El árbitro detiene el combate (RSC)", "en": "Referee stops contest (RSC)" },
+      { "id": "WDR", "es": "Retirada (WDR)", "en": "Withdrawal (WDR)" },
+      { "id": "DSQ", "es": "Descalificación (DSQ)", "en": "Disqualification (DSQ)", "descalifica": true },
+      {
+        "id": "DQB",
+        "es": "Descalificación por conducta antideportiva (DQB)",
+        "en": "Disqualification for unsportsmanlike behaviour (DQB)",
+        "descalifica": true
+      }
+    ]
+  }
+}

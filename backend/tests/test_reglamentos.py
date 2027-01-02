@@ -18,7 +18,9 @@ from test_impresos_hapkido import _excel, _pdf  # noqa: E402
 from test_tatami_en_vivo import _guardados, app, t  # noqa: E402, F401
 
 from app.engine.combate_engine import estado_inicial  # noqa: E402
-from app.engine.secciones_engine import config_categorias_default  # noqa: E402
+from app.engine.secciones_engine import (  # noqa: E402
+    config_categorias_default, emparejar_seccion, generar_secciones,
+)
 from app.artes import ARTES  # noqa: E402
 from app.reglamentos import REGLAMENTOS, cargar  # noqa: E402
 
@@ -37,9 +39,10 @@ def test_la_web_lleva_la_misma_copia():
 @pytest.mark.parametrize("nombre", sorted(REGLAMENTOS))
 def test_el_paquete_cuadra(nombre):
     r = REGLAMENTOS[nombre]
-    c, f = r["combate"], r["figuras"]
+    c, f = r["combate"], r.get("figuras")
     assert r["id"] == nombre and r["fuente"]["autor"] and r["fuente"]["edicion"]
     assert r["arte"] in ARTES
+    assert bool(f) == any(m["tipo_llave"] == "figuras" for m in r["modalidades"])
 
     # Todo grupo de cinturón existe y, de partida, cae en una sola categoría.
     grupos = {x["grupo"] for x in r["cinturones"]}
@@ -47,20 +50,60 @@ def test_el_paquete_cuadra(nombre):
     de_partida = [g for x in r["rangos_cinturon"] if x.get("de_partida") for g in x["grupos"]]
     assert sorted(de_partida) == sorted(grupos)
 
-    for jueces in (c["jueces"], f["jueces"]):
+    for jueces in (c["jueces"], *([f["jueces"]] if f else [])):
         # En el tatami no hay papeles más allá del Juez 4.
         assert 1 <= jueces["minimo"] <= jueces["defecto"] <= jueces["maximo"] <= 4
-    assert len(f["criterios"]) >= f["jueces"]["maximo"], "algún juez se queda sin criterio"
+    if f:
+        assert len(f["criterios"]) >= f["jueces"]["maximo"], "algún juez se queda sin criterio"
 
-    assert c["duracion"] in c["duraciones"]
+    assert c["duracion"] in c["duraciones"] and c["voz_ganador"]
     assert len({x["id"] for x in c["rondas"]}) == len(c["rondas"])
     assert sum(bool(x.get("decisiva")) for x in c["rondas"]) <= 1
     # Más de diez puntos de un toque no los admite el motor.
-    assert all(0 < p["pts"] <= 10 for p in c["puntos_esquina"] + c["puntos_central"])
+    puntos = c["puntos_esquina"] + c.get("puntos_central", [])
+    assert all(0 < p["pts"] <= 10 for p in puntos)
 
-    textos = r["cinturones"] + c["puntos_esquina"] + c["puntos_central"] + c["rondas"]
+    textos = r["cinturones"] + puntos + c["rondas"] + c.get("decisiones", [])
     textos += [x[k] for x in c["rondas"] for k in ("pantalla", "boton", "reporte")]
     assert all(x["es"] and x["en"] for x in textos)
+
+
+@pytest.mark.parametrize("nombre", sorted(
+    n for n, r in REGLAMENTOS.items() if r["combate"].get("sistema") == "rondas"))
+def test_el_paquete_por_rondas_cuadra(nombre):
+    c = REGLAMENTOS[nombre]["combate"]
+    assert len(c["rondas"]) == 2 * c["gana_con"] - 1, "alguien llega siempre a las que pide"
+    assert 1 <= c["coinciden"]["jueces"] <= c["jueces"]["minimo"]
+    assert c["coinciden"]["margen_ms"] > 0 and c["descanso"] > 0 and c["superioridad"] > 0
+    valores = [p["pts"] for p in c["puntos_esquina"]]
+    assert len(valores) == len(set(valores)), "el valor dice qué técnica fue"
+    falta = c["faltas"]["gamjeum"]
+    assert 0 < falta["al_rival"] <= falta["al_rival_final"] and falta["maximo"] > 0
+    assert 0 < falta["final_segundos"] < min(c["duraciones"])
+    decisiones = c["decisiones"]
+    assert len({d["id"] for d in decisiones}) == len(decisiones)
+    assert [bool(d.get("por_rondas")) for d in decisiones].count(True) == 1
+
+
+@pytest.mark.parametrize("nombre", sorted(n for n, r in REGLAMENTOS.items() if r.get("pesos")))
+def test_con_los_pesos_oficiales_nadie_se_queda_sin_sitio(nombre):
+    r = REGLAMENTOS[nombre]
+    for modalidad in config_categorias_default(nombre)["modalidades"]:
+        secciones = generar_secciones([modalidad], r["pesos"])
+        assert len({s["clave"] for s in secciones}) == len(secciones)
+        for s in secciones:
+            s["competidores"] = []
+        for genero in ("MASCULINO", "FEMENINO"):
+            for edad in range(12, 60):
+                for peso in [x / 2 for x in range(40, 280)]:
+                    s = emparejar_seccion(secciones, {
+                        "modalidad": modalidad["nombre"], "genero": genero, "edad": edad,
+                        "peso": peso, "grupo_cinturon": r["cinturones"][-1]["grupo"]})
+                    assert s and s["peso"], (genero, edad, peso)
+                    s["competidores"].append(peso)
+        # Y cada corte tiene su hueco: ninguno tapa al siguiente.
+        negros = [s for s in secciones if s["cinturon"] == secciones[-1]["cinturon"]]
+        assert all(s["competidores"] for s in negros)
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -97,6 +140,7 @@ INVENTADO = {
         "jueces": {"minimo": 1, "maximo": 3, "defecto": 2},
         "duraciones": [40, 45],
         "duracion": 45,
+        "voz_ganador": "BRAVO",
         "rondas": [
             _ronda("uno", "Primera", "First"),
             _ronda("subita", "Muerte Súbita", "Sudden Death", decisiva=True),

@@ -42,7 +42,8 @@ export default function LlavesSection({ campeonatoId, idReglamento }: {
   idReglamento?: string;
 }) {
   const { t } = useI18n();
-  const categoriasFiguras = reglamento(idReglamento).figuras.categorias;
+  const { figuras } = reglamento(idReglamento);
+  const categoriasFiguras = figuras?.categorias ?? [];
   const [llaves, setLlaves] = useState<LlaveData[]>([]);
   const [tatamis, setTatamis] = useState<{ id: number; numero: number }[]>([]);
   const [filtroTatami, setFiltroTatami] = useState("");
@@ -375,7 +376,7 @@ export default function LlavesSection({ campeonatoId, idReglamento }: {
     <div>
       {/* ── Cabecera: filtros de tipo + combinar + nueva ── */}
       <div className="llaves-toolbar">
-        <div className="seg" role="tablist" aria-label={t("llv.filtroTipoAria")}>
+        {figuras && <div className="seg" role="tablist" aria-label={t("llv.filtroTipoAria")}>
           {(["todas", "combate", "figuras"] as FiltroTipo[]).map((ft) => (
             <button
               key={ft}
@@ -389,7 +390,7 @@ export default function LlavesSection({ campeonatoId, idReglamento }: {
               <span className="seg-count">{conteo[ft]}</span>
             </button>
           ))}
-        </div>
+        </div>}
         <div className="llaves-toolbar-right">
           <select
             className="input input-compact"
@@ -440,7 +441,7 @@ export default function LlavesSection({ campeonatoId, idReglamento }: {
           </div>
 
           {/* Tipo (bloqueado al editar: no se cambia el tipo de una llave) */}
-          <div className="seg" role="tablist" aria-label={t("llv.tipoAria")}>
+          {figuras && <div className="seg" role="tablist" aria-label={t("llv.tipoAria")}>
             {(["combate", "figuras"] as TipoLlave[]).map((tp) => (
               <button
                 key={tp}
@@ -455,7 +456,7 @@ export default function LlavesSection({ campeonatoId, idReglamento }: {
                 {tp === "combate" ? t("llv.combateTab") : t("llv.figurasTab")}
               </button>
             ))}
-          </div>
+          </div>}
 
           {/* Nombre / categoría + tatami */}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

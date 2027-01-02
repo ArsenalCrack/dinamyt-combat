@@ -186,24 +186,56 @@ def test_con_una_sola_arte_el_grupo_sale_del_cinturon(casa):
 
 
 def test_a_quien_viene_de_otra_arte_se_le_elige_el_grupo(casa):
-    camp = casa.crea(artes=["taekwondo", "karate"])
-    sin_grupo = casa.inscribe(camp, 400, arte="Taekwondo", cinturon="Azul punta roja")
-    assert sin_grupo == f"Viene de Taekwondo: elige en qué grupo compite ({GRUPOS})."
-    assert casa.inscribe(camp, 400, arte="judo", grupo_cinturon="NEGRO") == (
-        "Este campeonato no acepta Judo. Acepta: Hapkido, Taekwondo, Karate.")
+    camp = casa.crea(artes=["judo", "karate"])
+    sin_grupo = casa.inscribe(camp, 400, arte="Judo", cinturon="Azul punta roja")
+    assert sin_grupo == f"Viene de Judo: elige en qué grupo compite ({GRUPOS})."
+    assert casa.inscribe(camp, 400, arte="taekwondo", grupo_cinturon="NEGRO") == (
+        "Este campeonato no acepta Taekwondo. Acepta: Hapkido, Karate, Judo.")
     assert Competidor.query.count() == 0
 
-    # Su cinturón se escribe como se llame en su arte: aquí no hay lista con la que comparar.
-    ins = casa.inscribe(camp, arte="Tae Kwon-Do", cinturon=" azul  punta roja", grupo_cinturon="avanzado")
-    assert _con_que(ins) == ("taekwondo", "Azul punta roja", "AVANZADO")
+    # Sin lista de esa arte con la que comparar, su cinturón se escribe como se llame en ella.
+    ins = casa.inscribe(camp, arte="JUDÓ", cinturon=" azul  punta roja", grupo_cinturon="avanzado")
+    assert _con_que(ins) == ("judo", "Azul punta roja", "AVANZADO")
     # Y no cuenta como cinturón de hapkido.
     ficha = ins["competidor"]
     assert (ficha["cinturon"], ficha["grupo_cinturon"]) == (None, None)
-    assert ficha["otros_cinturones"] == {"taekwondo": "Azul punta roja"}
+    assert ficha["otros_cinturones"] == {"judo": "Azul punta roja"}
     # El cinturón se puede dejar en blanco; hay artes que no usan.
     assert _con_que(casa.inscribe(camp, arte="karate", grupo_cinturon="NEGRO")) == ("karate", None, "NEGRO")
     assert casa.inscribe(camp, 400, arte="karate", cinturon="a" * 51, grupo_cinturon="NEGRO") == (
         "El cinturón no puede superar 50 caracteres.")
+
+
+def test_un_campeonato_de_taekwondo(casa):
+    """Con su lista de cinturones, sus grupos, la edad del año y los pesos oficiales."""
+    camp = casa.crea(reglamento="taekwondo-wt", artes=["hapkido"], fecha_inicio="2026-03-01")
+    assert camp["artes"] == ["taekwondo", "hapkido"]
+    ellas = {"genero": "F", "peso": 50.5}
+    ins = casa.inscribe(camp, cinturon="azul rojo", fecha_nacimiento="2011-12-20",
+                        nombre_completo="ANA PEREZ", **ellas)
+    assert _con_que(ins) == (None, "Azul/Rojo", "AZUL")
+    assert (ins["competidor"]["cinturon"], ins["competidor"]["otros_cinturones"]) == (
+        None, {"taekwondo": "Azul/Rojo"})
+    assert casa.inscribe(camp, 400, cinturon="Marrón").startswith("Cinturón 'Marrón' no reconocido. Válidos: ")
+    # Quien viene de hapkido, con su cinturón de hapkido y en el grupo que le elijan.
+    assert casa.inscribe(camp, 400, arte="hapkido", cinturon="Marrón") == (
+        "Viene de Hapkido: elige en qué grupo compite (BLANCO, AMARILLO, VERDE, AZUL, ROJO, NEGRO).")
+    ins = casa.inscribe(camp, arte="hapkido", cinturon="Marrón", grupo_cinturon="ROJO",
+                        fecha_nacimiento="2009-02-01", nombre_completo="SARA GOMEZ", **ellas)
+    assert _con_que(ins) == ("hapkido", "Marrón", "ROJO")
+    casa.inscribe(camp, cinturon="Rojo", fecha_nacimiento="2009-02-01", genero="F",
+                  nombre_completo="EVA RUIZ")
+
+    ruta = f"/api/campeonatos/{camp['id']}"
+    vista = casa.pide("GET", f"{ruta}/secciones-preview").get_json()
+    [juntas] = [s for s in vista["secciones"] if s["competidores"]]
+    assert juntas["nombre"] == "COMBATE · Femenino · Color · 15-17 años · -52 kg"
+    # A una le faltan meses para los quince: cuenta el año en que nació.
+    assert [(c["nombre"], c["edad"]) for c in juntas["competidores"]] == [
+        ("ANA PEREZ", 15), ("SARA GOMEZ", 17)]
+    assert vista["avisos"] == ["EVA RUIZ: sin sección para COMBATE (faltan datos: peso)."]
+    hecho = casa.pide("POST", f"{ruta}/generar-llaves", {}, espera=201).get_json()
+    assert [c["competidores"] for c in hecho["creadas"]] == [2]
 
 
 def test_en_uno_open_cabe_cualquier_arte(casa):

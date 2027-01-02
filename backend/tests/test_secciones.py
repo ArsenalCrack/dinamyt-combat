@@ -43,6 +43,10 @@ class TestEnRango:
         assert en_rango(90, "70+kg")
         assert not en_rango(69, "70+")
 
+    def test_mas_de_sin_incluirlo(self):
+        assert en_rango(87.1, "+87") and en_rango(140, "+87kg")
+        assert not en_rango(87, "+87")
+
     def test_valor_individual(self):
         assert en_rango(18, "18")
         assert not en_rango(17, "18")
@@ -61,6 +65,11 @@ class TestCalcularEdad:
         ref = date(2026, 6, 15)
         assert calcular_edad(date(2010, 6, 16), ref) == 15
         assert calcular_edad(date(2010, 6, 15), ref) == 16
+
+    def test_la_que_cumple_ese_anio(self):
+        ref = date(2026, 1, 10)
+        assert calcular_edad(date(2011, 12, 31), ref) == 14
+        assert calcular_edad(date(2011, 12, 31), ref, del_anio=True) == 15
 
     def test_sin_fecha(self):
         assert calcular_edad(None) is None
@@ -148,6 +157,42 @@ class TestGenerarSecciones:
         assert len(secciones) > 0
         assert any(s["tipo_llave"] == "combate" for s in secciones)
         assert any(s["tipo_llave"] == "figuras" for s in secciones)
+
+
+class TestPesosOficiales:
+    PESOS = [
+        {"edad": "15-17", "masculino": ["-45", "+45"], "femenino": ["-42", "+42"]},
+        {"edad": "17+", "masculino": ["-54", "+54"]},
+    ]
+
+    def _pesos(self, edad, oficiales=True, genero="separado", tabla=PESOS, escritos=("-30", "30+")):
+        secciones = generar_secciones([{"nombre": "COMBATE", "categorias": {
+            "genero": genero, "pesos_oficiales": oficiales,
+            "edad": [{"tipo": "individual", "valor": edad}] if edad else [],
+            "peso": [{"tipo": "individual", "valor": p} for p in escritos],
+        }}], tabla)
+        return {g: [s["peso"] for s in secciones if s["genero"] == g]
+                for g in dict.fromkeys(s["genero"] for s in secciones)}
+
+    def test_cada_genero_con_los_suyos(self):
+        assert self._pesos("15-17") == {"Masculino": ["-45", "+45"], "Femenino": ["-42", "+42"]}
+
+    @pytest.mark.parametrize("edad, pesos", [
+        ("15-16", ["-45", "+45"]), ("17", ["-45", "+45"]),   # la primera que la contiene entera
+        ("18+", ["-54", "+54"]), ("17+", ["-54", "+54"]), ("35+", ["-54", "+54"]),
+        ("14-15", ["-30", "30+"]), ("16+", ["-30", "30+"]), ("-17", ["-30", "30+"]), (None, ["-30", "30+"]),
+    ])
+    def test_la_edad_usa_los_de_la_que_la_contiene(self, edad, pesos):
+        assert self._pesos(edad)["Masculino"] == pesos
+
+    def test_donde_el_reglamento_no_dice_nada_van_los_escritos(self):
+        assert self._pesos("18+")["Femenino"] == ["-30", "30+"]
+        assert self._pesos("18+", escritos=())["Femenino"] == [None]
+        assert self._pesos("15-17", genero="mixto") == {"Mixto": ["-30", "30+"]}
+        assert self._pesos("15-17", tabla=None)["Masculino"] == ["-30", "30+"]
+
+    def test_apagados_mandan_los_escritos(self):
+        assert self._pesos("15-17", oficiales=False)["Masculino"] == ["-30", "30+"]
 
 
 class TestEmparejarSeccion:

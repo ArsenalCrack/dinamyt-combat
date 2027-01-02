@@ -43,6 +43,7 @@
     "jueces": { "minimo": 2, "maximo": 4, "defecto": 4 },
     "duraciones": [30, 60, 90, 120],
     "duracion": 120,
+    "voz_ganador": "SUNG",
     "rondas": [
       {
         "id": "r1",

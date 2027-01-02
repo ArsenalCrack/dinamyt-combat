@@ -61,6 +61,10 @@ ACCIONES_BLOQUEADAS_TRAS_GANADOR = {
 }
 
 
+# La mesa puede sumar lo que un juez apuntó sin conexión.
+APLICA_REGISTRO_LOCAL = True
+
+
 def _pts_validos(valor):
     """
     Valida los puntos que llegan del cliente. Un payload malformado (string,
@@ -198,6 +202,21 @@ def _registrar_oro_pendiente(estado, entrada, color, detalle):
     )
 
 
+def _proclamar(estado, nombre, color, motivo):
+    """Deja el combate decidido, con el aviso abierto hasta que lo cierre el Juez Central."""
+    estado["ganadorManualColor"] = color
+    estado["ganadorManualMotivo"] = motivo
+    estado["ganadorPendienteCierre"] = True
+    estado["ganadorPendienteNombre"] = nombre
+    estado["ganadorPendienteColor"] = color
+    estado["ganadorPendienteMotivo"] = motivo
+
+
+def _anotar_ganador(estado, nombre, motivo):
+    voz = _reglas(estado)["voz_ganador"]
+    _agregar_log(estado, f"🏆 {voz} — {nombre.upper()} GANA ({motivo})", "arb")
+
+
 def _descalificar(estado, color_infractor, razon, ev,
                   broadcast_ganador_cb=None, broadcast_derrota_cb=None):
     """
@@ -213,12 +232,7 @@ def _descalificar(estado, color_infractor, razon, ev,
     estado["activo"] = False
     estado["oroPendienteAprobacion"] = False
     estado["alerta12Data"] = None
-    estado["ganadorManualColor"] = rival_color
-    estado["ganadorManualMotivo"] = motivo
-    estado["ganadorPendienteCierre"] = True
-    estado["ganadorPendienteNombre"] = winner
-    estado["ganadorPendienteColor"] = rival_color
-    estado["ganadorPendienteMotivo"] = motivo
+    _proclamar(estado, winner, rival_color, motivo)
     estado["derrotaData"] = {"perdedor": perdedor, "razon": razon}
     estado["historial"].append({
         "juez": "arbitro",
@@ -232,11 +246,31 @@ def _descalificar(estado, color_infractor, razon, ev,
         **_juez_meta_evento(ev, "arbitro"),
     })
     _agregar_log(estado, f"🚫 DESCALIFICACIÓN — {perdedor.upper()} ({razon})", "arb")
-    _agregar_log(estado, f"🏆 SUNG — {winner.upper()} GANA ({motivo})", "arb")
+    _anotar_ganador(estado, winner, motivo)
     if broadcast_derrota_cb:
         broadcast_derrota_cb(perdedor, razon)
     if broadcast_ganador_cb:
         broadcast_ganador_cb(winner, rival_color, motivo)
+
+
+def _entrada_a_anular(estado, ev):
+    """La posición en el historial de la entrada que anula la mesa, o None.
+
+    No tiene que ser la última. La firma (juez/color/pts/momento) evita anular la
+    entrada equivocada si el historial cambió entre que se mostró y se tocó.
+    """
+    firma = ev.get("firma") or {}
+    try:
+        idx = int(ev.get("idx"))
+    except (TypeError, ValueError):
+        return None
+    if not (0 <= idx < len(estado["historial"])):
+        return None
+    h = estado["historial"][idx]
+    if any(h.get(k) != firma.get(k) for k in ("juez", "color", "pts", "momento")):
+        return None
+    # Las decisiones (ganador/descalificación) no se anulan por aquí
+    return None if h.get("esDecision") else idx
 
 
 def _quitar_del_central(estado, h):
@@ -282,6 +316,63 @@ def verificar_superioridad_tecnica(estado):
     estado["alerta12Data"] = alerta
     estado["activo"] = False
     return alerta
+
+
+def accion_comun(estado, ev):
+    """Lo que se hace igual con cualquier reglamento: jueces, nombres, reloj y avisos."""
+    accion = ev.get("accion")
+
+    if accion == "set_num_jueces":
+        jueces = _reglas(estado)["jueces"]
+        # Coerción defensiva: un payload no numérico no debe tumbar el handler
+        try:
+            n = int(ev.get("numJueces", jueces["defecto"]))
+        except (TypeError, ValueError):
+            n = estado.get("numJueces", jueces["defecto"])
+        estado["numJueces"] = max(jueces["minimo"], min(jueces["maximo"], n))
+        _agregar_log(estado, f"🔢 Réferis de esquina: {estado['numJueces']}", "arb")
+
+    elif accion == "nombres":
+        estado["nombreHong"] = str(ev.get("nombreHong") or "Hong")[:60]
+        estado["nombreChung"] = str(ev.get("nombreChung") or "Chung")[:60]
+
+    elif accion == "set_nombre_juez":
+        juez = ev.get("juez")
+        if juez and "nombresJueces" in estado and juez in estado["nombresJueces"]:
+            estado["nombresJueces"][juez] = str(ev.get("nombre", ""))[:40]
+
+    elif accion == "crono_start":
+        # Con el tiempo en 0 no hay nada que correr: el JC debe resetear el
+        # cronómetro (o cambiar la duración) antes de reanudar. Sin este
+        # guard, PLAY en 0:00 registraba "KuMan" duplicados en el log.
+        if estado.get("segundos", 0) > 0:
+            estado["activo"] = True
+
+    elif accion == "crono_pause":
+        estado["activo"] = False
+
+    elif accion == "crono_reset":
+        estado["activo"] = False
+        try:
+            seg_max = int(ev.get("segundosMax") or 0)
+        except (TypeError, ValueError):
+            seg_max = 0
+        if seg_max > 0:
+            estado["segundosMax"] = max(10, min(3600, seg_max))
+        estado["segundos"] = estado["segundosMax"]
+
+    elif accion == "cerrar_derrota":
+        # Deja a la vista el aviso del ganador, que se cierra aparte.
+        estado["derrotaData"] = None
+
+    elif accion == "cerrar_ganador":
+        if estado.get("ganadorPendienteCierre"):
+            estado["derrotaData"] = None
+            estado["ganadorPendienteCierre"] = False
+            estado["ganadorPendienteNombre"] = ""
+            estado["ganadorPendienteColor"] = ""
+            estado["ganadorPendienteMotivo"] = ""
+            _agregar_log(estado, "Ganador reconocido por el Juez Central", "arb")
 
 
 def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=None,
@@ -357,27 +448,10 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
             _agregar_log(estado, f"{emoji} {nombre} +{pts} · {_juez_log_label(ev, juez)}", color)
 
     elif accion == "anular_entrada":
-        # La mesa (JC) anula UNA entrada específica del historial, no solo la
-        # última. La firma (juez/color/pts/momento) evita anular la entrada
-        # equivocada si el historial cambió entre que se mostró y se tocó.
-        firma = ev.get("firma") or {}
-        try:
-            idx = int(ev.get("idx"))
-        except (TypeError, ValueError):
-            return estado
-        if not (0 <= idx < len(estado["historial"])):
+        idx = _entrada_a_anular(estado, ev)
+        if idx is None:
             return estado
         h = estado["historial"][idx]
-        if (
-            h.get("juez") != firma.get("juez")
-            or h.get("color") != firma.get("color")
-            or h.get("pts") != firma.get("pts")
-            or h.get("momento") != firma.get("momento")
-        ):
-            return estado
-        if h.get("esDecision"):
-            # Las decisiones (ganador/descalificación) no se anulan por aquí
-            return estado
         color = h.get("color")
         if color not in ("hong", "chung"):
             return estado
@@ -492,45 +566,6 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
         if n >= falta["maximo"]:
             _descalificar(estado, color, razon, ev, broadcast_ganador_cb, broadcast_derrota_cb)
 
-    elif accion == "set_num_jueces":
-        jueces = reglas["jueces"]
-        # Coerción defensiva: un payload no numérico no debe tumbar el handler
-        try:
-            n = int(ev.get("numJueces", jueces["defecto"]))
-        except (TypeError, ValueError):
-            n = estado.get("numJueces", jueces["defecto"])
-        estado["numJueces"] = max(jueces["minimo"], min(jueces["maximo"], n))
-        _agregar_log(estado, f"🔢 Réferis de esquina: {estado['numJueces']}", "arb")
-
-    elif accion == "nombres":
-        estado["nombreHong"] = str(ev.get("nombreHong") or "Hong")[:60]
-        estado["nombreChung"] = str(ev.get("nombreChung") or "Chung")[:60]
-
-    elif accion == "set_nombre_juez":
-        juez = ev.get("juez")
-        if juez and "nombresJueces" in estado and juez in estado["nombresJueces"]:
-            estado["nombresJueces"][juez] = str(ev.get("nombre", ""))[:40]
-
-    elif accion == "crono_start":
-        # Con el tiempo en 0 no hay nada que correr: el JC debe resetear el
-        # cronómetro (o cambiar la duración) antes de reanudar. Sin este
-        # guard, PLAY en 0:00 registraba "KuMan" duplicados en el log.
-        if estado.get("segundos", 0) > 0:
-            estado["activo"] = True
-
-    elif accion == "crono_pause":
-        estado["activo"] = False
-
-    elif accion == "crono_reset":
-        estado["activo"] = False
-        try:
-            seg_max = int(ev.get("segundosMax") or 0)
-        except (TypeError, ValueError):
-            seg_max = 0
-        if seg_max > 0:
-            estado["segundosMax"] = max(10, min(3600, seg_max))
-        estado["segundos"] = estado["segundosMax"]
-
     elif accion == "crono_seg":
         try:
             seg = int(ev.get("segundos", estado["segundos"]))
@@ -569,13 +604,8 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
             estado["alerta12Data"] = None
             winner = estado.get("oroGanadorNombre", "")
             color = estado.get("oroGanadorColor", "")
-            estado["ganadorManualColor"] = color
-            estado["ganadorManualMotivo"] = oro
-            estado["ganadorPendienteCierre"] = True
-            estado["ganadorPendienteNombre"] = winner
-            estado["ganadorPendienteColor"] = color
-            estado["ganadorPendienteMotivo"] = oro
-            _agregar_log(estado, f"🏆 SUNG — {winner.upper()} GANA ({oro})", "arb")
+            _proclamar(estado, winner, color, oro)
+            _anotar_ganador(estado, winner, oro)
             if broadcast_ganador_cb:
                 broadcast_ganador_cb(winner, color)
 
@@ -585,12 +615,7 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
             winner = estado["nombreHong"] if color == "hong" else estado["nombreChung"]
             motivo = str(ev.get("motivo") or "Decisión del Juez Central").strip()[:80]
             estado["alerta12Data"] = None
-            estado["ganadorManualColor"] = color
-            estado["ganadorManualMotivo"] = motivo
-            estado["ganadorPendienteCierre"] = True
-            estado["ganadorPendienteNombre"] = winner
-            estado["ganadorPendienteColor"] = color
-            estado["ganadorPendienteMotivo"] = motivo
+            _proclamar(estado, winner, color, motivo)
             estado["activo"] = False
             estado["oroPendienteAprobacion"] = False
             estado["historial"].append({
@@ -604,7 +629,7 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
                 "momento": _momento_evento(),
                 **_juez_meta_evento(ev, "arbitro"),
             })
-            _agregar_log(estado, f"🏆 SUNG — {winner.upper()} GANA ({motivo})", "arb")
+            _anotar_ganador(estado, winner, motivo)
             if broadcast_ganador_cb:
                 broadcast_ganador_cb(winner, color, motivo)
 
@@ -629,19 +654,6 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
             _descalificar(estado, color, razon, ev,
                           broadcast_ganador_cb, broadcast_derrota_cb)
 
-    elif accion == "cerrar_derrota":
-        # Deja a la vista el aviso del ganador, que se cierra aparte.
-        estado["derrotaData"] = None
-
-    elif accion == "cerrar_ganador":
-        if estado.get("ganadorPendienteCierre"):
-            estado["derrotaData"] = None
-            estado["ganadorPendienteCierre"] = False
-            estado["ganadorPendienteNombre"] = ""
-            estado["ganadorPendienteColor"] = ""
-            estado["ganadorPendienteMotivo"] = ""
-            _agregar_log(estado, "Ganador reconocido por el Juez Central", "arb")
-
     elif accion == "rechazar_oro":
         # El punto pendiente se descarta sin haber tocado el marcador
         # y el combate continúa.
@@ -663,6 +675,9 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
         estado["oroResuelto"] = False
         _agregar_log(estado, "↺ Reset", "arb")
 
+    else:
+        accion_comun(estado, ev)
+
     if accion in ACCIONES_MARCADOR:
         alerta = verificar_superioridad_tecnica(estado)
         if alerta and broadcast_alerta_cb:
@@ -673,6 +688,24 @@ def aplicar_evento(estado, ev, broadcast_ganador_cb=None, broadcast_alerta_cb=No
         estado["historial"] = estado["historial"][-200:]
 
     return estado
+
+
+def fin_del_tiempo(estado):
+    """El reloj llegó a cero: lo que sigue lo decide el Juez Central."""
+    _agregar_log(estado, "[TIEMPO] KuMan — Fin del tiempo", "arb")
+
+
+def falta_para_guardar(_estado):
+    """Un combate se puede guardar en cualquier momento: gana quien va por delante."""
+    return None
+
+
+def ganador_de(snapshot):
+    """Quién gana un combate: el que declaró el Juez Central o el que va por delante."""
+    hong, chung = snapshot["marcador_hong"], snapshot["marcador_chung"]
+    return snapshot["ganador_manual"] or (
+        "hong" if hong > chung else "chung" if chung > hong else "empate"
+    )
 
 
 def _como_en_pantalla(puntos):

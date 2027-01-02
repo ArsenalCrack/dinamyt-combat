@@ -20,6 +20,7 @@ from ..models.campeonato import Campeonato
 from ..models.tatami import Tatami
 from ..models.llave import Llave
 from ..filei18n import trad, idioma_request
+from ..reglamentos import del_campeonato
 from ..sede import sede_aqui
 from .scoping import SOLO_PERSONAL, require_personal, es_dueno_campeonato, usuario_actual
 
@@ -462,6 +463,8 @@ def crear():
     camp = Campeonato.query.get(campeonato_id) if campeonato_id else None
     if not camp or not es_dueno_campeonato(admin, camp):
         return jsonify({"error": "Campeonato no encontrado"}), 404
+    if tipo == "figuras" and "figuras" not in del_campeonato(camp):
+        return jsonify({"error": "El reglamento de este campeonato no tiene figuras."}), 400
     if not nombre:
         return jsonify({"error": "El nombre de la categoría es requerido"}), 400
 

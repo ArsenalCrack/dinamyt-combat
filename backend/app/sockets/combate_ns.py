@@ -16,18 +16,17 @@ import json
 import os
 import re
 import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from flask import request
 from flask_socketio import ConnectionRefusedError, Namespace, emit, join_room, leave_room
 from flask_jwt_extended import decode_token
 
+from .. import reglamentos
 from ..engine.combate_engine import (
     ACCIONES_BLOQUEADAS_DURANTE_ALERTA,
-    ACCIONES_BLOQUEADAS_TRAS_GANADOR,
-    estado_inicial,
-    aplicar_evento,
-    guardar_combate_snapshot,
+    ganador_de,
     ronda_decisiva,
     _agregar_log,
 )
@@ -36,6 +35,7 @@ from ..engine.figuras_engine import (
     aplicar_evento_figuras,
     guardar_figuras_snapshot,
 )
+from ..engine.motores import motor_de
 from ..extensions import db, socketio
 from ..models.combate import Combate, EventoCombate
 from ..models.tatami import SesionTatami
@@ -103,7 +103,7 @@ def _cargar_estados():
             return
         data = json.loads(_SNAPSHOT_PATH.read_text(encoding="utf-8"))
         for tid, guardado in data.items():
-            estado = guardado.get("estado") or estado_inicial()
+            estado = guardado.get("estado") or motor_de().estado_inicial()
             # El cronómetro vuelve pausado: el Juez Central decide reanudar.
             if "activo" in estado:
                 estado["activo"] = False
@@ -183,6 +183,8 @@ ACCIONES_REQUIEREN_COMPETIDORES = {
     "rechazar_oro",
     "declarar_ganador",
     "descalificar",
+    "punto_corregido",
+    "cerrar_ronda",
 }
 
 ACCIONES_FIGURAS_SIN_NOMBRE_CATEGORIA = {
@@ -366,7 +368,7 @@ def _get_tatami_state(tatami_id):
     if tid not in tatami_states:
         numero, camp_nombre, camp_id, reglamento = _info_tatami(tatami_id)
         tatami_states[tid] = {
-            "estado": estado_inicial(reglamento),
+            "estado": motor_de(reglamento).estado_inicial(reglamento),
             "categoria_activa": "combate",
             "nombre_categoria": "Figuras",   # nombre custom solo aplica a figuras
             "tatami_activo": False,          # inicia desactivado
@@ -398,7 +400,8 @@ def _get_tatami_state(tatami_id):
 
 def _combate_nuevo(estado):
     """Un combate por empezar, configurado como el anterior: reglamento, tiempo y jueces."""
-    nuevo = estado_inicial(estado.get("reglamento"))
+    reglamento = estado.get("reglamento")
+    nuevo = motor_de(reglamento).estado_inicial(reglamento)
     nuevo["segundosMax"] = estado.get("segundosMax", nuevo["segundosMax"])
     nuevo["segundos"] = nuevo["segundosMax"]
     nuevo["numJueces"] = estado.get("numJueces", nuevo["numJueces"])
@@ -734,6 +737,10 @@ class CombateNamespace(Namespace):
                 to=_room_name(tatami_id),
             )
 
+    def on_hora(self):
+        """El reloj del servidor, para que cada celular diga a qué hora pulsó de verdad."""
+        return int(time.time() * 1000)
+
     def on_pedir(self, data=None):
         """Cliente solicita estado completo (reconexión)."""
         tatami_id = request.args.get("tatami_id")
@@ -791,6 +798,8 @@ class CombateNamespace(Namespace):
                     ts["eventos_vistos"].pop()
 
             accion = ev.get("accion")
+            reglamento = ts["estado"].get("reglamento")
+            motor = motor_de(reglamento)
 
             if rol != "arbitro" and accion not in ACCIONES_DE_ESQUINA:
                 if ev_id:
@@ -816,7 +825,7 @@ class CombateNamespace(Namespace):
             if (
                 ts.get("categoria_activa", "combate") == "combate"
                 and ts["estado"].get("ganadorManualColor")
-                and accion in ACCIONES_BLOQUEADAS_TRAS_GANADOR
+                and accion in motor.ACCIONES_BLOQUEADAS_TRAS_GANADOR
             ):
                 if ev_id:
                     emit("ack", {"evId": ev_id})
@@ -909,6 +918,18 @@ class CombateNamespace(Namespace):
                 self._broadcast_estado(room, ts)
                 return
 
+            # ── Figuras, solo si el reglamento las trae ────────────────────
+            pide_figuras = accion == "activar_grupo_figuras" or (
+                accion == "cambiar_categoria" and ev.get("categoria") == "figuras"
+            )
+            if pide_figuras and "figuras" not in reglamentos.cargar(reglamento):
+                if ev_id:
+                    emit("ack", {"evId": ev_id})
+                emit("accion_rechazada", {
+                    "message": "El reglamento de este campeonato no tiene figuras."
+                })
+                return
+
             # ── Activar grupo de figuras (cola) ────────────────────────────
             if accion == "activar_grupo_figuras":
                 error = self._activar_grupo_figuras(tatami_id, ts, ev)
@@ -960,6 +981,12 @@ class CombateNamespace(Namespace):
             if accion == "nuevo_combate":
                 categoria = ts.get("categoria_activa", "combate")
                 llave_info = ts.get("combate_llave") if categoria == "combate" else None
+                falta = motor.falta_para_guardar(ts["estado"]) if categoria == "combate" else None
+                if falta:
+                    if ev_id:
+                        emit("ack", {"evId": ev_id})
+                    emit("accion_rechazada", {"message": falta})
+                    return
 
                 # Última defensa: si el marcador ya no muestra a los dos
                 # competidores del partido enganchado, guardar aquí haría
@@ -987,12 +1014,7 @@ class CombateNamespace(Namespace):
                                        "Usa 'Soltar combate' si no se va a disputar."
                         })
                         return
-                    snap = guardar_combate_snapshot(ts["estado"])
-                    ganador_color = snap.get("ganador_manual") or (
-                        "hong" if snap["marcador_hong"] > snap["marcador_chung"]
-                        else "chung" if snap["marcador_chung"] > snap["marcador_hong"]
-                        else "empate"
-                    )
+                    ganador_color = ganador_de(motor.guardar_combate_snapshot(ts["estado"]))
                     if ganador_color == "empate":
                         if ev_id:
                             emit("ack", {"evId": ev_id})
@@ -1067,13 +1089,12 @@ class CombateNamespace(Namespace):
                 self._cerrar_combate_llave(ts)
                 nueva_cat = ev.get("categoria", "combate")
                 ts["categoria_activa"] = nueva_cat
-                reglamento = ts["estado"].get("reglamento")
                 if nueva_cat == "figuras":
                     nuevo = estado_inicial_figuras(reglamento=reglamento)
                     nuevo["nombre_categoria"] = ts.get("nombre_categoria", "Figuras")
                     ts["estado"] = nuevo
                 else:
-                    ts["estado"] = estado_inicial(reglamento)
+                    ts["estado"] = motor.estado_inicial(reglamento)
                 self._detener_crono(tatami_id)
                 if ev_id:
                     emit("ack", {"evId": ev_id})
@@ -1126,6 +1147,15 @@ class CombateNamespace(Namespace):
                     return
                 aplicar = bool(ev.get("aplicar"))
                 estado = ts["estado"]
+                if aplicar and not motor.APLICA_REGISTRO_LOCAL:
+                    if ev_id:
+                        emit("ack", {"evId": ev_id})
+                    emit("accion_rechazada", {
+                        "message": "Con este reglamento un punto es de varios jueces: lo que "
+                                   "apuntó uno solo no se suma. Léelo, corrige el marcador si "
+                                   "hace falta y descártalo."
+                    })
+                    return
                 if aplicar and (
                     ts.get("categoria_activa", "combate") != "combate"
                     or estado.get("ganadorManualColor")
@@ -1157,7 +1187,7 @@ class CombateNamespace(Namespace):
                         }
                         self._inyectar_meta_juez(ts, ev_punto, rol_obj)
                         antes = len(estado["historial"])
-                        aplicar_evento(
+                        motor.aplicar_evento(
                             estado, ev_punto,
                             ganador_cb, alerta_superioridad_cb, derrota_cb,
                         )
@@ -1196,7 +1226,9 @@ class CombateNamespace(Namespace):
                 if accion in ("reset_figuras", "reset"):
                     self._cerrar_grupo_figuras(ts, terminada=False)
             else:
-                aplicar_evento(ts["estado"], ev, ganador_cb, alerta_superioridad_cb, derrota_cb)
+                motor.aplicar_evento(
+                    ts["estado"], ev, ganador_cb, alerta_superioridad_cb, derrota_cb
+                )
                 # El reset devuelve el marcador a cero y borra los nombres: el
                 # partido de la llave queda sin respaldo y debe desengancharse,
                 # o el SIGUIENTE combate que se guarde avanzaría ese partido.
@@ -1223,15 +1255,11 @@ class CombateNamespace(Namespace):
                 # Al iniciar el combate, la pantalla pública pasa del árbol
                 # de la llave al marcador automáticamente.
                 ts["mostrar_arbol"] = False
+            # El motor dice en `activo` si el reloj corre. Con el Punto de Oro
+            # resuelto no corre, aunque se toque PLAY.
+            if ts["estado"].get("activo") and not ts["estado"].get("oroResuelto"):
                 self._iniciar_crono(tatami_id)
-            elif accion in ("crono_pause", "crono_reset", "reset", "declarar_ganador"):
-                self._detener_crono(tatami_id)
-            elif accion == "cerrar_alerta12" and ts["estado"].get("activo"):
-                # El JC cerró la alerta con "reanudar": el crono vuelve a correr
-                self._iniciar_crono(tatami_id)
-
-            # Si Punto de Oro resuelto, detener crono
-            if categoria == "combate" and ts["estado"].get("oroResuelto"):
+            else:
                 self._detener_crono(tatami_id)
 
             # ── ACK + Broadcast ────────────────────────────────────────────
@@ -1664,7 +1692,8 @@ class CombateNamespace(Namespace):
         if not estado.get("historial"):
             return
 
-        snapshot = guardar_combate_snapshot(estado)
+        motor = motor_de(estado.get("reglamento"))
+        snapshot = motor.guardar_combate_snapshot(estado)
         snapshot["jueces_detalle"]["asignaciones"] = self._jueces_reporte(tatami_id, ts)
         if llave_info:
             snapshot["jueces_detalle"]["llave"] = {
@@ -1703,11 +1732,7 @@ class CombateNamespace(Namespace):
                 ronda_final=snapshot["ronda_final"],
                 historial_completo=snapshot["historial_completo"],
                 jueces_detalle=snapshot["jueces_detalle"],
-                ganador=snapshot.get("ganador_manual") or (
-                    "hong" if snapshot["marcador_hong"] > snapshot["marcador_chung"]
-                    else "chung" if snapshot["marcador_chung"] > snapshot["marcador_hong"]
-                    else "empate"
-                ),
+                ganador=ganador_de(snapshot),
                 fin=datetime.now(timezone.utc),
             )
             db.session.add(combate)
@@ -1791,7 +1816,7 @@ class CombateNamespace(Namespace):
                         estado["segundos"] = 0
                         estado["activo"] = False
                         ts["crono_activo"] = False
-                        _agregar_log(estado, "[TIEMPO] KuMan — Fin del tiempo", "arb")
+                        motor_de(estado.get("reglamento")).fin_del_tiempo(estado)
                         estado_full = _build_estado_broadcast(ts)
                     else:
                         # Tick normal: solo viaja el segundero. El estado

@@ -405,9 +405,14 @@ function ResultadoCard({ r, termino }: { r: ResultadoPublico; termino: string })
             }}>
               <span className="res-medalla" style={{ color: lado.color }}>{lado.win ? "🥇" : ""}</span>
               <span className="res-nombre">{resaltar(lado.c.nombre, termino)}</span>
-              <span className="res-total">{lado.c.marcador.toFixed(1)}</span>
+              <span className="res-total">{lado.c.marcador.toFixed(r.rondas ? 0 : 1)}</span>
             </div>
           ))}
+          {r.rondas && r.rondas.length > 0 && (
+            <div style={{ fontSize: "0.85rem", color: "var(--text-dim)", textAlign: "center" }}>
+              {t("res.rondas", { puntos: r.rondas.map((x) => `${x.hong}–${x.chung}`).join(" · ") })}
+            </div>
+          )}
           {r.ganador?.color === "empate" && (
             <div style={{ fontSize: "0.85rem", color: "var(--text-dim)", textAlign: "center" }}>{t("res.empate")}</div>
           )}

@@ -474,6 +474,8 @@ export interface ResultadoPublico {
   hong?: { nombre: string; marcador: number };
   chung?: { nombre: string; marcador: number };
   ganador?: { nombre: string | null; color: "hong" | "chung" | "empate" | null };
+  /** Solo si va por rondas: el marcador son las ganadas; esto, los puntos de cada una. */
+  rondas?: { hong: number; chung: number }[];
 }
 
 export interface ResultadosCampeonato {
@@ -1455,6 +1457,8 @@ export interface ModalidadConfigData {
     cinturon: CategoriaConfigItem[];
     edad: CategoriaConfigItem[];
     peso: CategoriaConfigItem[];
+    /** Manda el reglamento; `peso` queda para las edades de las que no dice nada. */
+    pesos_oficiales?: boolean;
   };
 }
 

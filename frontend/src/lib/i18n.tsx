@@ -682,6 +682,57 @@ const es = {
   "tat.jc.cronoCorriendo": "Cronómetro corriendo",
   "tat.jc.cronoPausa": "Cronómetro en pausa",
 
+  // ── Tatami: combate por rondas ──
+  "tat.r.descanso": "Descanso",
+  "tat.r.rondaPara": "{ronda} para {nombre}",
+  "tat.r.rondasGanadas": "Rondas ganadas: {n} de {total}",
+  "tat.r.parada.tiempo": "Fin del tiempo",
+  "tat.r.parada.diferencia": "{n} puntos de diferencia",
+  "tat.r.parada.central": "Ronda detenida",
+  "tat.r.propuestas.desc":
+    "Se anotaron sin conexión. Un punto es de varios jueces, así que no se suman solos: compáralos, corrige el marcador si hace falta y descártalos.",
+  "tat.r.juez.conto": "Contó",
+  "tat.r.juez.faltaOtro": "Lo marcaron {n} de {total} jueces",
+  "tat.r.juez.faltanNombres": "Esperando los nombres de los competidores.",
+  "tat.r.juez.prueba": "Todavía no empieza: lo que marques ahora es de prueba.",
+  "tat.r.juez.parada": "Ronda parada. Un golpe del final todavía se puede marcar.",
+  "tat.r.juez.descanso": "En el descanso no se puntúa.",
+  "tat.r.juez.reconectado":
+    "Recuperaste la conexión: tu registro ya se envió a la mesa. El Juez Central lo leerá y esta libreta se limpiará sola.",
+  "tat.r.jc.iniciar": "▶ Iniciar {ronda}",
+  "tat.r.jc.reanudar": "▶ Reanudar",
+  "tat.r.jc.acabar": "Acabar la ronda",
+  "tat.r.jc.cerrar": "Cerrar {ronda}: gana {nombre}",
+  "tat.r.jc.cerrarCombate": "Cerrar {ronda}: {nombre} gana el combate",
+  "tat.r.jc.laGana": "La gana {nombre}",
+  "tat.r.jc.seguir": "▶ Seguir la ronda",
+  "tat.r.jc.seguirNota": "En semifinales y finales de mayores no se corta: síguela.",
+  "tat.r.jc.saltarDescanso": "Saltar el descanso",
+  "tat.r.jc.reabrir": "↩ Reabrir {ronda}",
+  "tat.r.jc.reabrirCombate": "↩ Reabrir el combate",
+  "tat.r.jc.gano": "🏆 Ganó {nombre}",
+  "tat.r.jc.por.puntos": "Va para {nombre}, {hong}–{chung}.",
+  "tat.r.jc.por.giro": "Empate a {n}. Va para {nombre} por los puntos con giro, {hong}–{chung}.",
+  "tat.r.jc.por.faltas": "{rival} llegó a {n} faltas: va para {nombre}.",
+  "tat.r.jc.por.jueces": "Empate a {n}, también en los puntos con giro. Deciden los jueces: que señalen un lado.",
+  "tat.r.jc.faltas": "Faltas · el punto es del rival",
+  "tat.r.jc.alFinal": "salir, caer o evitar, últimos {n}\u00a0s",
+  "tat.r.jc.formato": "{nombre} · al mejor de {n} rondas",
+  "tat.r.jc.corregir": "Corregir puntos",
+  "tat.r.jc.corregirNota":
+    "Solo tras reunirte con los jueces. Para corregir una ronda ya cerrada, reábrela antes.",
+  "tat.r.jc.sueltos": "Toques sin coincidir",
+  "tat.r.jc.sueltosN": "{n} sin coincidir",
+  "tat.r.jc.duracion": "Duración:",
+  "tat.r.jc.reiniciarReloj": "Reiniciar el reloj",
+  "tat.r.jc.historial": "Puntos de la ronda · anular",
+  "tat.r.jc.historialNota":
+    "Anula el punto o la falta que quieras de la ronda abierta. Para tocar una ronda ya cerrada, reábrela antes.",
+  "tat.r.jc.sinConexion":
+    "Sin conexión: tus faltas se guardan en este dispositivo. Cronometra manualmente; el detalle completo está al final de esta pantalla.",
+  "tat.r.jc.reconectado":
+    "Recuperaste la conexión. Pasa al marcador lo que apuntaste, que está al final de esta pantalla, y luego bórralo allí.",
+
   // ── Tatami: figuras (Juez Central) ──
   "tat.fig.categoriaAria": "Categoría de figuras",
   "tat.fig.selectCategoria": "— Selecciona la categoría —",
@@ -1123,11 +1174,15 @@ const es = {
   "gen.cinturonesHint":
     "Elige un rango y agrégalo como etiqueta. Sin etiquetas, todos los cinturones compiten juntos.",
   "gen.edades": "Edades (años cumplidos)",
+  "gen.edadesDelAnio": "Edades (la que cumplen ese año)",
   "gen.edadesHint":
     "Escribe desde/hasta y agrega: 12 a 14 → «12-14» · solo desde 18 → «18+» · solo hasta 11 → «-11». Sin etiquetas, todas las edades juntas.",
   "gen.pesos": "Pesos (kg)",
   "gen.pesosHint":
     "Igual que la edad: 50 a 60 → «50-60» · solo desde 70 → «70+» · solo hasta 50 → «-50». Sin etiquetas, sin división por peso.",
+  "gen.pesosOficiales": "Usar los pesos del reglamento",
+  "gen.pesosOficialesDesc":
+    " — por género, en las edades {edades}. En las demás, o si compiten mixtos, se usan los que agregues aquí.",
   "gen.chipActiva": "Clic para desactivar",
   "gen.chipInactiva": "Desactivada — clic para activar",
   "gen.chipQuitar": "Quitar {etiqueta}",
@@ -1374,6 +1429,7 @@ const es = {
   "res.ranking": "Ranking",
   "res.ganador": "Ganador",
   "res.empate": "Empate",
+  "res.rondas": "Puntos por ronda: {puntos}",
   "res.especial": "Especial",
   "res.competidores": "{n} competidores",
   "res.tatami": "Tatami {n}",
@@ -1576,7 +1632,7 @@ const es = {
   // la red del evento, o sea el peor momento para no entender un botón.
   //
   // Lo que NO se traduce y no es descuido: `HONG` y `CHUNG` son los nombres de
-  // las esquinas en hapkido —como «rojo» y «azul» no lo son—, y `J1`…`J4` son
+  // las esquinas en el tatami —como «rojo» y «azul» no lo son—, y `J1`…`J4` son
   // los puestos de la mesa. Se dicen igual en las dos lenguas y en el tatami.
   "local.volver": "← Volver",
   "local.panel": "Panel local",
@@ -2168,6 +2224,57 @@ const en: Record<ClaveTexto, string> = {
   "tat.jc.cronoCorriendo": "Timer running",
   "tat.jc.cronoPausa": "Timer paused",
 
+  // ── Tatami: combate por rondas ──
+  "tat.r.descanso": "Rest",
+  "tat.r.rondaPara": "{ronda} to {nombre}",
+  "tat.r.rondasGanadas": "Rounds won: {n} of {total}",
+  "tat.r.parada.tiempo": "End of time",
+  "tat.r.parada.diferencia": "{n}-point gap",
+  "tat.r.parada.central": "Round stopped",
+  "tat.r.propuestas.desc":
+    "Recorded offline. A point takes more than one judge, so these are not added on their own: compare them, correct the scoreboard if needed, and discard them.",
+  "tat.r.juez.conto": "Counted",
+  "tat.r.juez.faltaOtro": "Marked by {n} of {total} judges",
+  "tat.r.juez.faltanNombres": "Waiting for the competitors' names.",
+  "tat.r.juez.prueba": "Not started yet: anything you press now is a test.",
+  "tat.r.juez.parada": "Round stopped. You can still score a last-second hit.",
+  "tat.r.juez.descanso": "No scoring during the rest period.",
+  "tat.r.juez.reconectado":
+    "Connection recovered: your record was already sent to the table. The Center Judge will read it and this notebook will clear itself.",
+  "tat.r.jc.iniciar": "▶ Start {ronda}",
+  "tat.r.jc.reanudar": "▶ Resume",
+  "tat.r.jc.acabar": "End the round",
+  "tat.r.jc.cerrar": "Close {ronda}: {nombre} wins it",
+  "tat.r.jc.cerrarCombate": "Close {ronda}: {nombre} wins the match",
+  "tat.r.jc.laGana": "{nombre} wins it",
+  "tat.r.jc.seguir": "▶ Continue the round",
+  "tat.r.jc.seguirNota": "Senior semifinals and finals are not cut short: continue it.",
+  "tat.r.jc.saltarDescanso": "Skip the rest",
+  "tat.r.jc.reabrir": "↩ Reopen {ronda}",
+  "tat.r.jc.reabrirCombate": "↩ Reopen the match",
+  "tat.r.jc.gano": "🏆 {nombre} won",
+  "tat.r.jc.por.puntos": "Goes to {nombre}, {hong}–{chung}.",
+  "tat.r.jc.por.giro": "Tied at {n}. Goes to {nombre} on turning-kick points, {hong}–{chung}.",
+  "tat.r.jc.por.faltas": "{rival} reached {n} penalties: it goes to {nombre}.",
+  "tat.r.jc.por.jueces": "Tied at {n}, and on turning-kick points too. The judges decide: have them point to a side.",
+  "tat.r.jc.faltas": "Penalties · the point goes to the opponent",
+  "tat.r.jc.alFinal": "exit, fall or avoid, last {n}\u00a0s",
+  "tat.r.jc.formato": "{nombre} · best of {n} rounds",
+  "tat.r.jc.corregir": "Correct points",
+  "tat.r.jc.corregirNota":
+    "Only after meeting with the judges. To correct a closed round, reopen it first.",
+  "tat.r.jc.sueltos": "Unmatched presses",
+  "tat.r.jc.sueltosN": "{n} unmatched",
+  "tat.r.jc.duracion": "Length:",
+  "tat.r.jc.reiniciarReloj": "Reset the clock",
+  "tat.r.jc.historial": "Round points · void",
+  "tat.r.jc.historialNota":
+    "Void any point or penalty of the open round. To change a closed round, reopen it first.",
+  "tat.r.jc.sinConexion":
+    "Offline: your penalties are saved on this device. Keep time manually; the full detail is at the bottom of this screen.",
+  "tat.r.jc.reconectado":
+    "Connection recovered. Enter what you noted, at the bottom of this screen, on the scoreboard, then delete it there.",
+
   "tat.fig.categoriaAria": "Forms category",
   "tat.fig.selectCategoria": "— Select the category —",
   "tat.fig.eligeCategoria": "⚠️ Choose a category to add competitors and begin.",
@@ -2592,11 +2699,15 @@ const en: Record<ClaveTexto, string> = {
   "gen.cinturonesHint":
     "Choose a range and add it as a label. With no labels, all belts compete together.",
   "gen.edades": "Ages (completed years)",
+  "gen.edadesDelAnio": "Ages (the one they turn that year)",
   "gen.edadesHint":
     "Type from/to and add: 12 to 14 → «12-14» · only from 18 → «18+» · only up to 11 → «-11». With no labels, all ages together.",
   "gen.pesos": "Weights (kg)",
   "gen.pesosHint":
     "Same as age: 50 to 60 → «50-60» · only from 70 → «70+» · only up to 50 → «-50». With no labels, no weight division.",
+  "gen.pesosOficiales": "Use the weights in the rules",
+  "gen.pesosOficialesDesc":
+    " — by gender, for ages {edades}. For any other age, or in mixed divisions, the ones you add here are used.",
   "gen.chipActiva": "Click to disable",
   "gen.chipInactiva": "Disabled — click to enable",
   "gen.chipQuitar": "Remove {etiqueta}",
@@ -2836,6 +2947,7 @@ const en: Record<ClaveTexto, string> = {
   "res.ranking": "Ranking",
   "res.ganador": "Winner",
   "res.empate": "Tie",
+  "res.rondas": "Points by round: {puntos}",
   "res.especial": "Special",
   "res.competidores": "{n} competitors",
   "res.tatami": "Tatami {n}",

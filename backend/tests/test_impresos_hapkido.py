@@ -155,6 +155,7 @@ def _pdf(filas, idioma):
         "reportlab": {}, "reportlab.lib": {},
         "reportlab.lib.pagesizes": {"A4": (0, 0), "landscape": nada},
         "reportlab.lib.colors": {"HexColor": nada, "white": None},
+        "reportlab.lib.enums": {"TA_CENTER": 1, "TA_LEFT": 0},
         "reportlab.lib.styles": {"getSampleStyleSheet": lambda: {"Title": None, "Normal": None},
                                  "ParagraphStyle": nada},
         "reportlab.lib.units": {"cm": 1},

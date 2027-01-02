@@ -9,6 +9,7 @@ import io
 import re
 import zipfile
 from datetime import datetime, timedelta, timezone
+from xml.sax.saxutils import escape
 from flask import Blueprint, request, jsonify, send_file
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from ..extensions import db
@@ -20,6 +21,7 @@ from ..models.campeonato import Campeonato
 from ..models.llave import Llave
 from ..timeutil import a_local, iso_utc
 from ..filei18n import trad, idioma_request
+from ..engine.combate_rondas_engine import LADOS, RIVAL
 from ..reglamentos import cargar, del_campeonato
 from .llaves import podio_llave
 
@@ -251,13 +253,19 @@ def _jueces_meta(combate):
 
 def _juez_meta_para_evento(combate, entrada):
     rol = entrada.get("juez_rol") or entrada.get("juez")
-    meta = _jueces_meta(combate).get(rol, {})
+    asignados = _jueces_meta(combate)
+    # En un combate por rondas, un punto lo dan varios jueces a la vez.
+    metas = [asignados.get(juez, {}) for juez in entrada.get("jueces") or [rol]]
+
+    def de_todos(dato):
+        return ", ".join(dict.fromkeys(m[dato] for m in metas if m.get(dato)))
+
     return {
-        "nombre": entrada.get("juez_nombre") or meta.get("nombre") or rol or "-",
-        "email": entrada.get("juez_email") or meta.get("email") or "-",
-        "asignacion": entrada.get("juez_asignacion") or meta.get("asignacion") or rol or "-",
+        "nombre": entrada.get("juez_nombre") or de_todos("nombre") or rol or "-",
+        "email": entrada.get("juez_email") or de_todos("email") or "-",
+        "asignacion": entrada.get("juez_asignacion") or de_todos("asignacion") or rol or "-",
         "rol": rol or "-",
-        "acceso": entrada.get("juez_acceso") or meta.get("origen") or "-",
+        "acceso": entrada.get("juez_acceso") or de_todos("origen") or "-",
     }
 
 
@@ -301,6 +309,25 @@ def _tipo_registro(combate):
     if combate.categoria and combate.categoria.slug:
         return combate.categoria.slug
     return "combate"
+
+
+def _por_rondas(combate):
+    """Se decide por rondas ganadas (taekwondo), y no por la suma de puntos."""
+    return _detalle_registro(combate).get("sistema") == "rondas"
+
+
+def _marcador(combate):
+    """Los dos marcadores como van en el acta: las rondas ganadas, sin decimales."""
+    numero = int if _por_rondas(combate) else float
+    return [numero(valor or 0) for valor in (combate.marcador_hong, combate.marcador_chung)]
+
+
+def _titulos_marcador(rows, t):
+    """«Pts», o «Rondas» si todos los combates de la lista van por rondas."""
+    combates = [c for c, _tatami, _camp in rows if _tipo_registro(c) != "figuras"]
+    if combates and all(map(_por_rondas, combates)):
+        return [t("h_rondas1"), t("h_rondas2")]
+    return [t("h_pts1_total"), t("h_pts2")]
 
 
 def _nombre_categoria_registro(combate):
@@ -448,11 +475,36 @@ def _fmt_pts(valor):
     return f"{round(valor, 2):g}"
 
 
+def _rondas_cerradas(combate, reg, t):
+    """
+    'Ronda 1: 7-5 · Ronda 2: 4-4 (gana Chung por los puntos con giro)'. Si el combate
+    acabó antes de ganar las rondas, también cómo: '… · Retirada (WDR)'.
+    """
+    detalle, reglas, partes = _detalle_registro(combate), reg["combate"], []
+    falta = reglas["faltas"]["gamjeum"]
+    for ronda in detalle["rondas"]:
+        texto = "-".join(str(ronda["cuentas"][lado]["puntos"]) for lado in LADOS)
+        ganador, por = ronda["ganador"], ronda["por"]
+        if not ganador:
+            texto += f" ({t('sin_terminar')})"
+        elif por != "puntos":
+            lados = {"lado": ganador.capitalize(), "rival": RIVAL[ganador].capitalize()}
+            texto += f" ({t(f'gana_por_{por}', n=falta['maximo'], falta=falta['nombre'], **lados)})"
+        partes.append(f"{_ronda_label(ronda['id'], reg, t)}: {texto}")
+    decision = next(
+        (d for d in reglas["decisiones"] if d["id"] == detalle["resultado"]["por"]), None)
+    if decision and not decision.get("por_rondas"):
+        partes.append(t(decision))
+    return " · ".join(partes) or "-"
+
+
 def _rondas_resumen(combate, reg, t=None):
     """Texto 'Round 1: 5-3 · Round 2: 2-2 · Punto de Oro: 1-0' segun historial."""
     t = t or _T_ES
     if _tipo_registro(combate) == "figuras":
         return t("figuras_estado", estado=_figuras_estado(combate, t))
+    if _por_rondas(combate):
+        return _rondas_cerradas(combate, reg, t)
     rondas = _puntos_por_ronda(combate)
     partes = []
     orden = [r["id"] for r in reg["combate"]["rondas"]]
@@ -483,6 +535,8 @@ def _tipo_punto_txt(entrada, reg, t=None):
         return reg["combate"]["faltas"]["gamjeum"]["nombre"]
     if entrada.get("esDecision"):
         return t("pt_decision")
+    if entrada.get("esCorreccion"):
+        return t("pt_correccion")
     return t("pt_normal")
 
 
@@ -675,7 +729,7 @@ def _generar_excel(rows, subtitulo="", t=None):
     # Headers
     headers = [
         t("h_id"), t("h_tipo"), t("h_categoria"), t("h_campeonato"), t("h_tatami"),
-        t("h_rojo_comp"), t("h_azul_cat"), t("h_pts1_total"), t("h_pts2"),
+        t("h_rojo_comp"), t("h_azul_cat"), *_titulos_marcador(rows, t),
         t("h_ganador"), t("h_ronda_final"), t("h_rondas_hc"), t("h_num_jueces"),
         t("h_duracion"), t("h_fecha_hora"), t("h_jueces_full"),
     ]
@@ -705,8 +759,7 @@ def _generar_excel(rows, subtitulo="", t=None):
             t("tatami_n", n=tatami.numero) if tatami else "-",
             combate.nombre_hong,
             combate.nombre_chung,
-            float(combate.marcador_hong or 0),
-            float(combate.marcador_chung or 0),
+            *_marcador(combate),
             ganador_nombre,
             t("figuras") if tipo == "figuras" else _ronda_label(combate.ronda_final, reg, t),
             _rondas_resumen(combate, reg, t),
@@ -870,6 +923,7 @@ def _generar_pdf(rows, subtitulo="", t=None):
     t = t or _T_ES
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import cm
     from reportlab.platypus import (
@@ -902,6 +956,16 @@ def _generar_pdf(rows, subtitulo="", t=None):
         spaceAfter=12,
     )
 
+    centrado = ParagraphStyle(
+        "Centrado", parent=styles["Normal"], fontSize=7, leading=8.5, alignment=TA_CENTER)
+    a_la_izquierda = ParagraphStyle("Izquierda", parent=centrado, alignment=TA_LEFT)
+
+    def celdas(combate, textos, estilo=centrado):
+        """Los textos de un combate por rondas son más largos: pasan de línea en su celda."""
+        if not _por_rondas(combate):
+            return textos
+        return [Paragraph(escape(texto), estilo) for texto in textos]
+
     story.append(Paragraph(t("reporte_titulo"), title_style))
     organismos = dict.fromkeys(del_campeonato(camp)["organismo"] for _c, _t, camp in rows)
     encabezado = (
@@ -923,25 +987,24 @@ def _generar_pdf(rows, subtitulo="", t=None):
 
     table_data = [[t("h_num"), t("h_tipo"), t("h_campeonato"), t("h_tatami"),
                    t("h_rojo_comp_corto"), t("h_azul_cat_corto"),
-                   t("h_pts1_total"), t("h_pts2"), t("h_ganador"), t("h_ronda"), t("h_fecha")]]
+                   *_titulos_marcador(rows, t), t("h_ganador"), t("h_ronda"), t("h_fecha")]]
 
     for combate, tatami, camp in rows:
         tipo = _tipo_registro(combate)
 
-        table_data.append([
+        table_data.append(celdas(combate, [
             str(combate.id),
             t("fig_corto") if tipo == "figuras" else t("comb_corto"),
             camp.nombre if camp else "-",
             t("tatami_corto", n=tatami.numero) if tatami else "-",
             combate.nombre_hong or "-",
             combate.nombre_chung or "-",
-            str(float(combate.marcador_hong or 0)),
-            str(float(combate.marcador_chung or 0)),
+            *map(str, _marcador(combate)),
             _ganador_nombre(combate, t),
             t("fig_corto") if tipo == "figuras"
             else _ronda_label(combate.ronda_final, del_campeonato(camp), t),
             _fecha_local_txt(combate.created_at, "%d/%m %H:%M"),
-        ])
+        ]))
 
     # Colors
     DARK = colors.HexColor("#1A1A2E")
@@ -987,12 +1050,12 @@ def _generar_pdf(rows, subtitulo="", t=None):
         story.append(Paragraph(t("sec_marcador_rondas"), title_style))
         rondas_table_data = [[t("h_comb_id"), t("h_rojo"), t("h_azul"), t("h_rondas_jugadas")]]
         for combate, _t2, camp in combates_normales:
-            rondas_table_data.append([
+            rondas_table_data.append(celdas(combate, [
                 str(combate.id),
                 combate.nombre_hong or "-",
                 combate.nombre_chung or "-",
                 _rondas_resumen(combate, del_campeonato(camp), t),
-            ])
+            ], a_la_izquierda))
         rondas_table = Table(
             rondas_table_data, colWidths=[2*cm, 5*cm, 5*cm, 14*cm], repeatRows=1
         )
@@ -1014,11 +1077,11 @@ def _generar_pdf(rows, subtitulo="", t=None):
     story.append(Paragraph(t("sec_jueces"), title_style))
     jueces_table_data = [[t("h_comb_id"), t("h_tatami"), t("h_jueces")]]
     for combate, tatami, _c3 in rows:
-        jueces_table_data.append([
+        jueces_table_data.append(celdas(combate, [
             str(combate.id),
             t("tatami_corto", n=tatami.numero) if tatami else "-",
             _jueces_resumen(combate),
-        ])
+        ], a_la_izquierda))
 
     jueces_table = Table(jueces_table_data, colWidths=[2*cm, 1.6*cm, 22.4*cm], repeatRows=1)
     jueces_table.setStyle(TableStyle([
@@ -1068,7 +1131,7 @@ def _generar_pdf(rows, subtitulo="", t=None):
             juez_meta = _juez_meta_para_evento(combate, entrada)
             tipo = _tipo_punto_txt(entrada, reg, t)
 
-            det_table_data.append([
+            det_table_data.append(celdas(combate, [
                 str(combate.id),
                 str(juez_meta["rol"]),
                 str(juez_meta["nombre"]),
@@ -1081,7 +1144,13 @@ def _generar_pdf(rows, subtitulo="", t=None):
                 _format_momento_evento(entrada),
                 _ronda_label(entrada.get("ronda"), reg, t),
                 tipo,
-            ])
+            ]))
+            if _por_rondas(combate):
+                # Sin esto no caben en una línea ni la hora ni «asignacion».
+                det_style_cmds += [
+                    (lado, (0, det_row_idx), (-1, det_row_idx), 2)
+                    for lado in ("LEFTPADDING", "RIGHTPADDING")
+                ]
 
             # Colores de fila alternos y colores para Hong/Chung
             bg_color = WHITE if det_row_idx % 2 != 0 else GRAY_BG

@@ -1227,6 +1227,252 @@ select.input:disabled {
 .proy-score.chung { color: var(--chung-vivid); }
 .proy-score.boom { animation: boom 0.35s ease-out; }
 
+/* ═══════════════════ COMBATE POR RONDAS ═══════════════════ */
+
+/* La pantalla publica: un lado, el reloj y el otro. */
+.rondas-tablero {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.rondas-centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 20px;
+  text-align: center;
+}
+
+/* El nombre llena hacia arriba: uno de dos lineas no baja el numero de su lado. */
+.rondas-lado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto auto 1fr;
+  gap: clamp(4px, 1.4vh, 14px);
+  min-width: 0;
+  padding: 12px 16px;
+  text-align: center;
+}
+
+.rondas-lado.hong { border-right: 1px solid var(--border); }
+.rondas-lado.chung { border-left: 1px solid var(--border); }
+
+.rondas-nombre {
+  align-self: end;
+  overflow-wrap: break-word;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hong > .rondas-nombre { color: var(--hong-light); }
+.chung > .rondas-nombre { color: var(--chung-light); }
+
+.rondas-lado .proy-score { font-size: clamp(4rem, min(19vw, 42vh), 24rem); }
+.rondas-centro .crono-display { font-size: clamp(2.5rem, 7vw, 6rem); }
+
+.rondas-ganadas {
+  display: flex;
+  justify-content: center;
+  gap: 0.5em;
+  font-size: 0.9rem;
+}
+
+.rondas-lado .rondas-ganadas { font-size: clamp(1rem, 2vw, 1.8rem); }
+
+.rondas-ganadas span {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 2px solid var(--border-light);
+}
+
+.rondas-ganadas.hong .si { background: var(--hong-vivid); border-color: var(--hong-vivid); }
+.rondas-ganadas.chung .si { background: var(--chung-vivid); border-color: var(--chung-vivid); }
+
+.rondas-faltas {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.rondas-lado .rondas-faltas { font-size: clamp(0.9rem, 2vw, 1.7rem); letter-spacing: 0.1em; }
+.rondas-faltas.hay { color: var(--red-alert); }
+
+.rondas-estado {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(0.78rem, 1.5vw, 1.1rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.rondas-centro .rondas-estado {
+  padding: 4px 12px;
+  border: 1.5px solid transparent;
+  border-radius: 20px;
+}
+.rondas-centro .avisa { border-color: var(--gold); color: var(--gold); }
+
+/* Con su sitio aunque este vacio: que el reloj no salte al llegar el descanso. */
+.rondas-aviso {
+  min-height: 1.6em;
+  margin: 6px 0;
+  font-size: clamp(0.85rem, 1.6vw, 1.3rem);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.rondas-resultados {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rondas-resultados > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 5.4rem;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.rondas-resultados strong {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* En la pantalla publica se leen de lejos. */
+.rondas-centro .rondas-resultados > div {
+  min-width: clamp(5.4rem, 7.5vw, 9rem);
+  font-size: clamp(0.78rem, 1.05vw, 1.2rem);
+  text-transform: uppercase;
+}
+.rondas-centro .rondas-resultados strong { font-size: clamp(1.3rem, 2.4vw, 2.8rem); }
+
+.rondas-resultados .abierta { border-color: var(--gold-border); color: var(--gold); }
+.rondas-resultados .hong { border-color: var(--hong-border); background: var(--hong-bg); }
+.rondas-resultados .hong strong { color: var(--hong-light); }
+.rondas-resultados .chung { border-color: var(--chung-border); background: var(--chung-bg); }
+.rondas-resultados .chung strong { color: var(--chung-light); }
+
+.rondas-llave {
+  margin-top: 10px;
+  font-size: clamp(0.75rem, 1.2vw, 0.95rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* En vertical, el reloj arriba y los dos lados debajo. */
+@media (max-width: 720px), (orientation: portrait) {
+  .rondas-tablero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .rondas-centro { grid-row: 1; grid-column: 1 / -1; border-bottom: 1px solid var(--border); }
+  .rondas-lado.chung { border-left: 0; }
+  .rondas-lado .proy-score { font-size: clamp(4rem, min(34vw, 26vh), 24rem); }
+}
+
+/* El celular del juez. */
+.rondas-juez-aviso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9em;
+  padding: 2px 6px;
+  font-size: 0.88rem;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--orange);
+}
+
+.rondas-juez-nombre {
+  overflow: hidden;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Van del mas nuevo al mas viejo: si no caben, el que se pierde es el viejo. */
+.rondas-toques {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  justify-content: center;
+  gap: 4px;
+  height: 1.5rem;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.rondas-toques span {
+  padding: 1px 6px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2rem;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.rondas-toques .vale {
+  border-color: var(--green-border);
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+/* La mesa del Juez Central. */
+.rondas-mando {
+  margin: 10px 0 14px;
+  padding: 12px 14px;
+  text-align: center;
+}
+
+.rondas-mando-titulo {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+}
+
+.rondas-mando p { margin: 2px 0 10px; font-size: 0.92rem; color: var(--text-muted); }
+.rondas-mando-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.rondas-mando-botones .btn { flex: 1 1 170px; min-height: var(--touch-pref); }
+.rondas-mando-botones .btn-primary { flex: 2 1 240px; }
+
+.rondas-nota { margin-top: 6px; font-size: 0.82rem; color: var(--text-muted); }
+
+.rondas-sueltos { margin: 6px 0 10px; }
+.rondas-sueltos > div:not(.card-title) { display: flex; gap: 8px; padding: 2px 0; font-size: 0.85rem; color: var(--text-muted); }
+
+.rondas-config {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
 /* ═══════════════════ OVERLAY ═══════════════════ */
 
 .overlay {

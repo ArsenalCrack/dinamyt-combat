@@ -7,7 +7,7 @@
  */
 
 import type { CompetidorData, InscripcionData } from "@/lib/api";
-import { reglamento } from "@/reglamentos";
+import { reglamento, TODOS } from "@/reglamentos";
 
 export const ARTES = ["hapkido", "taekwondo", "kickboxing", "karate", "judo"];
 
@@ -37,6 +37,12 @@ export type Cinturones = Pick<
 /** De qué arte es el `cinturon` de la ficha: de cuando solo había una. */
 const ARTE_DE_LA_FICHA = "hapkido";
 
+/** La ficha suelta, sin campeonato: un cinturón de cualquier arte que tenga lista. */
+export const SIN_CAMPEONATO: ReglasDeInscripcion = {
+  reglamento: reglamento().id,
+  artes: TODOS.map((r) => r.arte),
+};
+
 /** Cómo se escribe: las conocidas se llaman igual en español y en inglés. */
 export function nombreArte(arte: string): string {
   return ARTES.includes(arte) ? arte[0].toUpperCase() + arte.slice(1) : arte;
@@ -45,6 +51,11 @@ export function nombreArte(arte: string): string {
 /** Con una sola, el arte no se pregunta ni se nombra en ninguna pantalla. */
 export function aceptaVarias(artes: ArtesQueAcepta): boolean {
   return artes === OPEN || artes.length > 1;
+}
+
+/** Si al inscribir hay que decir con qué compite: no basta con el cinturón de la ficha. */
+export function pideCinturon({ reglamento: id, artes }: ReglasDeInscripcion): boolean {
+  return aceptaVarias(artes) || reglamento(id).arte !== ARTE_DE_LA_FICHA;
 }
 
 /** Las que acepta, para enseñarlas; `cualquiera` es cómo se dice open. */

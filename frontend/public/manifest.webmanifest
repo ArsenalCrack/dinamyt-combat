@@ -1,7 +1,7 @@
 {
   "name": "DINAMYT COMBAT",
   "short_name": "DINAMYT",
-  "description": "Sistema de puntuación de combate y figuras de Hapkido — Global Hapkido Association.",
+  "description": "Gestión y puntuación en vivo de campeonatos de artes marciales.",
   "lang": "es",
   "start_url": "/",
   "scope": "/",

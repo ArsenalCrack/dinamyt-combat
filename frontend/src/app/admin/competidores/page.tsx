@@ -23,7 +23,7 @@ import CompetidorFormFields, {
 import ImportarExcelPanel from "@/components/ImportarExcelPanel";
 import ImportarPaquetePanel from "@/components/ImportarPaquetePanel";
 import { useConfirmDialog } from "@/components/ConfirmDialog";
-import { cinturonesDe } from "@/lib/artes";
+import { cinturonesDe, deEntrada, SIN_CAMPEONATO } from "@/lib/artes";
 import { useI18n } from "@/lib/i18n";
 import { LIM } from "@/lib/limites";
 import { aviso } from "@/lib/toast";
@@ -94,7 +94,7 @@ export default function CompetidoresPage() {
 
   function abrirEditar(c: CompetidorData) {
     setEditandoId(c.id);
-    setForm(competidorToForm(c));
+    setForm({ ...competidorToForm(c), ...deEntrada(c, SIN_CAMPEONATO) });
     setFormAbierto(true);
     setImportAbierto(false);
   }
@@ -265,7 +265,8 @@ export default function CompetidoresPage() {
           <div className="card-title" style={{ marginBottom: 0 }}>
             {editandoId ? t("comp.editarTitulo") : t("comp.nuevoTitulo")}
           </div>
-          <CompetidorFormFields value={form} onChange={setForm} clubes={clubes} />
+          <CompetidorFormFields value={form} onChange={setForm} clubes={clubes}
+            ficha={competidores.find((c) => c.id === editandoId)} />
           <p style={{ color: "var(--text-dim)", fontSize: "0.84rem", margin: 0 }}>
             {t("comp.notaDatos")}
           </p>

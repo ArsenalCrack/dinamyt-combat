@@ -253,6 +253,11 @@ def _construir_resultados(camp_id, con_uid=False):
             "hong": {"nombre": c.nombre_hong, "marcador": c.marcador_hong or 0},
             "chung": {"nombre": c.nombre_chung, "marcador": c.marcador_chung or 0},
             "ganador": {"nombre": ganador_nombre, "color": ganador_color},
+            # Por rondas, el marcador son las ganadas; aquí, los puntos de cada una.
+            **({"rondas": [
+                {lado: r["cuentas"][lado]["puntos"] for lado in ("hong", "chung")}
+                for r in detalle["rondas"]
+            ]} if detalle.get("sistema") == "rondas" else {}),
             "participantes": [
                 n for n in (c.nombre_hong, c.nombre_chung)
                 if n and n not in ("Hong", "Chung")

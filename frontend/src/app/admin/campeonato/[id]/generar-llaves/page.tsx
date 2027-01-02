@@ -230,7 +230,7 @@ export default function GenerarLlavesPage() {
             <EditorModalidad
               key={m.nombre}
               modalidad={m}
-              rangosCinturon={reglamento(idReglamento).rangos_cinturon}
+              reglas={reglamento(idReglamento)}
               onChange={(nueva) => setModalidad(idx, nueva)}
               onLista={(campo, lista) => setLista(idx, campo, lista)}
             />
@@ -403,18 +403,19 @@ export default function GenerarLlavesPage() {
 
 function EditorModalidad({
   modalidad,
-  rangosCinturon,
+  reglas,
   onChange,
   onLista,
 }: {
   modalidad: ModalidadConfigData;
-  rangosCinturon: Reglamento["rangos_cinturon"];
+  reglas: Reglamento;
   onChange: (m: ModalidadConfigData) => void;
   onLista: (campo: "cinturon" | "edad" | "peso", lista: CategoriaConfigItem[]) => void;
 }) {
   const { t } = useI18n();
   const [abierta, setAbierta] = useState(modalidad.activa);
   const cat = modalidad.categorias;
+  const pesos = modalidad.tipo_llave === "combate" ? reglas.pesos : undefined;
 
   return (
     <div className="card" style={{ padding: 0, overflow: "hidden", opacity: modalidad.activa ? 1 : 0.6 }}>
@@ -476,7 +477,7 @@ function EditorModalidad({
           <div>
             <TituloNivel texto={t("gen.cinturones")} hint={t("gen.cinturonesHint")} />
             <SelectorCinturones
-              rangos={rangosCinturon}
+              rangos={reglas.rangos_cinturon}
               lista={cat.cinturon || []}
               onChange={(lista) => onLista("cinturon", lista)}
             />
@@ -484,7 +485,7 @@ function EditorModalidad({
 
           {/* Edades */}
           <div>
-            <TituloNivel texto={t("gen.edades")} hint={t("gen.edadesHint")} />
+            <TituloNivel texto={t(reglas.edad_del_anio ? "gen.edadesDelAnio" : "gen.edades")} hint={t("gen.edadesHint")} />
             <SelectorRangos
               lista={cat.edad || []}
               onChange={(lista) => onLista("edad", lista)}
@@ -494,6 +495,24 @@ function EditorModalidad({
           {/* Pesos */}
           <div>
             <TituloNivel texto={t("gen.pesos")} hint={t("gen.pesosHint")} />
+            {pesos && (
+              <label style={{ display: "flex", alignItems: "flex-start", gap: 8, margin: "8px 0", fontSize: "0.9rem", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={Boolean(cat.pesos_oficiales)}
+                  onChange={(e) => onChange({
+                    ...modalidad, categorias: { ...cat, pesos_oficiales: e.target.checked },
+                  })}
+                  style={{ marginTop: 3 }}
+                />
+                <span>
+                  <strong>{t("gen.pesosOficiales")}</strong>
+                  <span style={{ color: "var(--text-muted)" }}>
+                    {t("gen.pesosOficialesDesc", { edades: pesos.map((x) => x.edad).join(", ") })}
+                  </span>
+                </span>
+              </label>
+            )}
             <SelectorRangos
               lista={cat.peso || []}
               onChange={(lista) => onLista("peso", lista)}

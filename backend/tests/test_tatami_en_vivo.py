@@ -13,6 +13,7 @@ llaves al marcador en `test_socket_llaves.py`. Las reglas del combate, en
 import copy
 import json
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -38,8 +39,9 @@ class Tatami:
         self.tokens, self.mp = tokens, monkeypatch
         self.gente, self.buzon, self.relojes, self.n = {}, {}, [], 0
         monkeypatch.setattr(socketio, "start_background_task", self.relojes.append)
-        for quien, rol in (("jc", "arbitro"), ("j1", "j1"), ("j2", "j2"), ("publico", "pantalla")):
-            self.conectar(quien, rol)
+        for rol in tokens:
+            self.conectar("jc" if rol == "arbitro" else rol, rol)
+        self.conectar("publico", "pantalla")
 
     @property
     def ts(self):
@@ -148,8 +150,12 @@ def app():
     return create_app("development")
 
 
-@pytest.fixture()
-def t(app, tmp_path, monkeypatch):
+JUECES = {"j1": ("uno@prueba.test", "Marta"), "j2": ("dos@prueba.test", "Iván"),
+          "j3": ("tres@prueba.test", "Sol")}
+
+
+@contextmanager
+def montar_tatami(app, tmp_path, monkeypatch, jueces=("j1", "j2"), **campeonato):
     monkeypatch.delenv("TATAMI_SIN_IDENTIDAD", raising=False)
     monkeypatch.setattr(combate_ns, "_SNAPSHOT_PATH", tmp_path / "tatamis.json")
     monkeypatch.setattr(combate_ns, "_snapshots_cargados", True)
@@ -168,13 +174,12 @@ def t(app, tmp_path, monkeypatch):
         seed_categorias()
         gente = {
             "arbitro": Usuario(email="jc@prueba.test", nombre="Rosa", rol="admin", es_superadmin=True),
-            "j1": Usuario(email="uno@prueba.test", nombre="Marta", rol="juez"),
-            "j2": Usuario(email="dos@prueba.test", nombre="Iván", rol="juez"),
+            **{j: Usuario(email=JUECES[j][0], nombre=JUECES[j][1], rol="juez") for j in jueces},
         }
         for u in gente.values():
             u.activo, u.password_hash = True, "-"  # aquí nadie entra con contraseña
         db.session.add_all(gente.values())
-        camp = Campeonato(nombre="Copa de prueba", activo=True)
+        camp = Campeonato(nombre="Copa de prueba", activo=True, **campeonato)
         db.session.add(camp)
         db.session.flush()
         tatami = TatamiModel(campeonato_id=camp.id, numero=3)
@@ -182,7 +187,7 @@ def t(app, tmp_path, monkeypatch):
         db.session.flush()
         db.session.add_all([
             AsignacionJuez(tatami_id=tatami.id, usuario_id=gente[r].id, rol_tatami=r)
-            for r in ("j1", "j2")
+            for r in jueces
         ])
         db.session.commit()
         tokens = {
@@ -193,6 +198,12 @@ def t(app, tmp_path, monkeypatch):
         yield Tatami(app, tatami.id, camp.id, tokens, monkeypatch)
         db.session.remove()
         db.drop_all()
+
+
+@pytest.fixture()
+def t(app, tmp_path, monkeypatch):
+    with montar_tatami(app, tmp_path, monkeypatch) as tatami:
+        yield tatami
 
 
 def _guardados():

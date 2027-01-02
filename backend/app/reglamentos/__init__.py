@@ -11,6 +11,24 @@ español y en inglés. Cómo se juega con esos datos lo sabe el motor (app/engin
 - Hasta cuatro jueces de esquina: son los papeles j1–j4 del tatami.
 - `frontend/src/reglamentos/` lleva una copia idéntica, porque el tatami y el
   panel de contingencia funcionan sin servidor. Lo vigila test_reglamentos.py.
+
+Lo que no todos traen:
+
+- `figuras`: sin ella no hay modalidades puntuadas, ni se ofrecen ni se aceptan.
+- `edad_del_anio`: cuenta la edad que se cumple ese año, no la de ese día.
+- `pesos`: los cortes oficiales por género y edad. Una categoría usa los de la
+  primera edad que la contenga entera.
+- `combate.sistema`: cómo se gana. Sin ella, por puntos (`combate_engine`), con sus
+  `puntos_central`. Con `"rondas"`, quien se lleva `gana_con` de ellas
+  (`combate_rondas_engine`), y entonces:
+  - `coinciden`: cuántos jueces marcan lo mismo para que haya punto, y en cuánto
+    tiempo. El valor dice qué técnica fue, así que no se repite.
+  - `giro`, en un punto: los que desempatan la ronda.
+  - `faltas.gamjeum`: lo que suma al rival, lo que suma en los últimos segundos y
+    con cuántas se pierde la ronda.
+  - `superioridad`: la diferencia que para la ronda. `descanso`: entre una y otra.
+  - `decisiones`: cómo se gana. `por_rondas`, la que pone el motor; las demás las
+    declara el Juez Central, y las de `descalifica` sacan ese aviso.
 """
 
 import json

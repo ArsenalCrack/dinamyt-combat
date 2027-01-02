@@ -67,7 +67,7 @@ export default function PieDePagina() {
       <div className="pie-fila">
         <span className="pie-marca">
           <img src="/logo.png" alt="" width={22} height={22} />
-          DINAMYT Campeonatos · Hapkido
+          DINAMYT Campeonatos
         </span>
         <nav className="pie-enlaces">
           {/* Los dos enlaces públicos de esta app: se abren sin entrar, y son

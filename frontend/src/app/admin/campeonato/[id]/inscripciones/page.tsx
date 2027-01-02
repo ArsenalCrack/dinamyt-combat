@@ -43,11 +43,11 @@ import ImportarExcelPanel from "@/components/ImportarExcelPanel";
 import Opciones, { alternar } from "@/components/Opciones";
 import { useConfirmDialog } from "@/components/ConfirmDialog";
 import {
-  aceptaVarias,
   cinturonEn,
   conQueEsta,
   deEntrada,
   grupoEn,
+  pideCinturon,
   nombreArte,
   type ConQueCompite,
   type ReglasDeInscripcion,
@@ -83,7 +83,7 @@ export default function InscripcionesPage() {
   const campId = Number(params.id);
 
   const [camp, setCamp] = useState<(ReglasDeInscripcion & { nombre: string }) | null>(null);
-  const variasArtes = camp !== null && aceptaVarias(camp.artes);
+  const eligeCinturon = camp !== null && pideCinturon(camp);
   const [inscripciones, setInscripciones] = useState<InscripcionData[]>([]);
   const [competidores, setCompetidores] = useState<CompetidorData[]>([]);
   const [clubes, setClubes] = useState<string[]>([]);
@@ -222,7 +222,7 @@ export default function InscripcionesPage() {
         peso: !actualizar && pesoInscripcion.trim()
           ? Number(pesoInscripcion.replace(",", "."))
           : undefined,
-        ...(variasArtes ? {
+        ...(eligeCinturon ? {
           ...confArte,
           // El cinturón va aquí solo si se cambió, y no si ya se confirmó arriba.
           cinturon: datosViejos || confArte.cinturon === cinturonEn(seleccionado, arte)
@@ -634,7 +634,7 @@ export default function InscripcionesPage() {
                       {t("ins.datosAlDia", { n: diasDatos })}
                     </p>
                   )}
-                  {seleccionado && variasArtes && (
+                  {seleccionado && eligeCinturon && (
                     <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                       <CamposArte value={confArte} onChange={setConfArte} reglas={camp} ficha={seleccionado} />
                     </div>
@@ -727,7 +727,7 @@ export default function InscripcionesPage() {
                   {fichaAtleta(ins)}
 
                   {/* Acciones según la pestaña */}
-                  {(pestana === "aceptada" || (pestana === "pendiente" && variasArtes)) && (
+                  {(pestana === "aceptada" || (pestana === "pendiente" && eligeCinturon)) && (
                     <div style={{ display: "flex", gap: 6, flexShrink: 0, flexWrap: "wrap" }}>
                       <button className="btn btn-sm" onClick={() => (editando ? setEditandoId(null) : abrirEdicion(ins))}>
                         {editando ? t("comun.cerrar") : t("comun.editar")}
@@ -784,7 +784,7 @@ export default function InscripcionesPage() {
                 {editando && (
                   <div className="animate-fade" style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 10 }}>
                     {selectorModalidades(editModalidades, setEditModalidades)}
-                    {(variasArtes || ins.arte) && (
+                    {(eligeCinturon || ins.arte) && (
                       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                         <CamposArte value={editArte} onChange={setEditArte} reglas={camp} ficha={ins.competidor} />
                       </div>

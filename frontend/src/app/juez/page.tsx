@@ -163,7 +163,7 @@ export default function JuezPage() {
 
       <div style={{ textAlign: "center", marginTop: 16 }}>
         <p style={{ color: "var(--text-dim)", fontSize: "0.875rem" }}>
-          DINAMYT v4.0 &middot; Global Hapkido Association
+          DINAMYT Campeonatos
         </p>
       </div>
     </div>
